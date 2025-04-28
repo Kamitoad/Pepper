@@ -25,7 +25,7 @@ deploy_app:
   tags:
     - nodejs
   only:
-    - main
+    - master
   before_script:
     - echo "[Deploy] Install dependencies & Expo CLI"
     - npm ci
