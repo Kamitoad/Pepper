@@ -5,6 +5,9 @@ stages:
 # 1) Test: Lint, Type-Check, placeholder Unit-Tests
 test_app:
   stage: test
+  image: alpine             # matches the runner’s allowed image
+  tags:
+    - alpine                # targets the “alpine” runner
   script:
     - echo "[Test] Installing dependencies"
     - npm ci
