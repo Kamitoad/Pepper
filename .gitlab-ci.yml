@@ -5,7 +5,7 @@ stages:
 # 1) Test: Lint, Type-Check, placeholder Unit-Tests
 test_app:
   stage: test
-  image: alpine       # oder node:18, je nach Wunsch
+  image: node:16       # oder node:18, je nach Wunsch
   tags:
     - nodejs                  # ← zwingt Auswahl des Node.js shared runner
   script:
