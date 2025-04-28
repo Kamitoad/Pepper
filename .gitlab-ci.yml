@@ -22,6 +22,8 @@ test_app:
 # 2) Deploy: Expo Publish → nur main
 deploy_app:
   stage: deploy
+  tags:
+    - nodejs
   only:
     - main
   before_script:
