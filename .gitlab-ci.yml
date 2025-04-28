@@ -5,9 +5,9 @@ stages:
 # 1) Test: Lint, Type-Check, placeholder Unit-Tests
 test_app:
   stage: test
-  image: alpine             # matches the runner’s allowed image
+  image: node:16-alpine       # oder node:18, je nach Wunsch
   tags:
-    - alpine                # targets the “alpine” runner
+    - nodejs                  # ← zwingt Auswahl des Node.js shared runner
   script:
     - echo "[Test] Installing dependencies"
     - npm ci
