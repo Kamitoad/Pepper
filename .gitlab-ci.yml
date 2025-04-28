@@ -1,0 +1,39 @@
+stages:
+  - test
+  - deploy
+
+# 1) Test: Lint, Type-Check, placeholder Unit-Tests
+test_app:
+  stage: test
+  image: node:16-alpine
+  script:
+    - echo "[Test] Installing dependencies"
+    - npm ci
+    - echo "[Test] ESLint placeholder"
+    # später: npm run lint
+    - echo "[Test] TypeScript check"
+    - echo "[Test] Unit tests placeholder"
+  artifacts:
+    when: always
+    paths:
+      - node_modules/
+
+# 2) Deploy: Expo Publish → nur main
+deploy_app:
+  stage: deploy
+  image: node:16-alpine
+  only:
+    - main
+  before_script:
+    - echo "[Deploy] Install dependencies & Expo CLI"
+    - npm ci
+    - npm install -g expo-cli
+    # Setze in GitLab CI/CD → Settings → CI/CD → Variables: EXPO_TOKEN=<dein_token>
+    - export EXPO_TOKEN="$EXPO_TOKEN"
+  script:
+    - echo "[Deploy] Logging in via token"
+    - expo login --token "$EXPO_TOKEN" --non-interactive
+    - echo "[Deploy] Publishing on production channel"
+    - expo publish --non-interactive --release-channel production
+  environment:
+    name: production
