@@ -1,9 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
-//hello
+import GoogleAuth from "./src/screens/GoogleAuth";
+
 export default function App() {
   return (
     <View style={styles.container}>
       <Text>Open up App.tsx to start working on your app! There should be a button</Text>
+      <GoogleAuth></GoogleAuth>
     </View>
   );
 }

@@ -1,4 +1,17 @@
 {
-  "name": "ip2_fimmen_hofman_moustafa_sauer",
-  "slug": "ip2_fimmen_hofman_moustafa_sauer"
+  "expo": {
+    "name": "ip2_fimmen_hofmann_moustafa_sauer",
+    "slug": "ip2_fimmen_hofmann_moustafa_sauer",
+    "android": {
+      "package": "com.anonymous.ip2_fimmen_hofmann_moustafa_sauer"
+    },
+    "plugins": [
+      "@react-native-google-signin/google-signin"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "de6cb843-4fc2-4556-b09f-2de9c86c3ff6"
+      }
+    }
+  }
 }
