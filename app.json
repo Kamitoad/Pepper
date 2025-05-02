@@ -1,16 +1,30 @@
 {
   "expo": {
-    "name": "ip2_fimmen_hofmann_moustafa_sauer",
-    "slug": "ip2_fimmen_hofmann_moustafa_sauer",
+    "name": "pepper",
+    "slug": "pepper",
+
     "android": {
-      "package": "com.anonymous.ip2_fimmen_hofmann_moustafa_sauer"
+      "package": "com.leonfs0412.pepper"
     },
+
     "plugins": [
-      "@react-native-google-signin/google-signin"
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25",
+            "composeCompilerVersion": "1.5.15"
+          }
+        }
+      ],
+      [
+        "@react-native-google-signin/google-signin"
+      ]
     ],
+
     "extra": {
       "eas": {
-        "projectId": "de6cb843-4fc2-4556-b09f-2de9c86c3ff6"
+        "projectId": "e60d6224-74f8-4200-9003-61696360adbf"
       }
     }
   }
