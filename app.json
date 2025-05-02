@@ -12,8 +12,7 @@
         "expo-build-properties",
         {
           "android": {
-            "kotlinVersion": "1.9.25",
-            "composeCompilerVersion": "1.5.15"
+            "composeCompilerVersion": "1.5.14"
           }
         }
       ],
