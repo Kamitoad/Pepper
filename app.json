@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "pepper",
-    "slug": "pepper",
+    "name": "pepper2",
+    "slug": "pepper2",
 
     "android": {
       "package": "com.leonfs0412.pepper"
@@ -12,7 +12,7 @@
         "expo-build-properties",
         {
           "android": {
-            "composeCompilerVersion": "1.5.14"
+            "kotlinVersion": "1.9.25"
           }
         }
       ],
@@ -23,7 +23,7 @@
 
     "extra": {
       "eas": {
-        "projectId": "e60d6224-74f8-4200-9003-61696360adbf"
+        "projectId": "c5d5504c-f602-4c4a-acff-4e6f8fedd4d5"
       }
     }
   }
