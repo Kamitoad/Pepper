@@ -42,6 +42,7 @@ export default function Index() {
             <View>
                 <Link href={'/taskCreate'}>Task Create</Link>
                 <Link href={'/habitCreate'}>habit Create</Link>
+                <Link href={'/todoRead'}>Todoo Read</Link>
 
             </View>
         </View>
