@@ -10,7 +10,11 @@
     "react-dom": "18.3.1",
     "react-native": "0.76.9",
     "react-native-web": "~0.19.6",
-    "expo-router": "~4.0.20"
+    "expo-router": "~4.0.20",
+    "@expo/config-plugins": "~9.0.0",
+    "metro": "^0.81.0",
+    "metro-config": "^0.81.0",
+    "metro-resolver": "^0.81.0"
   },
   "devDependencies": {
     "@babel/core": "^7.19.3",
