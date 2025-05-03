@@ -41,6 +41,7 @@ export default function TaskCreate() {
                 priority,
                 isDone: false,
                 isPlanableByAI,
+                profileId: session?.user.id ?? '',
             });
             Alert.alert('Erfolg', 'Task wurde gespeichert!');
             router.back();
