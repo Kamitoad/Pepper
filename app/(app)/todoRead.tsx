@@ -9,7 +9,7 @@ import {
 import {readTask, readHabit} from '../../src/services/Todos';
 
 export default function TodoRead() {
-    const readTodoBool: boolean = false;
+    const readTaskBool: boolean = false;
     const [todos, setTodos] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -17,7 +17,7 @@ export default function TodoRead() {
     useEffect(() => {
         const fetchTodos = async () => {
             try {
-                if (readTodoBool) {
+                if (readTaskBool) {
                     const data = await readTask();
                     setTodos(data);
                 } else {
@@ -63,7 +63,7 @@ export default function TodoRead() {
         <View style={styles.card}>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.description}>{item.description}</Text>
-            {readTodoBool && item.dueDate && (
+            {readTaskBool && item.dueDate && (
                 <Text style={styles.meta}>
                     Fällig: {new Date(item.dueDate).toLocaleString()}
                 </Text>
