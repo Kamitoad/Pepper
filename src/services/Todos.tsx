@@ -22,7 +22,6 @@ export async function createHabit(habit: habit) {
 
 
 export async function readTask() {
-    console.log("task")
     const { data: { user }, error: userError } = await supabase.auth.getUser();
 
     if (userError || !user) {
@@ -38,7 +37,6 @@ export async function readTask() {
 }
 
 export async function readHabit() {
-    console.log("habit")
     const { data: { user }, error: userError } = await supabase.auth.getUser();
 
     if (userError || !user) {
