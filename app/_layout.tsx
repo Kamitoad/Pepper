@@ -4,6 +4,7 @@ import { supabase } from '../src/utils/supabase';
 import { useEffect, useState } from 'react';
 import { useRouter, useSegments, Slot } from 'expo-router';
 import AuthGate from "../src/components/AuthGate";
+import {SafeAreaProvider} from "react-native-safe-area-context";
 
 
 
@@ -11,7 +12,9 @@ import AuthGate from "../src/components/AuthGate";
 export default function RootLayout() {
     return (
         <AuthProvider>
+            <SafeAreaProvider>
                     <Slot />
+            </SafeAreaProvider>
         </AuthProvider>
     );
 }

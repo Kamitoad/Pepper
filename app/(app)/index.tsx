@@ -1,13 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { useAuth } from '../../src/services/Auth';
 
-export default function HomeScreen() {
+export default function Index() {
     const { session } = useAuth();
 
     return (
         <View style={styles.container}>
-            <Text>Welcome</Text>
-            <Text>HomeScreen</Text>
+            <Text style={styles.text}>Welcome back!</Text>
+            <Text>You’re logged in as {session?.user?.email}</Text>
         </View>
     );
 }

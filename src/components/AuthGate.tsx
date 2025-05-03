@@ -5,71 +5,63 @@ import { useAuth } from '../services/Auth';
 import { supabase } from '../utils/supabase';
 import { useState } from 'react';
 
-/* ------------------------------------------------------------------ */
-/* Hook: Prüft, ob es einen profiles-Eintrag für den User gibt        */
 function useProfileCompleted(userId?: string) {
-    const [status, setStatus] = useState<boolean | null>(null); // null = loading
-
+    const [completed, setCompleted] = useState<boolean | null>(null);
     useEffect(() => {
         if (!userId) {
-            setStatus(null); // not logged in
+            // signed out → no profile
+            setCompleted(false);
             return;
         }
-
         supabase
             .from('profiles')
             .select('profileId')
             .eq('profileId', userId)
             .single()
             .then(({ data, error }) => {
-                setStatus(!error && !!data);
+                setCompleted(!!data && !error);
             });
     }, [userId]);
-
-    return status;
+    return completed;
 }
 
-/* ------------------------------------------------------------------ */
-/* Redirect-Gate: entscheidet zentral, welche Route erlaubt ist       */
 export default function AuthGate({ children }: { children: ReactNode }) {
     const { session } = useAuth();
     const profileDone = useProfileCompleted(session?.user?.id);
     const segments = useSegments();
     const router = useRouter();
 
-    // 1) still loading?
+    // figure out where we *should* be
+    const inAuth     = segments[0] === '(auth)';
+    const atQuestion = segments.includes('questionaire');
+
+    let target: string | undefined;
+    if (!session && !inAuth) {
+        target = '/login';
+    } else if (session && !profileDone && !atQuestion) {
+        target = '/questionaire';
+    } else if (session && profileDone && inAuth) {
+        target = '/';
+    }
+
+    // ——— navigation effect must be up here, unconditionally ———
+    useEffect(() => {
+        // only navigate when auth+profile are settled, and we have a target
+        if (session !== undefined && profileDone !== null && target) {
+            router.replace(target);
+        }
+    }, [session, profileDone, target]);
+
+    // still loading auth or profile? show nothing until we know who we are
     if (session === undefined || profileDone === null) {
         return null;
     }
 
-    // Determine desired route
-    const inAuthStack = segments[0] === '(auth)';
-    let target: string | null = null;
-
-    if (!session && !inAuthStack) {
-        target = '/login';
-    } else if (session && profileDone && inAuthStack) {
-        target = '/homeScreen';
-    } else {
-        const onQuestionnaire =
-            segments[segments.length - 1] === 'QuestionaireScreen';
-        if (session && !profileDone && !onQuestionnaire) {
-            target = '/QuestionaireScreen';
-        }
-    }
-
-    // 2) navigate as side-effect
-    useEffect(() => {
-        if (target) {
-            router.replace(target);
-        }
-    }, [target, router]);
-
-    // 3) while redirecting, render nothing
+    // if we did fire a redirect target, hide the UI until replace() finishes
     if (target) {
         return null;
     }
 
-    // 4) we’re in the right place → render children
+    // otherwise we're exactly where we belong
     return <>{children}</>;
 }

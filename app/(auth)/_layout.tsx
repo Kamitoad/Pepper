@@ -3,5 +3,9 @@ import { Stack } from 'expo-router';
 import AuthGate from "../../src/components/AuthGate";
 
 export default function AuthStackLayout() {
-    return <Stack screenOptions={{ headerShown: false }} />;
+    return (
+        <AuthGate>
+            <Stack screenOptions={{ headerShown: false }} />
+        </AuthGate>
+    );
 }

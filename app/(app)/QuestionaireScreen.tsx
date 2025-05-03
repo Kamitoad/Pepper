@@ -7,7 +7,11 @@ import { useAuth } from '../../src/services/Auth';
 type Question = { id: string; text: string };
 
 export default function QuestionaireScreen() {
-   <Text>QuestionaireComponent</Text>
+    return (
+        <View style={styles.container}>
+            <Text>Questionnaire goes here</Text>
+        </View>
+    );
 }
 
 const styles = StyleSheet.create({
