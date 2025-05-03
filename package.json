@@ -9,7 +9,8 @@
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-native": "0.76.9",
-    "react-native-web": "~0.19.6"
+    "react-native-web": "~0.19.6",
+    "expo-router": "~4.0.20"
   },
   "devDependencies": {
     "@babel/core": "^7.19.3",
@@ -18,6 +19,7 @@
   },
   "name": "ip2_fimmen_hofmann_moustafa_sauer",
   "version": "1.0.0",
+  "main": "expo-router/entry",
   "private": true,
   "scripts": {
     "start": "expo start",
