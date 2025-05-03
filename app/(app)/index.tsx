@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet, Button } from 'react-native';
 import { useAuth } from '../../src/services/Auth';
 import { supabase } from '../../src/utils/supabase';
-import { useRouter } from 'expo-router';
+import {Link, useRouter} from 'expo-router';
 
 export default function Index() {
     const { session } = useAuth();
@@ -38,6 +38,11 @@ export default function Index() {
                     title="Reset Questionnaire"
                     onPress={handleReset}
                 />
+            </View>
+            <View>
+                <Link href={'/taskCreate'}>Task Create</Link>
+                <Link href={'/habitCreate'}>habit Create</Link>
+
             </View>
         </View>
     );
