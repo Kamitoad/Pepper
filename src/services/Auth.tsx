@@ -36,9 +36,9 @@ export const AuthProvider = ({ children }) => {
 
   // Provide session value via prop to all children
   return (
-    <AuthContext.Provider value={{ session }}>
-      {children}
-    </AuthContext.Provider>
+      <AuthContext.Provider value={{ session }}>
+        {children}
+      </AuthContext.Provider>
   );
 };
 

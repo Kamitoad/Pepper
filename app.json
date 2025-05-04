@@ -2,11 +2,10 @@
   "expo": {
     "name": "pepper2",
     "slug": "pepper2",
-
+    "scheme": "pepper2",
     "android": {
       "package": "com.leonfs0412.pepper"
     },
-
     "plugins": [
       [
         "expo-build-properties",
@@ -18,9 +17,9 @@
       ],
       [
         "@react-native-google-signin/google-signin"
-      ]
+      ],
+      "expo-router"
     ],
-
     "extra": {
       "eas": {
         "projectId": "c5d5504c-f602-4c4a-acff-4e6f8fedd4d5"
