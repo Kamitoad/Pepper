@@ -9,8 +9,8 @@ import {
     Switch,
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
-import { useAuth } from '../../src/services/Auth';
-import { createHabit } from '../../src/services/Todos';
+import { useAuth } from '../../../src/services/Auth';
+import { createHabit } from '../../../src/services/Todos';
 import { useRouter } from 'expo-router';
 
 export default function HabitCreate() {

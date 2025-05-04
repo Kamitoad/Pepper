@@ -11,8 +11,8 @@ import {
 } from 'react-native';
 // import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
-import { useAuth } from '../../src/services/Auth';
-import { createTask } from '../../src/services/Todos';
+import { useAuth } from '../../../src/services/Auth';
+import { createTask } from '../../../src/services/Todos';
 import { useRouter } from 'expo-router';
 
 export default function TaskCreate() {

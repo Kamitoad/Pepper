@@ -6,7 +6,7 @@ import {
     FlatList,
     ActivityIndicator,
 } from 'react-native';
-import {readTask, readHabit} from '../../src/services/Todos';
+import {readTask, readHabit} from '../../../src/services/Todos';
 
 export default function TodoRead() {
     const readTaskBool: boolean = false;
