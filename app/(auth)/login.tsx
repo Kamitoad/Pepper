@@ -11,4 +11,5 @@ export default function Login() {
 
 const styles = StyleSheet.create({
     container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+    //todo: eas build bevor irgendwas programmieren
 });
