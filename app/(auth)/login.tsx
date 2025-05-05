@@ -1,8 +1,8 @@
 import {View, StyleSheet, ImageBackground} from 'react-native';
 import {TextInput, Button, Text} from 'react-native-paper';
 import GoogleAuth from "../../src/components/GoogleAuth";
-import SecondaryButton from "../(app)/uiElements/secondaryButton";
-import PrimaryButton from "../(app)/uiElements/primaryButton";
+import SecondaryButton from "../(app)/uiElements/SecondaryButton";
+import PrimaryButton from "../(app)/uiElements/PrimaryButton";
 
 export default function Login() {
     return (

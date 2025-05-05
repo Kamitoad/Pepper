@@ -38,8 +38,7 @@ export default function Questionaire() {
                     console.warn('Failed to mark profile complete:', error.message);
                 }
             }
-            // navigate to home (index.tsx)
-            router.replace('/');
+            router.replace('/complete-profile');
         }
     };
 
