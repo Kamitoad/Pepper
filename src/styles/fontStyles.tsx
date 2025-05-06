@@ -8,8 +8,8 @@ export const textStyles = StyleSheet.create({
     title: {
         fontFamily: 'Roboto', //change to Katibeh later
         alignSelf: 'center',
-        fontSize: scaleFont(58),
-        lineHeight: scaleFont(80),
+        fontSize: scaleFont(50),
+        lineHeight: scaleFont(55),
         marginBottom: 10,
         marginTop: 10,
         fontWeight: 'bold', //remove later
@@ -23,7 +23,7 @@ export const textStyles = StyleSheet.create({
         marginBottom: 30,
     },
     primaryButtonFont: {
-        fontSize: scaleFont(20),
+        fontSize: scaleFont(18),
         color: '#ecdfd8',
     },
     secondaryButtonFont: {

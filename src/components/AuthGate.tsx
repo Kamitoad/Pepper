@@ -69,7 +69,7 @@ export default function AuthGate({children}: { children: ReactNode }) {
     if (!session && !inAuth) {
         target = '/login'
     } else if (session && !questionaireDone && !profileCompleted) {
-        target = '/CompleteProfile'
+        target = '/completeProfile'
     } else if (session && !questionaireDone && profileCompleted && !atQuestion) {
         target = '/questionaire'
     } else if (session && questionaireDone && (inAuth || atQuestion)) {
