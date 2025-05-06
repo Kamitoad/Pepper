@@ -6,7 +6,7 @@ import {
 } from '@react-native-google-signin/google-signin'
 import {supabase} from '../utils/supabase'
 import {useRouter} from 'expo-router'
-import {StyleSheet, Text, View} from "react-native";
+import {StyleSheet, View} from "react-native";
 
 export default function GoogleAuth() {
     const router = useRouter()
@@ -36,7 +36,7 @@ export default function GoogleAuth() {
             }
             // If profile is already done, AuthGate will bounce you home;
             // otherwise it’ll send you to /questionaire
-            router.replace('/CompleteProfile')
+            router.replace('/')
         } catch (err: any) {
             if (err.code === statusCodes.SIGN_IN_CANCELLED) {
                 console.warn('User cancelled the login flow')
