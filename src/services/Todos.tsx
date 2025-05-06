@@ -18,6 +18,26 @@ export async function createHabit(habit: habit) {
     if (error) throw error;
     return data;
 }
+export async function getFurthestDueDate(): Promise<Date | null> {
+    const { data: { user }, error: userError } = await supabase.auth.getUser()
+
+    if (userError || !user) {
+        throw new Error('Nicht authentifiziert')
+    }
+
+    const { data, error } = await supabase
+        .from('todos')
+        .select('dueDate')
+        .eq('type', 'task')
+        .eq('profileId', user.id)
+        .order('dueDate', { ascending: false })
+        .limit(1)
+        .single()
+
+    if (error) throw error
+
+    return data?.dueDate ? new Date(data.dueDate) : null
+}
 
 
 

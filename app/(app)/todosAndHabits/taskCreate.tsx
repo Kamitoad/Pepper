@@ -36,7 +36,7 @@ export default function TaskCreate() {
         try {
             await createTask({
                 title,
-                dueDate: '2025-12-31T23:59:00.000Z',
+                dueDate: '2025-06-12T23:59:00.000Z',
                 description,
                 type: 'task',
                 priority,

@@ -2,6 +2,8 @@ import React, {useEffect, useState} from 'react'
 import {View, Text, Button, ScrollView} from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
+import {getFurthestDueDate} from "../../src/services/Todos";
+
 export default function CalendarPage() {
     const [calendarData, setCalendarData] = useState<any>(null)
     const [accessToken, setAccessToken] = useState<string | null>(null)
@@ -46,11 +48,30 @@ export default function CalendarPage() {
 
             // Für jeden Kalender Events abrufen
             const eventsResult: Record<string, any[]> = {}
-            const today = new Date().toISOString()
+            const today = new Date()
+            const timeMin = today.toISOString()
+
+            let timeMax: string
+
+            const furthestDate = await getFurthestDueDate()
+
+            if (furthestDate) {
+                timeMax = furthestDate.toISOString()
+            } else {
+                // Fallback: 7 Tage ab heute
+                const fallback = new Date()
+                fallback.setDate(fallback.getDate() + 7)
+                timeMax = fallback.toISOString()
+            }
+
+            console.log(timeMax)
+
 
             for (const calendar of calendarList.items) {
-                const eventsRes = await fetch(
-                    `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendar.id)}/events?timeMin=${today}&singleEvents=true&orderBy=startTime&maxResults=1000`
+                const eventsUrl = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(
+                    calendar.id
+                )}/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=1000`
+                const eventsRes = await fetch( eventsUrl
                     ,
                     {
                         headers: {Authorization: `Bearer ${accessToken}`},
