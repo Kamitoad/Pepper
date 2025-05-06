@@ -43,6 +43,7 @@ export default function Index() {
                 <Link href="/todosAndHabits/taskCreate">Task Create</Link>
                 <Link href="/todosAndHabits/habitCreate">Habit Create</Link>
                 <Link href="/todosAndHabits/todoRead">To-Do Read</Link>
+                <Link href="/calendar">Kalender</Link>
 
             </View>
         </View>
@@ -70,4 +71,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         width: '60%',
     },
+    Link: {
+        marginVertical: 10,
+    }
 });
