@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { Button } from 'react-native-paper';
+import {textStyles} from "../styles/fontStyles";
 
 export default function SecondaryButton({ title = 'Helo', onPress }) {
     const scale = useRef(new Animated.Value(1)).current;
@@ -28,7 +29,7 @@ export default function SecondaryButton({ title = 'Helo', onPress }) {
             <Button
                 mode="contained"
                 onPress={() => console.log('Logging in')}
-                labelStyle={styles.buttonLabel}
+                labelStyle={textStyles.secondaryButtonFont}
                 style={styles.secondaryButton}
                 onPressIn={onPressIn}
                 onPressOut={onPressOut}
@@ -51,9 +52,5 @@ const styles = StyleSheet.create({
         borderStyle: 'solid',
         backgroundColor: '#ecdfd8',
         paddingVertical: 6,
-    },
-    buttonLabel: {
-        fontSize: 18,
-        color: 'black',
     },
 });

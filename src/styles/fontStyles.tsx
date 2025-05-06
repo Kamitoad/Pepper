@@ -1,11 +1,15 @@
-import { StyleSheet } from 'react-native';
+import {StyleSheet, Dimensions} from 'react-native';
+
+const {width: screenWidth} = Dimensions.get('window');
+const scale = screenWidth / 375;
+const scaleFont = (size) => size * scale;
 
 export const textStyles = StyleSheet.create({
     title: {
         fontFamily: 'Roboto', //change to Katibeh later
         alignSelf: 'center',
-        fontSize: 64,
-        lineHeight: 80,
+        fontSize: scaleFont(58),
+        lineHeight: scaleFont(80),
         marginBottom: 10,
         marginTop: 10,
         fontWeight: 'bold', //remove later
@@ -13,9 +17,17 @@ export const textStyles = StyleSheet.create({
     subtitle: {
         fontFamily: 'Roboto', //change to Katibeh later
         alignSelf: 'center',
-        fontSize: 46,
+        fontSize: scaleFont(40),
         fontWeight: 'bold', //remove later
-        lineHeight: 48,
+        lineHeight: scaleFont(48),
         marginBottom: 30,
+    },
+    primaryButtonFont: {
+        fontSize: scaleFont(20),
+        color: '#ecdfd8',
+    },
+    secondaryButtonFont: {
+        fontSize: scaleFont(14),
+        color: 'black',
     },
 });

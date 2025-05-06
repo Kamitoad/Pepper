@@ -63,7 +63,7 @@ export default function AuthGate({children}: { children: ReactNode }) {
 
     const inAuth = segments[0] === 'login'
     const atQuestion = segments.includes('questionaire')
-    const currentPage = segments[segments.length - 1] || '' // letzter sichtbarer Pfad
+    const currentPage = segments[segments.length - 1] || ''
     let target: string | undefined
 
     if (!session && !inAuth) {
