@@ -38,7 +38,7 @@ export default function Questionaire() {
                     console.warn('Failed to mark profile complete:', error.message);
                 }
             }
-            router.replace('/complete-profile');
+            router.replace('/');
         }
     };
 
