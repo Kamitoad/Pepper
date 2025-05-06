@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react'
-import {View, Text, Button, ScrollView} from 'react-native'
+import {Button, ScrollView, Text, View} from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import {getFurthestDueDate} from "../../src/services/Todos";
@@ -12,6 +12,7 @@ export default function CalendarPage() {
     const [loading, setLoading] = useState<boolean>(false)
 
     useEffect(() => {
+        // loads the Access Token from the AsyncStorage, where the GoogleAuth saved it
         const loadToken = async () => {
             try {
                 const token = await AsyncStorage.getItem('google_access_token')
@@ -36,7 +37,7 @@ export default function CalendarPage() {
             setLoading(true)
 
 
-            // Kalenderliste abrufen
+            // gets the google calendar list, of all calendars accociated with the google account of the logged in user
             const calendarRes = await fetch('https://www.googleapis.com/calendar/v3/users/me/calendarList', {
                 headers: {Authorization: `Bearer ${accessToken}`},
             })
@@ -46,7 +47,8 @@ export default function CalendarPage() {
             const calendarList = await calendarRes.json()
             setCalendarData(calendarList)
 
-            // Für jeden Kalender Events abrufen
+            // sets a range of events that should be requested
+            // this range is today - the furthes away due Date of the users todos
             const eventsResult: Record<string, any[]> = {}
             const today = new Date()
             const timeMin = today.toISOString()
@@ -58,20 +60,18 @@ export default function CalendarPage() {
             if (furthestDate) {
                 timeMax = furthestDate.toISOString()
             } else {
-                // Fallback: 7 Tage ab heute
+                // Fallback: 30 days from now
                 const fallback = new Date()
-                fallback.setDate(fallback.getDate() + 7)
+                fallback.setDate(fallback.getDate() + 30)
                 timeMax = fallback.toISOString()
             }
 
-            console.log(timeMax)
-
-
+            // gets every event in the timerange from every calendar
             for (const calendar of calendarList.items) {
                 const eventsUrl = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(
                     calendar.id
                 )}/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=1000`
-                const eventsRes = await fetch( eventsUrl
+                const eventsRes = await fetch(eventsUrl
                     ,
                     {
                         headers: {Authorization: `Bearer ${accessToken}`},
@@ -82,14 +82,13 @@ export default function CalendarPage() {
                     const eventsData = await eventsRes.json()
                     const rawEvents = eventsData.items || []
 
-                    // NEU: Sortieren nach Datum, absteigend
-                    const sortedEvents = rawEvents.sort((a, b) => {
+                    // sorts the events from most recent to furthest in the future
+                    eventsResult[calendar.id] = rawEvents.sort((a, b) => {
                         const startA = new Date(a.start?.dateTime || a.start?.date).getTime()
                         const startB = new Date(b.start?.dateTime || b.start?.date).getTime()
                         return startA - startB
                     })
 
-                    eventsResult[calendar.id] = sortedEvents
                 } else {
                     console.warn(`Fehler beim Abrufen von Events für Kalender ${calendar.summary}:`, eventsRes.status)
                 }

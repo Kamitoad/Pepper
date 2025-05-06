@@ -27,6 +27,8 @@ export default function GoogleAuth() {
       await GoogleSignin.hasPlayServices()
       const userInfo = await GoogleSignin.signIn()
       const tokens = await GoogleSignin.getTokens()
+
+      // Gets accessToken for the calendar and safes it in the asyncStorage
       const accessToken = tokens.accessToken
 
       await AsyncStorage.setItem('google_access_token', accessToken)
