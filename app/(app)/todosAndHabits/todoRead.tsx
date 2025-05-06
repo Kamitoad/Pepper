@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     View,
     Text,
@@ -6,25 +6,20 @@ import {
     FlatList,
     ActivityIndicator,
 } from 'react-native';
-import {readTask, readHabit} from '../../../src/services/Todos';
+import { readTask, readHabit } from '../../../src/services/Todos';
+import { task } from '../../../src/models/task';
 
 export default function TodoRead() {
-    const readTaskBool: boolean = false;
-    const [todos, setTodos] = useState<any[]>([]);
+    const readTaskBool: boolean = true; // true = show tasks, false = show habits
+    const [todos, setTodos] = useState<task[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         const fetchTodos = async () => {
             try {
-                if (readTaskBool) {
-                    const data = await readTask();
-                    setTodos(data);
-                } else {
-                    const data = await readHabit();
-                    setTodos(data);
-                }
-
+                const data = readTaskBool ? await readTask() : await readHabit();
+                setTodos(data as task[]);
             } catch (err: any) {
                 setError(err.message);
             } finally {
@@ -38,7 +33,7 @@ export default function TodoRead() {
     if (loading) {
         return (
             <View style={styles.center}>
-                <ActivityIndicator size="large"/>
+                <ActivityIndicator size="large" />
             </View>
         );
     }
@@ -59,17 +54,33 @@ export default function TodoRead() {
         );
     }
 
-    const renderItem = ({item}: { item: any }) => (
+    const renderItem = ({ item }: { item: task }) => (
         <View style={styles.card}>
             <Text style={styles.title}>{item.title}</Text>
-            <Text style={styles.description}>{item.description}</Text>
+            {item.description && <Text style={styles.description}>{item.description}</Text>}
+
             {readTaskBool && item.dueDate && (
                 <Text style={styles.meta}>
-                    Fällig: {new Date(item.dueDate).toLocaleString()}
+                    Fällig: {new Date(item.dueDate).toLocaleString('de-DE', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                })}
                 </Text>
             )}
+
+            <Text style={styles.meta}>Typ: {item.type}</Text>
             <Text style={styles.meta}>Priorität: {item.priority}</Text>
             <Text style={styles.meta}>Planbar durch KI: {item.isPlanableByAI ? 'Ja' : 'Nein'}</Text>
+
+            {item.repeatType !== 'none' && (
+                <Text style={styles.meta}>
+                    Wiederholung: {item.repeatType}
+                    {item.interval ? ` (alle ${item.interval} Tage)` : ''}
+                </Text>
+            )}
         </View>
     );
 
@@ -77,6 +88,7 @@ export default function TodoRead() {
         <FlatList
             data={todos}
             renderItem={renderItem}
+            keyExtractor={(item, index) => `${item.title}-${index}`}
             contentContainerStyle={styles.list}
         />
     );
@@ -105,7 +117,7 @@ const styles = StyleSheet.create({
         shadowColor: '#000',
         shadowOpacity: 0.1,
         shadowRadius: 6,
-        shadowOffset: {width: 0, height: 3},
+        shadowOffset: { width: 0, height: 3 },
     },
     title: {
         fontSize: 18,
