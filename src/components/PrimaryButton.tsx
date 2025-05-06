@@ -2,7 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { Button } from 'react-native-paper';
 
-export default function AnimatedPrimaryButton({ title, onPress }) {
+export default function AnimatedPrimaryButton({ title, onPress, disabled = false }) {
     const pulseScale = useRef(new Animated.Value(1)).current;
     const pressScale = useRef(new Animated.Value(1)).current;
 
@@ -72,10 +72,10 @@ const styles = StyleSheet.create({
         borderBottomWidth: 13,
         borderColor: '#111c2d',
         backgroundColor: '#617782',
-        paddingVertical: 13,
+        paddingVertical: 16,
     },
     buttonLabel: {
-        fontSize: 28,
+        fontSize: 24,
         color: '#ecdfd8',
     },
 });

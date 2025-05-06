@@ -36,7 +36,7 @@ export default function GoogleAuth() {
             }
             // If profile is already done, AuthGate will bounce you home;
             // otherwise it’ll send you to /questionaire
-            router.replace('/questionaire')
+            router.replace('/CompleteProfile')
         } catch (err: any) {
             if (err.code === statusCodes.SIGN_IN_CANCELLED) {
                 console.warn('User cancelled the login flow')

@@ -1,8 +1,8 @@
-import {View, StyleSheet, ImageBackground} from 'react-native';
-import {TextInput, Button, Text} from 'react-native-paper';
+import {View, StyleSheet, ImageBackground, Dimensions} from 'react-native';
+import {TextInput, Text} from 'react-native-paper';
 import GoogleAuth from "../../src/components/GoogleAuth";
-import SecondaryButton from "../(app)/uiElements/SecondaryButton";
-import PrimaryButton from "../(app)/uiElements/PrimaryButton";
+import SecondaryButton from "../../src/components/SecondaryButton";
+import PrimaryButton from "../../src/components/PrimaryButton";
 
 export default function Login() {
     return (
@@ -17,6 +17,7 @@ export default function Login() {
                     style={styles.input}
                     mode="outlined"
                     selectionColor='#b58763'
+                    contentStyle={{paddingLeft: 12}}
                     outlineColor='#111c2d'
                     activeOutlineColor='#617782'
                     outlineStyle={styles.inputOutline}
@@ -38,6 +39,7 @@ export default function Login() {
                     mode="outlined"
                     selectionColor='#b58763'
                     outlineColor='#111c2d'
+                    contentStyle={{paddingLeft: 12}}
                     activeOutlineColor='#617782'
                     outlineStyle={styles.inputOutline}
                     left={<TextInput.Icon
@@ -63,10 +65,11 @@ export default function Login() {
 const styles = StyleSheet.create({
     background: {
         flex: 2,
-        width: '100%',
-        height: '100%',
+        width: Dimensions.get('window').width,
+        height: Dimensions.get('window').height,
         justifyContent: 'flex-start',
         alignItems: 'center',
+        resizeMode: 'cover',
     },
     container: {
         width: '90%',

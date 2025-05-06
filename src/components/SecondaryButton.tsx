@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { Animated, StyleSheet } from 'react-native';
 import { Button } from 'react-native-paper';
 
-export default function SecondaryButton({ title, onPress }) {
+export default function SecondaryButton({ title = 'Helo', onPress }) {
     const scale = useRef(new Animated.Value(1)).current;
 
     const onPressIn = () => {
