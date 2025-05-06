@@ -18,6 +18,8 @@ export async function createHabit(habit: habit) {
     if (error) throw error;
     return data;
 }
+
+// gets the furthest away due date from a users todos
 export async function getFurthestDueDate(): Promise<Date | null> {
     const { data: { user }, error: userError } = await supabase.auth.getUser()
 

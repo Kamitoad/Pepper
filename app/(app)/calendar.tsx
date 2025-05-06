@@ -3,6 +3,16 @@ import {Button, ScrollView, Text, View} from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 import {getFurthestDueDate} from "../../src/services/Todos";
+import {readTask, readHabit} from '../../src/services/Todos';
+
+type UnifiedEvent = {
+    source: 'google' | 'task' | 'habit';
+    title: string;
+    start: Date;
+    end?: Date;
+    raw?: any; // optional: original Data
+}
+
 
 export default function CalendarPage() {
     const [calendarData, setCalendarData] = useState<any>(null)
@@ -10,6 +20,12 @@ export default function CalendarPage() {
     const [eventsByCalendar, setEventsByCalendar] = useState<Record<string, any[]>>({})
     const [error, setError] = useState<string | null>(null)
     const [loading, setLoading] = useState<boolean>(false)
+
+    const [tasks, setTasks] = useState<any[]>([]);
+    const [habits, setHabits] = useState<any[]>([]);
+
+    const [allEvents, setAllEvents] = useState<UnifiedEvent[]>([]);
+
 
     useEffect(() => {
         // loads the Access Token from the AsyncStorage, where the GoogleAuth saved it
@@ -31,6 +47,12 @@ export default function CalendarPage() {
     }, [])
 
     const fetchCalendarData = async () => {
+
+        const [tasksData, habitsData] = await Promise.all([readTask(), readHabit()]);
+        setTasks(tasksData || []);
+        setHabits(habitsData || []);
+
+
         if (!accessToken) return
 
         try {
@@ -89,6 +111,41 @@ export default function CalendarPage() {
                         return startA - startB
                     })
 
+                    // 1. maps Google Events
+                    const googleEvents: UnifiedEvent[] = Object.values(eventsResult).flat().map(ev => ({
+                        source: 'google',
+                        title: ev.summary || '(Kein Titel)',
+                        start: new Date(ev.start?.dateTime || ev.start?.date),
+                        end: ev.end ? new Date(ev.end?.dateTime || ev.end?.date) : undefined,
+                        raw: ev,
+                    }));
+
+                    // 2. maps Tasks
+                    const taskEvents: UnifiedEvent[] = tasksData.map(task => ({
+                        source: 'task',
+                        title: task.title || '(Kein Titel)',
+                        start: new Date(task.dueDate),
+                        raw: task,
+                    }));
+
+                    // 3. maps Habits
+                    const habitEvents: UnifiedEvent[] = habitsData.map(habit => ({
+                        source: 'habit',
+                        title: habit.title || '(Kein Titel)',
+                        start: new Date(habit.dueDate),
+                        raw: habit,
+                    }));
+
+                    // 4. sorts and mapps all events, google, tasks and habits together into one map
+                    const combinedEvents = [...googleEvents, ...taskEvents, ...habitEvents].sort(
+                        (a, b) => a.start.getTime() - b.start.getTime()
+                    );
+
+                    setAllEvents(combinedEvents);
+
+
+                    console.log(combinedEvents)
+
                 } else {
                     console.warn(`Fehler beim Abrufen von Events für Kalender ${calendar.summary}:`, eventsRes.status)
                 }
@@ -101,6 +158,8 @@ export default function CalendarPage() {
         } finally {
             setLoading(false)
         }
+
+
     }
 
     return (
@@ -112,6 +171,7 @@ export default function CalendarPage() {
             <Button title={loading ? 'Lade...' : 'Kalender & Termine laden'} onPress={fetchCalendarData}
                     disabled={loading}/>
 
+            {/* Google Kalenderdaten */}
             {calendarData && (
                 <View style={{marginTop: 24}}>
                     {calendarData.items?.map((cal: any) => (
@@ -132,6 +192,38 @@ export default function CalendarPage() {
                             ) : (
                                 <Text style={{color: '#777'}}>Keine Termine gefunden</Text>
                             )}
+                        </View>
+                    ))}
+                </View>
+            )}
+
+            {/* Tasks anzeigen */}
+            {tasks.length > 0 && (
+                <View style={{marginTop: 24}}>
+                    <Text style={{fontSize: 16, fontWeight: 'bold', marginBottom: 8}}>App-Tasks</Text>
+                    {tasks.map((task, idx) => (
+                        <View key={idx}
+                              style={{backgroundColor: '#D0E8FF', padding: 10, borderRadius: 8, marginBottom: 8}}>
+                            <Text>{task.title || '(Kein Titel)'}</Text>
+                            <Text style={{fontSize: 12, color: '#555'}}>
+                                Fällig: {task.dueDate ? new Date(task.dueDate).toLocaleString() : 'Kein Datum'}
+                            </Text>
+                        </View>
+                    ))}
+                </View>
+            )}
+
+            {/* Habits anzeigen */}
+            {habits.length > 0 && (
+                <View style={{marginTop: 24}}>
+                    <Text style={{fontSize: 16, fontWeight: 'bold', marginBottom: 8}}>App-Habits</Text>
+                    {habits.map((habit, idx) => (
+                        <View key={idx}
+                              style={{backgroundColor: '#FFD0D0', padding: 10, borderRadius: 8, marginBottom: 8}}>
+                            <Text>{habit.title || '(Kein Titel)'}</Text>
+                            <Text style={{fontSize: 12, color: '#555'}}>
+                                Fällig: {habit.dueDate ? new Date(habit.dueDate).toLocaleString() : 'Kein Datum'}
+                            </Text>
                         </View>
                     ))}
                 </View>
