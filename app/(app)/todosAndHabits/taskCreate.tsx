@@ -43,6 +43,10 @@ export default function TaskCreate() {
                 isDone: false,
                 isPlanableByAI,
                 profileId: session?.user.id ?? '',
+                repeatType: 'weekly',
+                interval: 2,
+                startDate: '2025-5-6T23:59:00.000Z',
+                endDate: '2026-5-6T23:59:00.000Z',
             });
             Alert.alert('Erfolg', 'Task wurde gespeichert!');
             router.back();
