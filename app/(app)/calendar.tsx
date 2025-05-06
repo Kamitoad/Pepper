@@ -5,13 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import {getFurthestDueDate} from "../../src/services/Todos";
 import {readTask, readHabit} from '../../src/services/Todos';
 
-type UnifiedEvent = {
-    source: 'google' | 'task' | 'habit';
-    title: string;
-    start: Date;
-    end?: Date;
-    raw?: any; // optional: original Data
-}
+import {unifiedEvent} from "../../src/models/unifiedEvent"
 
 
 export default function CalendarPage() {
@@ -24,7 +18,7 @@ export default function CalendarPage() {
     const [tasks, setTasks] = useState<any[]>([]);
     const [habits, setHabits] = useState<any[]>([]);
 
-    const [allEvents, setAllEvents] = useState<UnifiedEvent[]>([]);
+    const [allEvents, setAllEvents] = useState<unifiedEvent[]>([]);
 
 
     useEffect(() => {
@@ -112,7 +106,7 @@ export default function CalendarPage() {
                     })
 
                     // 1. maps Google Events
-                    const googleEvents: UnifiedEvent[] = Object.values(eventsResult).flat().map(ev => ({
+                    const googleEvents: unifiedEvent[] = Object.values(eventsResult).flat().map(ev => ({
                         source: 'google',
                         title: ev.summary || '(Kein Titel)',
                         start: new Date(ev.start?.dateTime || ev.start?.date),
@@ -121,7 +115,7 @@ export default function CalendarPage() {
                     }));
 
                     // 2. maps Tasks
-                    const taskEvents: UnifiedEvent[] = tasksData.map(task => ({
+                    const taskEvents: unifiedEvent[] = tasksData.map(task => ({
                         source: 'task',
                         title: task.title || '(Kein Titel)',
                         start: new Date(task.dueDate),
@@ -129,7 +123,7 @@ export default function CalendarPage() {
                     }));
 
                     // 3. maps Habits
-                    const habitEvents: UnifiedEvent[] = habitsData.map(habit => ({
+                    const habitEvents: unifiedEvent[] = habitsData.map(habit => ({
                         source: 'habit',
                         title: habit.title || '(Kein Titel)',
                         start: new Date(habit.dueDate),
@@ -143,8 +137,6 @@ export default function CalendarPage() {
 
                     setAllEvents(combinedEvents);
 
-
-                    console.log(combinedEvents)
 
                 } else {
                     console.warn(`Fehler beim Abrufen von Events für Kalender ${calendar.summary}:`, eventsRes.status)
