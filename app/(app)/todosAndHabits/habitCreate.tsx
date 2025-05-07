@@ -16,6 +16,7 @@ import {useRouter} from 'expo-router';
 export default function HabitCreate() {
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
+    const [duration, setDuration] = useState('');
     const [priority, setPriority] = useState<'easy' | 'medium' | 'hard'>('easy');
     const [isPlanableByAI, setIsPlanableByAI] = useState(false);
 
@@ -32,6 +33,7 @@ export default function HabitCreate() {
             await createHabit({
                 title,
                 description,
+                duration: duration === '' ? null : parseInt(duration, 10),
                 type: 'habit',
                 priority,
                 isDone: false,
@@ -67,6 +69,19 @@ export default function HabitCreate() {
                 onChangeText={setDescription}
                 multiline
             />
+
+            <TextInput
+                style={styles.input}
+                placeholder="Duration in mins"
+                value={duration}
+                onChangeText={(text) => {
+                    const numeric = text.replace(/[^0-9]/g, '');
+                    setDuration(numeric);
+                }}
+                keyboardType="numeric"
+                multiline={false}
+            />
+
 
 
             <Text style={styles.label}>Priorität:</Text>

@@ -6,6 +6,7 @@ import {priorityType} from './todoTypes'
 export interface task {
     title: string;
     dueDate: string;
+    duration: number;
     description?: string;
     type: todoType;
     priority: priorityType;

@@ -19,6 +19,7 @@ export default function TaskCreate() {
 
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
+    const [duration, setDuration] = useState('');
     const [dueDate, setDueDate] = useState<Date | null>(null);
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [priority, setPriority] = useState<'easy' | 'medium' | 'hard'>('easy');
@@ -38,6 +39,7 @@ export default function TaskCreate() {
                 title,
                 dueDate: '2025-06-12T23:59:00.000Z',
                 description,
+                duration: duration === '' ? null : parseInt(duration, 10),
                 type: 'task',
                 priority,
                 isDone: false,
@@ -81,6 +83,21 @@ export default function TaskCreate() {
                 onChangeText={setDescription}
                 multiline
             />
+
+            <TextInput
+                style={styles.input}
+                placeholder="Duration in mins"
+                value={duration}
+                onChangeText={(text) => {
+                    const numeric = text.replace(/[^0-9]/g, '');
+                    setDuration(numeric);
+                }}
+                keyboardType="numeric"
+                multiline={false}
+            />
+
+
+
 
 
 
