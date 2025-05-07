@@ -1,55 +1,106 @@
-import { ReactNode, useEffect, useState } from 'react'
-import { useRouter, useSegments } from 'expo-router'
-import { useAuth } from '../services/Auth'
-import { supabase } from '../utils/supabase'
+import {ReactNode, useEffect, useState} from 'react'
+import {useRouter, useSegments} from 'expo-router'
+import {useAuth} from '../services/Auth'
+import {supabase} from '../utils/supabase'
 
 function useProfileCompleted(userId?: string) {
     const [completed, setCompleted] = useState<boolean | null>(null)
+
     useEffect(() => {
-        if (!userId) return setCompleted(false)
-        supabase
-            .from('profiles')
-            .select('questionnaire_completed')
-            .eq('profileId', userId)
-            .single()
-            .then(({ data, error }) => {
-                setCompleted(!error && !!data?.questionnaire_completed)
-            })
+        const fetchProfileCompleted = async () => {
+            if (!userId) {
+                setCompleted(false)
+                return
+            }
+
+            const { data, error } = await supabase
+              .from('profiles')
+              .select('questionnaire_completed')
+              .eq('profileId', userId)
+              .single()
+
+            setCompleted(!error && !!data?.questionnaire_completed)
+        }
+
+        fetchProfileCompleted()
     }, [userId])
+
     return completed
 }
 
-export default function AuthGate({ children }: { children: ReactNode }) {
-    const { session } = useAuth()
-    const profileDone = useProfileCompleted(session?.user?.id)
-    const segments = useSegments()            // e.g. ['questionaire'] or [''] for '/'
+function useProfileSetup(userId?: string) {
+    const [completed, setCompleted] = useState<boolean | null>(null)
+
+    useEffect(() => {
+        const fetchProfileSetup = async () => {
+            if (!userId) {
+                setCompleted(false)
+                return
+            }
+
+            const { data, error } = await supabase
+              .from('profiles')
+              .select('profile_completed')
+              .eq('profileId', userId)
+              .single()
+
+            setCompleted(!error && !!data?.profile_completed)
+        }
+
+        fetchProfileSetup()
+    }, [userId])
+
+    return completed
+}
+
+
+export default function AuthGate({children}: { children: ReactNode }) {
+    const {session} = useAuth()
+    const questionaireDone = useProfileCompleted(session?.user?.id)
+    const profileCompleted = useProfileSetup(session?.user?.id)
+    const segments = useSegments()
     const router = useRouter()
 
-    const inAuth     = segments[0] === 'login'        // when you’re on `/login`
+    const inAuth = segments[0] === 'login'
     const atQuestion = segments.includes('questionaire')
-
+    const currentPage = segments[segments.length - 1] || ''
     let target: string | undefined
+
     if (!session && !inAuth) {
         target = '/login'
-    } else if (session && !profileDone && !atQuestion) {
+    } else if (session && !questionaireDone && !profileCompleted) {
+        target = '/completeProfile'
+    } else if (session && !questionaireDone && profileCompleted && !atQuestion) {
         target = '/questionaire'
-    } else if (session && profileDone && (inAuth || atQuestion)) {
+    } else if (session && questionaireDone && (inAuth || atQuestion)) {
         target = '/'
     }
 
+    console.log(`Aktueller Pfad: ${currentPage}, Zielpfad: ${target}`)
+
+    const targetPage = target?.replace('/', '') || ''
+
     useEffect(() => {
-        if (session !== undefined && profileDone !== null && target) {
+        if (
+          session !== undefined &&
+          questionaireDone !== null &&
+          profileCompleted !== null &&
+          target &&
+          currentPage !== targetPage
+        ) {
             router.replace(target)
         }
-    }, [session, profileDone, target])
+    }, [session, questionaireDone, profileCompleted, target, currentPage])
 
-    // still waiting on session or profile check?
-    if (session === undefined || profileDone === null) {
+    if (
+      session === undefined ||
+      questionaireDone === null ||
+      profileCompleted === null
+    ) {
         return null
     }
 
-    // if we already kicked off a replace()
-    if (target) {
+    if (target && currentPage !== targetPage) {
         return null
     }
 
