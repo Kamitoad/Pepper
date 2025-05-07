@@ -42,11 +42,11 @@ export async function generateWeeklyPlan(
                     type: 'text',
                     text:
                         "Plane alle Tasks und Habits so, dass sie innerhalb ihres DueDates erledigt werden – ohne Überschneidungen mit bestehenden Kalenderterminen. " +
-                        "Erledige die Todos so früh wie möglich und beachte dabei auch den Nutzerwunsch. " +
+                        "Erledige die Todos so früh wie möglich und beachte dabei auch den Nutzerwunsch, du darfst ToDos und Habits aber auch in mehreren Zeiträumen erledigen, solange es notwendig ist. Bevorzugt ist das ToDo/Habit in einem durchgang zu bearbeiten. " +
                         "Gib zusätzlich alle vorhandenen Google-Kalendertermine für heute und die nächsten 6 Tage aus (insgesamt 7 Tage ab heute). " +
                         "Ignoriere Kalenderwochen-Einträge. Plane nur innerhalb dieses Zeitraums. " +
-                        "Aufgaben aus der App (Tasks & Habits) müssen unbedingt enthalten sein. " +
-                        "Gib ausschließlich ein JSON-Objekt zurück, bei dem jeder Schlüssel ein Datum im Format 'dd.mm.yyyy' ist, z. B.:\n" +
+                        "zweit höchste Priorität: Aufgaben aus der App (Tasks & Habits) und alle aus dem GoogleKalender für den Zeitraum müssen unbedingt enthalten sein. das heißt ALLE Tasks und alle Habits, die erledigt werden können " +
+                        "Höchste Priorität: Gib ausschließlich ein JSON-Objekt zurück, bei dem jeder Schlüssel ein Datum im Format 'dd.mm.yyyy' ist, z. B.:\n" +
                         "{ \"08.05.2025\": [ { \"title\": \"Task A\", \"start\": \"10:00\", \"duration\": \"1h\" } ] }\n\n" +
                         "Hier sind alle bekannten Einträge:\n" +
                         JSON.stringify(formatEvents(allEvents), null, 0) + "\n\n" +
@@ -80,8 +80,6 @@ export async function generateWeeklyPlan(
         const messages = await openai.beta.threads.messages.list(thread.id);
         const reply = messages.data.find(m => m.role === 'assistant');
 
-        console.log('DEBUG REPLY:', JSON.stringify(reply, null, 2));
-
         if (!reply || !reply.content || !reply.content.length) {
             throw new Error('Keine Antwort erhalten.');
         }
@@ -101,17 +99,25 @@ export async function generateWeeklyPlan(
         );
 
         if (textBlock) {
+            let raw = textBlock.text.value.trim();
+
             try {
-                const parsed = JSON.parse(textBlock.text.value);
-                return parsed;
-            } catch (err) {
-                console.warn('Textblock war da, aber kein gültiges JSON:', textBlock.text.value);
-                throw new Error('Text-Parsing fehlgeschlagen.');
+                // Versuche direktes Parsen
+                return JSON.parse(raw);
+            } catch (_) {
+                // Versuch 2: Letztes Komma entfernen (z. B. vor letzter geschlossener Klammer)
+                try {
+                    const fixed = raw
+                        .replace(/,\s*(\]|\})/g, '$1'); // entfernt überflüssige Kommas vor ] oder }
+                    return JSON.parse(fixed);
+                } catch (err2) {
+                    console.warn('Antwort enthielt kein parsebares JSON, auch nach Cleanup:', raw);
+                    throw new Error('Text-Parsing fehlgeschlagen.');
+                }
             }
         }
 
         throw new Error('Keine gültige Antwort erhalten.');
-
 
 
     } catch (err) {
