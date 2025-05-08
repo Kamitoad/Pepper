@@ -1,19 +1,23 @@
 import React, {useState} from 'react';
 import {
     View,
-    Text,
     StyleSheet,
     TextInput,
     Button,
     Alert,
     Switch,
 } from 'react-native';
-import {Picker} from '@react-native-picker/picker';
+import {Text} from 'react-native-paper';
 import {useAuth} from '../../../src/services/Auth';
 import {createHabit} from '../../../src/services/Todos';
 import {useRouter} from 'expo-router';
+import {textStyles} from "../../../src/styles/fontStyles";
+import CustomImageBackground from "../../../src/components/CustomImageBackground";
+import OptionPickerButtonGroup from "../../../src/components/FormElements/OptionPickerButtonGroup";
 
-export default function HabitCreate() {
+export default function habitCreate() {
+    const [activeTab, setActiveTab] = useState<'aufgaben' | 'habits'>('habits');
+
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [priority, setPriority] = useState<'easy' | 'medium' | 'hard'>('easy');
@@ -50,18 +54,22 @@ export default function HabitCreate() {
     };
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.text}>Habit erstellen</Text>
+      <CustomImageBackground imageUrl="bgLong" darken>
+          <Text variant="headlineLarge" style={textStyles.title}>Habit</Text>
+          <Text variant="headlineLarge" style={textStyles.subtitle}>erstellen</Text>
+
+          <View style={habitCreateStyles.container}>
+            <Text style={habitCreateStyles.text}>Habit erstellen</Text>
 
             <TextInput
-                style={styles.input}
+                style={habitCreateStyles.input}
                 placeholder="Titel"
                 value={title}
                 onChangeText={setTitle}
             />
 
             <TextInput
-                style={styles.input}
+                style={habitCreateStyles.input}
                 placeholder="Beschreibung"
                 value={description}
                 onChangeText={setDescription}
@@ -69,19 +77,15 @@ export default function HabitCreate() {
             />
 
 
-            <Text style={styles.label}>Priorität:</Text>
-            <Picker
-                selectedValue={priority}
-                onValueChange={(itemValue) => setPriority(itemValue as 'easy' | 'medium' | 'hard')}
-                style={styles.picker}
-            >
-                <Picker.Item label="Einfach" value="easy"/>
-                <Picker.Item label="Mittel" value="medium"/>
-                <Picker.Item label="Schwer" value="hard"/>
-            </Picker>
+            <Text style={habitCreateStyles.label}>Priorität:</Text>
+              <OptionPickerButtonGroup
+                options={['low', 'medium', 'high']}
+                selected={priority}
+                onSelect={(val) => setPriority(val as 'easy' | 'medium' | 'hard')}
+              />
 
-            <View style={styles.switchRow}>
-                <Text style={styles.label}>Planbar durch KI:</Text>
+            <View style={habitCreateStyles.switchRow}>
+                <Text style={habitCreateStyles.label}>Planbar durch KI:</Text>
                 <Switch
                     value={isPlanableByAI}
                     onValueChange={setIsPlanableByAI}
@@ -90,10 +94,11 @@ export default function HabitCreate() {
 
             <Button title="Speichern" onPress={handleCreateHabit}/>
         </View>
+      </CustomImageBackground>
     );
 }
 
-const styles = StyleSheet.create({
+const habitCreateStyles = StyleSheet.create({
     container: {
         flex: 1,
         alignItems: 'stretch',
