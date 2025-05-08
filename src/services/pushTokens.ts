@@ -12,15 +12,14 @@ export async function registerForPushNotificationsAsync() {
  * Speichert das Push-Token in Supabase.
  */
 export async function savePushToken(userId: string, token: string) {
-    const { error } = await supabase
+    const {error} = await supabase
         .from('push_tokens')
         .upsert(
-            [
-                { profileId: userId, token }
-            ],
+            { profileId: userId, token },
+
             {
                 onConflict: 'profileId,token',
-                returning: 'minimal',
+                ignoreDuplicates: true,
             }
         );
 
