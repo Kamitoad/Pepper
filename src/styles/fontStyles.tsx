@@ -13,6 +13,7 @@ export const textStyles = StyleSheet.create({
         marginBottom: 10,
         marginTop: 10,
         fontWeight: 'bold', //remove later
+        color: "#111c2d",
     },
     signetFront: {
         fontFamily: 'serif',
@@ -36,6 +37,7 @@ export const textStyles = StyleSheet.create({
         fontWeight: 'bold', //remove later
         lineHeight: scaleFont(48),
         marginBottom: 30,
+        color: '#3c4d55',
     },
     primaryButtonFont: {
         fontSize: scaleFont(18),
