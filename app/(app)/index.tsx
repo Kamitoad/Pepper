@@ -41,7 +41,7 @@ export default function Index() {
 
     return (
         <ImageBackground
-            source={require('../../src/assets/bg_long.png')}
+            source={require('../../src/assets/bgLong.png')}
             style={styles.background}
         >
             <View style={styles.signetContainer}>
