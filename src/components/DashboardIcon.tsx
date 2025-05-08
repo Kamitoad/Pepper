@@ -55,6 +55,6 @@ const styles = StyleSheet.create({
         borderRadius: 40,
         borderStyle: 'solid',
         borderColor: '#111c2d',
-        borderWidth: 4,
+        borderWidth: 5,
     },
 });
