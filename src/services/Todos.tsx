@@ -3,6 +3,7 @@ import { habit } from '../models/habit';
 import { supabase } from '../utils/supabase';
 import {scheduleLocalNotification} from "./notifications";
 
+ * Creates a new ToDo of type 'habit' (no notification).
 export async function createTask(task: task) {
     const { data, error } = await supabase
         .from('todos')
