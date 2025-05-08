@@ -37,7 +37,7 @@ export default function TaskCreate() {
         try {
             await createTask({
                 title,
-                dueDate: '2025-06-12T23:59:00.000Z',
+                dueDate: '2025-05-09T23:59:00.000Z',
                 description,
                 duration: duration === '' ? null : parseInt(duration, 10),
                 type: 'task',
@@ -45,10 +45,8 @@ export default function TaskCreate() {
                 isDone: false,
                 isPlanableByAI,
                 profileId: session?.user.id ?? '',
-                repeatType: 'weekly',
-                interval: 2,
-                startDate: '2025-5-6T23:59:00.000Z',
-                endDate: '2026-5-6T23:59:00.000Z',
+                repeatType: 'none',
+                interval: 0,
             });
             Alert.alert('Erfolg', 'Task wurde gespeichert!');
             router.back();
