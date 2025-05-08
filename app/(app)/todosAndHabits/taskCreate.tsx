@@ -1,65 +1,65 @@
-import React, { useState } from 'react';
+// src/screens/TaskCreate.tsx
+import React, { useState, useEffect } from 'react';
 import {
-    View,
-    Text,
-    StyleSheet,
-    TextInput,
-    Button,
-    Alert,
-    Switch,
-    Platform,
+    View, Text, StyleSheet, TextInput, Button, Alert, Switch, Platform
 } from 'react-native';
-// import DateTimePicker from '@react-native-community/datetimepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
-import { useAuth } from '../../../src/services/Auth';
-import { createTask } from '../../../src/services/Todos';
+import { useAuth} from "../../../src/services/Auth";
+import { createTask} from "../../../src/services/Todos";
+import * as NotificationsService from '../../../src/services/notifications';
+import * as PushTokenService from '../../../src/services/pushTokens';
 import { useRouter } from 'expo-router';
 
 export default function TaskCreate() {
+    const { session } = useAuth();
+    const router = useRouter();
 
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
-    const [dueDate, setDueDate] = useState<Date | null>(null);
+    const [dueDate, setDueDate] = useState(new Date());
     const [showDatePicker, setShowDatePicker] = useState(false);
     const [priority, setPriority] = useState<'easy' | 'medium' | 'hard'>('easy');
     const [isPlanableByAI, setIsPlanableByAI] = useState(false);
 
-    const router = useRouter();
-    const { session } = useAuth();
+    // Beim Start: Push-Permissions und Token-Registrierung
+    useEffect(() => {
+        async function initPush() {
+            const ok = await NotificationsService.requestPermissions();
+            if (!ok) return;
+            const token = await PushTokenService.registerForPushNotificationsAsync();
+            if (session?.user.id) {
+                await PushTokenService.savePushToken(session.user.id, token);
+            }
+        }
+        initPush();
+    }, [session?.user.id]);
 
     const handleCreateTask = async () => {
-        if (!title || !description ) {
+        if (!title || !description) {
             Alert.alert('Fehler', 'Bitte fülle alle Pflichtfelder aus.');
             return;
         }
-
         try {
             await createTask({
                 title,
-                dueDate: '2025-12-31T23:59:00.000Z',
+                dueDate: dueDate.toISOString(),
                 description,
                 type: 'task',
                 priority,
                 isDone: false,
                 isPlanableByAI,
                 profileId: session?.user.id ?? '',
-                repeatType: 'weekly',
-                interval: 2,
-                startDate: '2025-5-6T23:59:00.000Z',
-                endDate: '2026-5-6T23:59:00.000Z',
+                repeatType: 'none',
+                interval: 0,
+                startDate: new Date().toISOString(),
+                endDate: new Date().toISOString(),
             });
             Alert.alert('Erfolg', 'Task wurde gespeichert!');
             router.back();
-        } catch (error) {
+        } catch (error: any) {
             console.error(error);
-            Alert.alert('Fehler beim Speichern.');
-        }
-    };
-
-    const onChangeDate = (event: any, selectedDate?: Date) => {
-        setShowDatePicker(false);
-        if (selectedDate) {
-            setDueDate(selectedDate);
+            Alert.alert('Fehler beim Speichern.', error.message);
         }
     };
 
@@ -75,19 +75,34 @@ export default function TaskCreate() {
             />
 
             <TextInput
-                style={styles.input}
+                style={[styles.input, { height: 80 }]}
                 placeholder="Beschreibung"
                 value={description}
                 onChangeText={setDescription}
                 multiline
             />
 
-
+            <Text style={styles.label}>Fälligkeitsdatum:</Text>
+            <Button
+                title={dueDate.toLocaleString()}
+                onPress={() => setShowDatePicker(true)}
+            />
+            {showDatePicker && (
+                <DateTimePicker
+                    value={dueDate}
+                    mode="datetime"
+                    display="default"
+                    onChange={(_, date) => {
+                        setShowDatePicker(false);
+                        if (date) setDueDate(date);
+                    }}
+                />
+            )}
 
             <Text style={styles.label}>Priorität:</Text>
             <Picker
                 selectedValue={priority}
-                onValueChange={(itemValue) => setPriority(itemValue as 'easy' | 'medium' | 'hard')}
+                onValueChange={v => setPriority(v as any)}
                 style={styles.picker}
             >
                 <Picker.Item label="Einfach" value="easy" />
@@ -129,7 +144,7 @@ const styles = StyleSheet.create({
     },
     label: {
         fontSize: 16,
-        marginBottom: 8,
+        marginVertical: 8,
     },
     picker: {
         marginBottom: 16,

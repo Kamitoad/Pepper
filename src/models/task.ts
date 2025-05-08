@@ -4,6 +4,7 @@ import {priorityType} from './todoTypes'
 
 
 export interface task {
+    toDoId?: number;
     title: string;
     dueDate: string;
     description?: string;
