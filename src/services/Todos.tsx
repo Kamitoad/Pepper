@@ -22,7 +22,7 @@ export async function createTask(task: task) {
 }
 
 /**
- * Legt ein neues Todo vom Typ 'habit' an (keine Notification).
+ * Creates a new ToDo of type 'habit' (no notification).
  */
 export async function createHabit(habit: task) {
     const { data, error } = await supabase
