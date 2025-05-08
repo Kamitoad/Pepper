@@ -14,8 +14,6 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
 import { useAuth } from '../../../src/services/Auth';
 import { createTask } from '../../../src/services/Todos';
-import * as NotificationsService from '../../../src/services/notifications';
-import * as PushTokenService from '../../../src/services/pushTokens';
 import { useRouter } from 'expo-router';
 import {requestPermissions} from "../../../src/services/notifications";
 
@@ -36,6 +34,10 @@ export default function TaskCreate() {
         if (!title || !description) {
             Alert.alert('Fehler', 'Bitte fülle alle Pflichtfelder aus.');
             return;
+        }
+        const ok = await requestPermissions();   // holt POST_NOTIFICATIONS
+        if (!ok) {
+            Alert.alert('Keine Berechtigung', 'Ohne Benachrichtigungen bleibt die Erinnerung aus.');
         }
         try {
             await createTask({
