@@ -11,24 +11,9 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/services/Auth';
 import { supabase } from '../../src/utils/supabase';
 import { submitQuestionnaire } from '../../src/services/questionaire';
+import {RawQuestion} from "../../src/models/question";
+import {Question} from "../../src/models/question";
 
-interface Question {
-    id: string;
-    question: string;
-    type: 'text' | 'singleChoice';
-    choices?: { id: string; text: string }[];
-}
-
-interface RawQuestion {
-    questionId: string;
-    question: string;
-    type: 'text' | 'singleChoice';
-    questions_choice?: {
-        choice1: string;
-        choice2: string;
-        choice3: string;
-    };
-}
 
 export default function Questionnaire() {
     const { session } = useAuth();
