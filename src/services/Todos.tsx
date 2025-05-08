@@ -43,6 +43,9 @@ export async function readTask() {
     return data;
 }
 
+/**
+ * Liest alle Todos vom Typ 'habit' für den aktuellen Nutzer.
+ */
 export async function readHabit() {
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError || !user) throw new Error('Nicht authentifiziert');
