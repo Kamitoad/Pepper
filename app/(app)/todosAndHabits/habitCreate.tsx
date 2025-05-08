@@ -14,6 +14,7 @@ import {useRouter} from 'expo-router';
 import {textStyles} from "../../../src/styles/fontStyles";
 import CustomImageBackground from "../../../src/components/CustomImageBackground";
 import OptionPickerButtonGroup from "../../../src/components/FormElements/OptionPickerButtonGroup";
+import CustomInputfield from "../../../src/components/FormElements/CustomInputfield";
 
 export default function habitCreate() {
     const [activeTab, setActiveTab] = useState<'aufgaben' | 'habits'>('habits');
@@ -59,27 +60,24 @@ export default function habitCreate() {
           <Text variant="headlineLarge" style={textStyles.subtitle}>erstellen</Text>
 
           <View style={habitCreateStyles.container}>
-            <Text style={habitCreateStyles.text}>Habit erstellen</Text>
-
-            <TextInput
-                style={habitCreateStyles.input}
+              <CustomInputfield
                 placeholder="Titel"
                 value={title}
                 onChangeText={setTitle}
-            />
+              />
 
-            <TextInput
-                style={habitCreateStyles.input}
+              <CustomInputfield
                 placeholder="Beschreibung"
                 value={description}
                 onChangeText={setDescription}
                 multiline
-            />
-
+                numberOfLines={4}
+                style={{ minHeight: 100, textAlignVertical: 'top' }}
+              />
 
             <Text style={habitCreateStyles.label}>Priorität:</Text>
               <OptionPickerButtonGroup
-                options={['low', 'medium', 'high']}
+                options={['niedrig', 'mittel', 'hoch']}
                 selected={priority}
                 onSelect={(val) => setPriority(val as 'easy' | 'medium' | 'hard')}
               />
