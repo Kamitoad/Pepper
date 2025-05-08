@@ -6,7 +6,7 @@ const scaleFont = (size) => size * scale;
 
 export const textStyles = StyleSheet.create({
     title: {
-        fontFamily: 'Roboto', //change to Katibeh later
+        fontFamily: 'serif', //change to Katibeh later
         alignSelf: 'center',
         fontSize: scaleFont(50),
         lineHeight: scaleFont(55),
@@ -14,8 +14,23 @@ export const textStyles = StyleSheet.create({
         marginTop: 10,
         fontWeight: 'bold', //remove later
     },
+    signetFront: {
+        fontFamily: 'serif',
+        fontSize: scaleFont(80),
+        lineHeight: scaleFont(85),
+        color: '#111c2d',
+        fontWeight: 'bold',
+    },
+    signetBack: {
+        fontFamily: 'serif',
+        fontSize: scaleFont(80),
+        lineHeight: scaleFont(85),
+        color: '#b58763',
+        marginLeft: - scaleFont(20),
+        fontWeight: 'bold',
+    },
     subtitle: {
-        fontFamily: 'Roboto', //change to Katibeh later
+        fontFamily: 'serif', //change to Katibeh later
         alignSelf: 'center',
         fontSize: scaleFont(40),
         fontWeight: 'bold', //remove later
@@ -24,10 +39,14 @@ export const textStyles = StyleSheet.create({
     },
     primaryButtonFont: {
         fontSize: scaleFont(18),
+        fontFamily: 'serif',
         color: '#ecdfd8',
+        fontWeight: 'bold',
     },
     secondaryButtonFont: {
         fontSize: scaleFont(14),
+        fontFamily: 'serif',
+        fontWeight: 'bold',
         color: 'black',
     },
 });
