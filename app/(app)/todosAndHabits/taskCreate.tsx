@@ -1,15 +1,23 @@
 // src/screens/TaskCreate.tsx
 import React, { useState, useEffect } from 'react';
+import * as Notifications from 'expo-notifications';
 import {
-    View, Text, StyleSheet, TextInput, Button, Alert, Switch, Platform
+    View,
+    Text,
+    StyleSheet,
+    TextInput,
+    Button,
+    Alert,
+    Switch,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Picker } from '@react-native-picker/picker';
-import { useAuth} from "../../../src/services/Auth";
-import { createTask} from "../../../src/services/Todos";
+import { useAuth } from '../../../src/services/Auth';
+import { createTask } from '../../../src/services/Todos';
 import * as NotificationsService from '../../../src/services/notifications';
 import * as PushTokenService from '../../../src/services/pushTokens';
 import { useRouter } from 'expo-router';
+import {requestPermissions} from "../../../src/services/notifications";
 
 export default function TaskCreate() {
     const { session } = useAuth();
@@ -19,21 +27,10 @@ export default function TaskCreate() {
     const [description, setDescription] = useState('');
     const [dueDate, setDueDate] = useState(new Date());
     const [showDatePicker, setShowDatePicker] = useState(false);
+    const [pickerMode, setPickerMode] = useState<'date' | 'time'>('date');
     const [priority, setPriority] = useState<'easy' | 'medium' | 'hard'>('easy');
     const [isPlanableByAI, setIsPlanableByAI] = useState(false);
 
-    // Beim Start: Push-Permissions und Token-Registrierung
-    useEffect(() => {
-        async function initPush() {
-            const ok = await NotificationsService.requestPermissions();
-            if (!ok) return;
-            const token = await PushTokenService.registerForPushNotificationsAsync();
-            if (session?.user.id) {
-                await PushTokenService.savePushToken(session.user.id, token);
-            }
-        }
-        initPush();
-    }, [session?.user.id]);
 
     const handleCreateTask = async () => {
         if (!title || !description) {
@@ -63,6 +60,11 @@ export default function TaskCreate() {
         }
     };
 
+    const openDatePicker = () => {
+        setPickerMode('date');
+        setShowDatePicker(true);
+    };
+
     return (
         <View style={styles.container}>
             <Text style={styles.text}>Task erstellen</Text>
@@ -83,18 +85,50 @@ export default function TaskCreate() {
             />
 
             <Text style={styles.label}>Fälligkeitsdatum:</Text>
-            <Button
-                title={dueDate.toLocaleString()}
-                onPress={() => setShowDatePicker(true)}
-            />
+            <Button title={dueDate.toLocaleString()} onPress={openDatePicker} />
+
             {showDatePicker && (
                 <DateTimePicker
                     value={dueDate}
-                    mode="datetime"
+                    mode={pickerMode}
                     display="default"
-                    onChange={(_, date) => {
-                        setShowDatePicker(false);
-                        if (date) setDueDate(date);
+                    is24Hour={true}
+                    onChange={(event, selected) => {
+                        // user closed the picker without selecting
+                        if (event.type === 'dismissed') {
+                            setShowDatePicker(false);
+                            setPickerMode('date');
+                            return;
+                        }
+
+                        if (!selected) return;
+
+                        if (pickerMode === 'date') {
+                            // User picked a calendar date – keep the old time values
+                            const newDate = new Date(
+                                selected.getFullYear(),
+                                selected.getMonth(),
+                                selected.getDate(),
+                                dueDate.getHours(),
+                                dueDate.getMinutes(),
+                            );
+                            setDueDate(newDate);
+                            // Now ask for the time
+                            setPickerMode('time');
+                        } else {
+                            // User picked the clock time – combine with existing date parts
+                            const finalDate = new Date(
+                                dueDate.getFullYear(),
+                                dueDate.getMonth(),
+                                dueDate.getDate(),
+                                selected.getHours(),
+                                selected.getMinutes(),
+                            );
+                            setDueDate(finalDate);
+                            // Close the picker and reset for next time
+                            setShowDatePicker(false);
+                            setPickerMode('date');
+                        }
                     }}
                 />
             )}
@@ -112,13 +146,12 @@ export default function TaskCreate() {
 
             <View style={styles.switchRow}>
                 <Text style={styles.label}>Planbar durch KI:</Text>
-                <Switch
-                    value={isPlanableByAI}
-                    onValueChange={setIsPlanableByAI}
-                />
+                <Switch value={isPlanableByAI} onValueChange={setIsPlanableByAI} />
             </View>
 
             <Button title="Speichern" onPress={handleCreateTask} />
+
+
         </View>
     );
 }

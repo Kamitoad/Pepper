@@ -1,8 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import {SchedulableTriggerInputTypes} from 'expo-notifications';
-import Constants from 'expo-constants';
+import {Platform} from "react-native";
 
-// Notification-Handler konfigurieren
 Notifications.setNotificationHandler({
     handleNotification: async (): Promise<Notifications.NotificationBehavior> => ({
         shouldShowAlert: true,
@@ -14,21 +13,20 @@ Notifications.setNotificationHandler({
 });
 
 export async function requestPermissions(): Promise<boolean> {
-    if (!Constants.isDevice) {
-        console.warn('Push-Benachrichtigungen erfordern ein physisches Gerät');
+    if (Platform.OS === 'web') {
+        console.warn('Push-Benachrichtigungen sind im Web nicht verfügbar.');
         return false;
     }
-    const { status: existing } = await Notifications.getPermissionsAsync();
-    if (existing !== 'granted') {
-        const { status } = await Notifications.requestPermissionsAsync();
-        return status === 'granted';
+
+    const { status } = await Notifications.getPermissionsAsync();
+    console.log(status);
+    if (status !== 'granted') {
+        const { status: granted } = await Notifications.requestPermissionsAsync();
+        return granted === 'granted';
     }
     return true;
 }
 
-/**
- * Plant eine lokale Notification zum Zeitpunkt `date`.
- */
 export async function scheduleLocalNotification(
     taskId: string,
     title: string,
@@ -48,9 +46,3 @@ export async function scheduleLocalNotification(
     return identifier;
 }
 
-/**
- * Hebt eine geplante Notification wieder auf.
- */
-export async function cancelLocalNotification(id: string): Promise<void> {
-    await Notifications.cancelScheduledNotificationAsync(id);
-}
