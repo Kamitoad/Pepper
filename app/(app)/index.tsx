@@ -1,10 +1,14 @@
-import { View, Text, StyleSheet, Button } from 'react-native';
-import { useAuth } from '../../src/services/Auth';
-import { supabase } from '../../src/utils/supabase';
+import {View, StyleSheet, Button, ImageBackground, Dimensions} from 'react-native';
+import {useAuth} from '../../src/services/Auth';
+import {Text} from 'react-native-paper';
+import {supabase} from '../../src/utils/supabase';
 import {Link, useRouter} from 'expo-router';
+import {textStyles} from "../../src/styles/fontStyles";
+import SecondaryButton from "../../src/components/SecondaryButton";
+import DashboardIcon from "../../src/components/DashboardIcon";
 
 export default function Index() {
-    const { session } = useAuth();
+    const {session} = useAuth();
     const router = useRouter();
 
     const handleLogout = async () => {
@@ -12,11 +16,20 @@ export default function Index() {
         // AuthGate will send you to /login
     };
 
+    const sendToProfile = () => {
+        console.log("Sending profile");
+        /*
+        <Text style={styles.small}>
+                    You’re logged in as {session?.user?.email}
+                </Text>
+         */
+    }
+
     const handleReset = async () => {
         if (!session?.user?.id) return;
-        const { error } = await supabase
+        const {error} = await supabase
             .from('profiles')
-            .update({ questionnaire_completed: false })
+            .update({questionnaire_completed: false})
             .eq('profileId', session.user.id);
         if (error) {
             console.error('Failed to reset questionnaire flag:', error.message);
@@ -27,45 +40,72 @@ export default function Index() {
     };
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.text}>Welcome back!</Text>
-            <Text style={styles.small}>
-                You’re logged in as {session?.user?.email}
-            </Text>
-            <View style={styles.buttons}>
-                <Button title="Logout" onPress={handleLogout} />
+        <ImageBackground
+            source={require('../../src/assets/bg_long.png')}
+            style={styles.background}
+        >
+            <View style={styles.signetContainer}>
+                <Text variant="headlineLarge" style={textStyles.signetFront}>Pep</Text>
+                <Text variant="headlineLarge" style={textStyles.signetBack}>Per</Text>
+            </View>
+            <View style={styles.container}>
+                {
+                    /*
+                    <Link href="/todosAndHabits/taskCreate">Task Create</Link>
+                    <Link href="/todosAndHabits/habitCreate">Habit Create</Link>
+                    <Link href="/todosAndHabits/todoRead">To-Do Read</Link>
+                    <Link href="/">Game</Link>
+                     */
+                }
+                <DashboardIcon imageUrl="todo" onPress={sendToProfile} />
+                <DashboardIcon imageUrl="calender" onPress={sendToProfile} />
+                <DashboardIcon imageUrl="apple" onPress={sendToProfile} />
+                <DashboardIcon imageUrl="controler" onPress={sendToProfile} />
+            </View>
+            <View style={styles.profileButton}>
+                <SecondaryButton title="Profil" onPress={sendToProfile}/>
+            </View>
+            <View style={styles.deleteLater}>
+                <Button title="Logout" onPress={handleLogout}/>
                 <Button
                     title="Reset Questionnaire"
                     onPress={handleReset}
                 />
             </View>
-            <View>
-                <Link href="/todosAndHabits/taskCreate">Task Create</Link>
-                <Link href="/todosAndHabits/habitCreate">Habit Create</Link>
-                <Link href="/todosAndHabits/todoRead">To-Do Read</Link>
-
-            </View>
-        </View>
+        </ImageBackground>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
+    background: {
         flex: 1,
+        width: Dimensions.get('window').width,
+        height: Dimensions.get('window').height,
+        justifyContent: 'flex-start',
         alignItems: 'center',
-        justifyContent: 'center',
-        padding: 24
+        resizeMode: 'cover',
+    },
+    container: {
+        padding: 10,
+        alignItems: 'center',
+        justifyContent: 'space-evenly',
+        width: '100%',
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+    },
+    signetContainer: {
+        marginTop: Dimensions.get('window').height / 12,
+        marginBottom: Dimensions.get('window').height / 20,
+        flexDirection: 'row',
     },
     text: {
         fontSize: 24,
         marginBottom: 8
     },
-    small: {
-        fontSize: 14,
-        color: '#444',
-        marginBottom: 24
+    profileButton: {
+        width: '60%',
     },
-    buttons: {
+    deleteLater: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         width: '60%',
