@@ -35,10 +35,10 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
   button: {
-    flex: 1, // Gleichmäßige Verteilung
+    flex: 1,
     alignItems: 'center',
     paddingVertical: 8,
-    borderRadius: 22,
+    borderRadius: 16,
     borderColor: '#111c2d',
     borderWidth: 3,
     borderBottomWidth: 6,

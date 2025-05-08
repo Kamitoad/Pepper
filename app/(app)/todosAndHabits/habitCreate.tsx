@@ -15,6 +15,7 @@ import {textStyles} from "../../../src/styles/fontStyles";
 import CustomImageBackground from "../../../src/components/CustomImageBackground";
 import OptionPickerButtonGroup from "../../../src/components/FormElements/OptionPickerButtonGroup";
 import CustomInputfield from "../../../src/components/FormElements/CustomInputfield";
+import CustomSwitchRow from "../../../src/components/FormElements/CustomSwitchRow";
 
 export default function habitCreate() {
     const [activeTab, setActiveTab] = useState<'aufgaben' | 'habits'>('habits');
@@ -73,6 +74,11 @@ export default function habitCreate() {
                 multiline
                 numberOfLines={4}
                 style={{ minHeight: 100, textAlignVertical: 'top' }}
+              />
+              <CustomSwitchRow
+                label="Planbar durch KI"
+                value={isPlanableByAI}
+                onToggle={setIsPlanableByAI}
               />
 
             <Text style={habitCreateStyles.label}>Priorität:</Text>
