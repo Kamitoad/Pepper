@@ -8,7 +8,7 @@ export default function DashboardIcon({imageUrl, onPress}) {
         todo: require('../assets/todo.png'),
         calender: require('../assets/calender.png'),
         apple: require('../assets/apple.png'),
-        controler: require('../assets/controler.png'),
+        controller: require('../assets/controller.png'),
     }
 
     const image = images[imageUrl];
@@ -49,8 +49,8 @@ export default function DashboardIcon({imageUrl, onPress}) {
 const styles = StyleSheet.create({
     dashboardIcon: {
         marginTop: 30,
-        width: 180,
-        height: 180,
+        width: 160,
+        height: 160,
         backgroundColor: '#617782',
         borderRadius: 40,
         borderStyle: 'solid',

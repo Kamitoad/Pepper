@@ -48,19 +48,20 @@ export default function Index() {
                 <Text variant="headlineLarge" style={textStyles.signetFront}>Pep</Text>
                 <Text variant="headlineLarge" style={textStyles.signetBack}>Per</Text>
             </View>
+            {
+                /*
+                <View>
+                <Link href="/todosAndHabits/taskCreate">Task Create</Link>
+                <Link href="/todosAndHabits/habitCreate">Habit Create</Link>
+                <Link href="/todosAndHabits/todoRead">To-Do Read</Link>
+            </View>
+                 */
+            }
             <View style={styles.container}>
-                {
-                    /*
-                    <Link href="/todosAndHabits/taskCreate">Task Create</Link>
-                    <Link href="/todosAndHabits/habitCreate">Habit Create</Link>
-                    <Link href="/todosAndHabits/todoRead">To-Do Read</Link>
-                    <Link href="/">Game</Link>
-                     */
-                }
                 <DashboardIcon imageUrl="todo" onPress={sendToProfile} />
                 <DashboardIcon imageUrl="calender" onPress={sendToProfile} />
                 <DashboardIcon imageUrl="apple" onPress={sendToProfile} />
-                <DashboardIcon imageUrl="controler" onPress={sendToProfile} />
+                <DashboardIcon imageUrl="controller" onPress={sendToProfile} />
             </View>
             <View style={styles.profileButton}>
                 <SecondaryButton title="Profil" onPress={sendToProfile}/>
