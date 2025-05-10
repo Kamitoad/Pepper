@@ -8,9 +8,10 @@ export const textStyles = StyleSheet.create({
     title: {
         fontFamily: 'serif', //change to Katibeh later
         alignSelf: 'center',
-        fontSize: scaleFont(50),
-        lineHeight: scaleFont(55),
+        fontSize: 50,
+        lineHeight: 60,
         marginTop: 10,
+        marginBottom: -10,
         fontWeight: 'bold', //remove later
         color: "#111c2d",
     },
@@ -32,9 +33,9 @@ export const textStyles = StyleSheet.create({
     subtitle: {
         fontFamily: 'serif', //change to Katibeh later
         alignSelf: 'center',
-        fontSize: scaleFont(40),
+        fontSize: 40,
+        lineHeight: 48,
         fontWeight: 'bold', //remove later
-        lineHeight: scaleFont(48),
         marginBottom: 10,
         color: '#3c4d55',
     },
