@@ -49,13 +49,11 @@ export default function Index() {
                 <Text variant="headlineLarge" style={textStyles.signetBack}>Per</Text>
             </View>
             {
-                /*
                 <View style={{ gap: 10, marginTop: 20 }}>
                     <Button title="Task Create" onPress={() => router.push('/todosAndHabits/taskCreate')} />
                     <Button title="Habit Create" onPress={() => router.push('/todosAndHabits/habitCreate')} />
                     <Button title="To-Do Read" onPress={() => router.push('/todosAndHabits/todoRead')} />
                 </View>
-                */
             }
             <View style={styles.container}>
                 <DashboardIcon imageUrl="todo" onPress={sendToProfile} />

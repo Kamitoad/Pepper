@@ -6,18 +6,21 @@ import { useRouter, useSegments, Slot } from 'expo-router';
 import AuthGate from "../src/components/AuthGate";
 import {SafeAreaProvider} from "react-native-safe-area-context";
 import { enableScreens } from 'react-native-screens';
+import {GestureHandlerRootView} from "react-native-gesture-handler";
 enableScreens();
 
 
 
 
-/* ------------------------------------------------------------------ */
 export default function RootLayout() {
-    return (
-        <AuthProvider>
-            <SafeAreaProvider>
-                    <Slot />
-            </SafeAreaProvider>
-        </AuthProvider>
-    );
+  return (
+    <GestureHandlerRootView>
+      <AuthProvider>
+        <SafeAreaProvider>
+          <Slot />
+        </SafeAreaProvider>
+      </AuthProvider>
+    </GestureHandlerRootView>
+  );
 }
+/* ------------------------------------------------------------------ */
