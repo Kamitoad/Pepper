@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   View,
   StyleSheet,
@@ -6,10 +6,15 @@ import {
   Button,
   Alert,
   Switch,
+  Platform,
 } from 'react-native';
 import {Text} from 'react-native-paper';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import {Picker} from '@react-native-picker/picker';
+import * as Notifications from 'expo-notifications';
 import {useAuth} from '../../../src/services/Auth';
 import {createHabit} from '../../../src/services/Todos';
+import * as NotificationsService from '../../../src/services/notifications';
 import {useRouter} from 'expo-router';
 import {textStyles} from "../../../src/styles/fontStyles";
 import CustomImageBackground from "../../../src/components/CustomImageBackground";
@@ -17,16 +22,78 @@ import OptionPickerButtonGroup from "../../../src/components/FormElements/Option
 import CustomInputfield from "../../../src/components/FormElements/CustomInputfield";
 import CustomSwitchRow from "../../../src/components/FormElements/CustomSwitchRow";
 
-export default function habitCreate() {
+export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
+
+type Priority = 'easy' | 'medium' | 'hard';
+
+export default function HabitCreate() {
   const [activeTab, setActiveTab] = useState<'aufgaben' | 'habits'>('habits');
+
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<'easy' | 'medium' | 'hard'>('easy');
+  const [repeatType, setRepeatType] = useState<RepeatType>('none');
+  const [dueDate, setDueDate] = useState<Date | null>(null);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [pickerMode, setPickerMode] = useState<'date' | 'time'>('date');
   const [isPlanableByAI, setIsPlanableByAI] = useState(false);
-
   const router = useRouter();
   const {session} = useAuth();
+
+  /* ───────── Helpers ───────── */
+  const openDatePicker = () => {
+    setPickerMode('date');
+    setShowDatePicker(true);
+  };
+
+  const scheduleHabitNotifications = async (
+    habitTitle: string,
+    type: RepeatType,
+    date: Date | null,
+  ) => {
+    const permissionGranted = await NotificationsService.requestPermissions();
+    if (!permissionGranted) return;
+
+    let trigger: Notifications.NotificationTriggerInput | undefined;
+
+    switch (type) {
+      case 'none': {
+        if (!date) return;
+        trigger = {type: 'date', date};
+        break;
+      }
+      case 'daily': {
+        const d = date ?? new Date();
+        trigger = {hour: d.getHours(), minute: d.getMinutes(), repeats: true};
+        break;
+      }
+      case 'weekly': {
+        const w = date ?? new Date();
+        const weekday = ((w.getDay() + 6) % 7) + 1; // 1‑7 (Mo–So)
+        trigger = {weekday, hour: w.getHours(), minute: w.getMinutes(), repeats: true} as any;
+        break;
+      }
+      case 'monthly': {
+        trigger = {seconds: 30 * 24 * 60 * 60, repeats: true};
+        break;
+      }
+    }
+
+    if (!trigger) return;
+
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: '📌 Gewohnheit fällig',
+        body: habitTitle,
+        data: {repeatType: type},
+      },
+      trigger,
+    });
+  };
+
+  /* ───────── Save action ───────── */
+
 
   const handleCreateHabit = async () => {
     if (!title || !description) {
@@ -46,7 +113,10 @@ export default function habitCreate() {
         repeatType: "daily",
         startDate: '2025-5-6T23:59:00.000Z',
         endDate: '2026-5-6T23:59:00.000Z',
+        dueDate: dueDate ? dueDate.toISOString() : undefined,
       });
+      await scheduleHabitNotifications(title, repeatType, dueDate);
+
       Alert.alert('Erfolg', 'Habit wurde gespeichert!');
       router.back();
     } catch (error) {
@@ -55,6 +125,7 @@ export default function habitCreate() {
     }
   };
 
+  /* ───────── UI ───────── */
   return (
     <CustomImageBackground imageUrl="bgLong" darken>
       <Text variant="headlineLarge" style={textStyles.title}>Habit</Text>
@@ -81,6 +152,64 @@ export default function habitCreate() {
           value={isPlanableByAI}
           onToggle={setIsPlanableByAI}
         />
+
+        <Text style={habitCreateStyles.label}>Wiederholung:</Text>
+        <Picker
+          selectedValue={repeatType}
+          onValueChange={v => setRepeatType(v as RepeatType)}
+          style={habitCreateStyles.picker}
+        >
+          <Picker.Item label="Einmalig" value="none"/>
+          <Picker.Item label="Täglich" value="daily"/>
+          <Picker.Item label="Wöchentlich" value="weekly"/>
+          <Picker.Item label="Monatlich" value="monthly"/>
+        </Picker>
+
+        <Text style={habitCreateStyles.label}>Bis wann möchtest du die Habit aufrechterhalten? (optional):</Text>
+        <Button
+          title={dueDate ? dueDate.toLocaleString() : 'Datum wählen'}
+          onPress={openDatePicker}
+        />
+
+        {showDatePicker && (
+          <DateTimePicker
+            value={dueDate ?? new Date()}
+            mode={pickerMode}
+            display="default"
+            is24Hour
+            onChange={(event, selected) => {
+              if (event.type === 'dismissed') {
+                setShowDatePicker(false);
+                setPickerMode('date');
+                return;
+              }
+              if (!selected) return;
+
+              if (pickerMode === 'date') {
+                const newDate = new Date(
+                  selected.getFullYear(),
+                  selected.getMonth(),
+                  selected.getDate(),
+                  (dueDate ?? selected).getHours(),
+                  (dueDate ?? selected).getMinutes(),
+                );
+                setDueDate(newDate);
+                setPickerMode('time');
+              } else {
+                const final = new Date(
+                  (dueDate ?? selected).getFullYear(),
+                  (dueDate ?? selected).getMonth(),
+                  (dueDate ?? selected).getDate(),
+                  selected.getHours(),
+                  selected.getMinutes(),
+                );
+                setDueDate(final);
+                setShowDatePicker(false);
+                setPickerMode('date');
+              }
+            }}
+          />
+        )}
 
         <Text style={habitCreateStyles.label}>Priorität:</Text>
         <OptionPickerButtonGroup
