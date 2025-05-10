@@ -21,6 +21,11 @@ import CustomImageBackground from "../../../src/components/CustomImageBackground
 import OptionPickerButtonGroup from "../../../src/components/FormElements/OptionPickerButtonGroup";
 import CustomInputfield from "../../../src/components/FormElements/CustomInputfield";
 import CustomSwitchRow from "../../../src/components/FormElements/CustomSwitchRow";
+import DurationPickerField from "../../../src/components/FormElements/DurationPickerField";
+import RepeatPickerField from "../../../src/components/FormElements/RepeatPickerField";
+import DatePickerField from "../../../src/components/FormElements/DatePickerField";
+import ConfirmButton from "../../../src/components/FormElements/ConfirmButton";
+import TabSwitch from "../../../src/components/FormElements/TabSwitch";
 
 export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
 
@@ -39,8 +44,7 @@ function DateTimePicker(props: {
 */
 
 export default function habitCreate() {
-  const [activeTab, setActiveTab] = useState<'aufgaben' | 'habits'>('habits');
-
+  const [activeTab, setActiveTab] = useState<'aufgabe' | 'habit'>('habit');
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -52,6 +56,10 @@ export default function habitCreate() {
   const [isPlanableByAI, setIsPlanableByAI] = useState(false);
   const router = useRouter();
   const {session} = useAuth();
+
+
+  const [hours, setHours] = useState(0);
+  const [minutes, setMinutes] = useState(0);
 
   /* ───────── Helpers ───────── */
   const openDatePicker = () => {
@@ -143,45 +151,60 @@ export default function habitCreate() {
       <Text variant="headlineLarge" style={textStyles.title}>Habit</Text>
       <Text variant="headlineLarge" style={textStyles.subtitle}>erstellen</Text>
 
+      <View style={[{ padding: 12, marginBottom: 16 }]}>
+        <TabSwitch active={activeTab} onChange={setActiveTab} />
+      </View>
+
       <View style={habitCreateStyles.container}>
+
         <CustomInputfield
           placeholder="Titel"
           value={title}
           onChangeText={setTitle}
         />
 
-        <CustomInputfield
-          placeholder="Beschreibung"
-          value={description}
-          onChangeText={setDescription}
-          multiline
-          numberOfLines={4}
-          style={{minHeight: 100, textAlignVertical: 'top'}}
-        />
+        {
+          /*
+          <CustomInputfield
+            placeholder="Beschreibung"
+            value={description}
+            onChangeText={setDescription}
+            multiline
+            numberOfLines={4}
+            style={{minHeight: 100, textAlignVertical: 'top'}}
+          />
+          */
+        }
+
 
         <CustomSwitchRow
-          label="Planbar durch KI"
+          label="Von KI planen lassen"
           value={isPlanableByAI}
           onToggle={setIsPlanableByAI}
         />
 
-        <Text style={habitCreateStyles.label}>Wiederholung:</Text>
-        <Picker
-          selectedValue={repeatType}
-          onValueChange={v => setRepeatType(v as RepeatType)}
-          style={habitCreateStyles.picker}
-        >
-          <Picker.Item label="Einmalig" value="none"/>
-          <Picker.Item label="Täglich" value="daily"/>
-          <Picker.Item label="Wöchentlich" value="weekly"/>
-          <Picker.Item label="Monatlich" value="monthly"/>
-        </Picker>
-
-        <Text style={habitCreateStyles.label}>Bis wann möchtest du die Habit aufrechterhalten? (optional):</Text>
-        <Button
-          title={dueDate ? dueDate.toLocaleString() : 'Datum wählen'}
-          onPress={openDatePicker}
+        <Text style={habitCreateStyles.label}>Priorität:</Text>
+        <OptionPickerButtonGroup
+          options={['niedrig', 'mittel', 'hoch']}
+          selected={priority}
+          onSelect={(val) => setPriority(val as 'easy' | 'medium' | 'hard')}
         />
+
+        <DurationPickerField
+          initialHours={hours}
+          initialMinutes={minutes}
+          onChange={(h, m) => {
+            setHours(h);
+            setMinutes(m);
+          }}
+        />
+
+        <DatePickerField
+          initialDate={dueDate ?? new Date()}
+          onChange={setDueDate}
+        />
+
+        <RepeatPickerField value={repeatType} onChange={setRepeatType} />
 
         {showDatePicker && (
           <DateTimePicker
@@ -223,13 +246,7 @@ export default function habitCreate() {
           />
         )}
 
-        <Text style={habitCreateStyles.label}>Priorität:</Text>
-        <OptionPickerButtonGroup
-          options={['niedrig', 'mittel', 'hoch']}
-          selected={priority}
-          onSelect={(val) => setPriority(val as 'easy' | 'medium' | 'hard')}
-        />
-        <Button title="Speichern" onPress={handleCreateHabit}/>
+        <ConfirmButton onPress={handleCreateHabit} />
       </View>
     </CustomImageBackground>
   );
@@ -240,7 +257,7 @@ const habitCreateStyles = StyleSheet.create({
     flex: 1,
     alignItems: 'stretch',
     justifyContent: 'center',
-    padding: 24,
+    padding: 32,
   },
   text: {
     fontSize: 24,
@@ -256,6 +273,8 @@ const habitCreateStyles = StyleSheet.create({
   },
   label: {
     fontSize: 16,
+    fontWeight: '700',
+    color: '#000',
     marginBottom: 8,
   },
   picker: {
