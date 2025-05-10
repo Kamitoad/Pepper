@@ -26,7 +26,19 @@ export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
 
 type Priority = 'easy' | 'medium' | 'hard';
 
-export default function HabitCreate() {
+/*
+function DateTimePicker(props: {
+  value: any,
+  mode: "date" | "time",
+  display: string,
+  is24Hour: boolean,
+  onChange: (event, selected) => void
+}) {
+  return null;
+}
+*/
+
+export default function habitCreate() {
   const [activeTab, setActiveTab] = useState<'aufgaben' | 'habits'>('habits');
 
 
