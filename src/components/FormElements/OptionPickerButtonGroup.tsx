@@ -32,7 +32,8 @@ const styles = StyleSheet.create({
   group: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    marginVertical: 12,
+    marginBottom: 20,
+    marginHorizontal: -4,
   },
   button: {
     flex: 1,
@@ -46,7 +47,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   buttonActive: {
-    backgroundColor: '#c39e7d',
+    backgroundColor: '#b58763',
   },
   text: {
     fontSize: 16,

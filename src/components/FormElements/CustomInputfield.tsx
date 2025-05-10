@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 3,
     borderColor: '#111c2d',
-    backgroundColor: '#f3eae3',
+    backgroundColor: '#ecdfd8',
     borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 16,

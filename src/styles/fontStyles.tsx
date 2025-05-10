@@ -10,7 +10,6 @@ export const textStyles = StyleSheet.create({
         alignSelf: 'center',
         fontSize: scaleFont(50),
         lineHeight: scaleFont(55),
-        marginBottom: 10,
         marginTop: 10,
         fontWeight: 'bold', //remove later
         color: "#111c2d",
@@ -36,7 +35,7 @@ export const textStyles = StyleSheet.create({
         fontSize: scaleFont(40),
         fontWeight: 'bold', //remove later
         lineHeight: scaleFont(48),
-        marginBottom: 30,
+        marginBottom: 10,
         color: '#3c4d55',
     },
     primaryButtonFont: {
