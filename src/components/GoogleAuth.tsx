@@ -7,6 +7,7 @@ import {
 import {supabase} from '../utils/supabase'
 import {useRouter} from 'expo-router'
 import {StyleSheet, View} from "react-native";
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
 export default function GoogleAuth() {
     const router = useRouter()
@@ -25,6 +26,12 @@ export default function GoogleAuth() {
             const userInfo = await GoogleSignin.signIn()
             const idToken = userInfo.data.idToken || (userInfo as any).data?.idToken
             if (!idToken) throw new Error('No ID token from Google!')
+
+            const tokens = await GoogleSignin.getTokens()
+            const accessToken = tokens.accessToken
+            await AsyncStorage.setItem('google_access_token', accessToken)
+
+
 
             const {data, error} = await supabase.auth.signInWithIdToken({
                 provider: 'google',
