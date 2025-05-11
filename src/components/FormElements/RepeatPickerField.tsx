@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ecdfd8',
     padding: 12,
     marginBottom: 16,
-    position: 'relative', // ← wichtig für absolut platziertes ❌
+    position: 'relative',
   },
   label: {
     marginLeft: 8,
