@@ -3,7 +3,7 @@ import {
     View,
     Button,
     StyleSheet,
-    ActivityIndicator,
+    ActivityIndicator, ScrollView,
     ImageBackground, Dimensions,
 } from 'react-native';
 import {Text, TextInput} from 'react-native-paper';
@@ -61,7 +61,6 @@ export default function Questionnaire() {
     }, [fetchQuestions]);
 
     const handleNext = () => {
-        console.log("hleoo");
         if (!questions) return;
         const q = questions[currentIndex];
         // only allow next if answered
@@ -101,28 +100,38 @@ export default function Questionnaire() {
 
     if (phase === 'submitting') {
         return (
-            <View style={styles.container}>
-                <ActivityIndicator size="large"/>
-                <Text style={styles.statusText}>Deine Antworten werden verarbeitet …</Text>
-            </View>
+            <ImageBackground source={require('../../src/assets/profile_bg_short.png')}
+                             style={styles.infoBackground}>
+                <View style={styles.container}>
+                    <ActivityIndicator size="large"/>
+                    <Text style={styles.statusText}>Deine Antworten werden verarbeitet …</Text>
+                </View>
+            </ImageBackground>
         );
     }
 
     if (phase === 'success') {
         return (
-            <View style={styles.container}>
-                <Text style={styles.statusText}>🎉 Erfolgreich! Deine Antworten wurden gespeichert.</Text>
-                <Button title="Zur Startseite" onPress={() => router.replace('/')}/>
-            </View>
+            <ImageBackground source={require('../../src/assets/profile_bg_short.png')}
+                             style={styles.infoBackground}>
+                <View style={styles.container}>
+                    <Text style={styles.statusText}>🎉 Erfolgreich! Deine Antworten wurden gespeichert.</Text>
+                    <SecondaryButton title="Zur Startseite" onPress={() => router.replace('/')}/>
+                </View>
+            </ImageBackground>
+
         );
     }
 
     if (phase === 'error') {
         return (
-            <View style={styles.container}>
-                <Text style={styles.error}>Fehler: {errorMsg}</Text>
-                <Button title="Erneut versuchen" onPress={submitAll}/>
-            </View>
+            <ImageBackground source={require('../../src/assets/profile_bg_short.png')}
+                             style={styles.infoBackground}>
+                <View style={styles.container}>
+                    <Text style={styles.error}>Fehler: {errorMsg}</Text>
+                    <SecondaryButton title="Erneut versuchen" onPress={submitAll} />
+                </View>
+            </ImageBackground>
         );
     }
 
@@ -142,41 +151,45 @@ export default function Questionnaire() {
             source={require('../../src/assets/profile_bg_short.png')}
             style={styles.background}
         >
-            <View style={styles.header}>
-                <Text variant="headlineLarge" style={textStyles.subtitle}>Questionaire</Text>
-            </View>
-            <View style={styles.container}>
-                <Text style={bigHighlightedText}>{q.question}</Text>
-                {q.type === 'singleChoice' && q.choices ? (
-                    q.choices.map(choice => (
-                        <SelectButton
-                            key={choice.id}
-                            title={choice.text}
-                            isSelected={currentAnswer === choice.text}
-                            onPress={() => {
-                                setAnswers(prev => ({...prev, [q.id]: choice.text}));
-                            }}/>
-                    ))
-                ) : (
-                    <TextInput
-                        style={styles.input}
-                        value={currentAnswer}
-                        placeholder="Deine Antwort"
-                        onChangeText={text =>
-                            setAnswers(prev => ({...prev, [q.id]: text}))
-                        }
-                    />
-                )}
+            <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
 
-                <View style={styles.buttons}>
-                    <SecondaryButton title="Zurück" onPress={handleBack} disabled={currentIndex === 0}/>
-                    <SecondaryButton title="Weiter" onPress={handleNext} disabled={!answers[q.id]}/>
+                <View style={styles.header}>
+                    <Text variant="headlineLarge" style={textStyles.subtitle}>Questionaire</Text>
                 </View>
+                <View style={styles.container}>
+                    <Text style={bigHighlightedText}>{q.question}</Text>
+                    {q.type === 'singleChoice' && q.choices ? (
+                        q.choices.map(choice => (
+                            <SelectButton
+                                key={choice.id}
+                                title={choice.text}
+                                isSelected={currentAnswer === choice.text}
+                                onPress={() => {
+                                    setAnswers(prev => ({...prev, [q.id]: choice.text}));
+                                }}/>
+                        ))
+                    ) : (
+                        <TextInput
+                            style={styles.input}
+                            value={currentAnswer}
+                            placeholder="Deine Antwort"
+                            onChangeText={text =>
+                                setAnswers(prev => ({...prev, [q.id]: text}))
+                            }
+                        />
+                    )}
 
-                <Text style={styles.progress}>
-                    {currentIndex + 1} / {questions.length}
-                </Text>
-            </View>
+                    <View style={styles.buttons}>
+                        <SecondaryButton title="Zurück" onPress={handleBack} disabled={currentIndex === 0}/>
+                        <SecondaryButton title="Weiter" onPress={handleNext} disabled={!answers[q.id]}/>
+                    </View>
+
+                    <Text style={styles.progress}>
+                        {currentIndex + 1} / {questions.length}
+                    </Text>
+                </View>
+            </ScrollView>
+
         </ImageBackground>
     );
 }
@@ -185,6 +198,18 @@ const styles = StyleSheet.create({
     header: {
         marginTop: 40,
         marginBottom: Dimensions.get('window').height / 10,
+    },
+    scrollContainer: {
+        flexGrow: 1,
+    },
+    infoBackground: {
+        flex: 1,
+        width: Dimensions.get('window').width,
+        height: Dimensions.get('window').height,
+        justifyContent: 'center',
+        alignItems: 'center',
+        resizeMode: 'cover',
+        objectFit: 'contain',
     },
     background: {
         flex: 1,
@@ -199,11 +224,11 @@ const styles = StyleSheet.create({
         padding: 14,
         justifyContent: 'center',
         textAlign: 'center',
-        alignItems: 'center', //maybe delete
         gap: 10,
     },
     statusText: {
-        fontSize: 16,
+        fontSize: 18,
+        fontFamily: 'serif',
         textAlign: 'center',
         marginTop: 12,
     },
@@ -213,10 +238,15 @@ const styles = StyleSheet.create({
         gap: Dimensions.get('window').width / 8, //maybe delete
     },
     input: {
-        borderWidth: 1,
-        borderColor: '#999',
-        padding: 8,
-        borderRadius: 4,
+        borderWidth: 3,
+        borderStyle: 'solid',
+        borderColor: '#111c2d',
+        backgroundColor: '#ecdfd8',
+        borderRadius: 30,
+        fontWeight: 'bold',
+        fontFamily: 'serif',
+        padding: 20,
+        fontSize: 16,
     },
     progress: {
         textAlign: 'center',
