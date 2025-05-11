@@ -58,6 +58,23 @@ export async function readTask() {
     return data;
 }
 
+export async function readKINotDoneTask() {
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+
+    if (userError || !user) {
+        throw new Error('Nicht authentifiziert');
+    }
+
+    const { data, error } = await supabase
+        .from('todos')
+        .select('*').eq("type", "task").eq("isPlanableByAI", true).eq("isDone", false);
+
+    if (error) throw error;
+    return data;
+}
+
+
+
 export async function readHabit() {
     const { data: { user }, error: userError } = await supabase.auth.getUser();
 
@@ -68,6 +85,20 @@ export async function readHabit() {
     const { data, error } = await supabase
         .from('todos')
         .select('*').eq("type", "habit");
+
+    if (error) throw error;
+    return data;
+}
+export async function readKINotDoneHabit() {
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+
+    if (userError || !user) {
+        throw new Error('Nicht authentifiziert');
+    }
+
+    const { data, error } = await supabase
+        .from('todos')
+        .select('*').eq("type", "habit").eq("isPlanableByAI", true).eq("isDone", false);
 
     if (error) throw error;
     return data;

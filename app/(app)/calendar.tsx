@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, ScrollView, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { getFurthestDueDate, readTask, readHabit } from '../../src/services/Todos';
+import {getFurthestDueDate, readKINotDoneHabit, readKINotDoneTask} from '../../src/services/Todos';
 import { unifiedEvent } from '../../src/models/unifiedEvent';
 import { generateWeeklyPlan } from '../../src/services/weekplanner';
 import WeeklyPlanDisplay from './weeklyPlanDisplay';
@@ -38,106 +38,89 @@ export default function CalendarPage() {
         loadToken();
     }, []);
 
-    const fetchCalendarData = async () => {
-        const [tasksData, habitsData] = await Promise.all([readTask(), readHabit()]);
-        setTasks(tasksData || []);
-        setHabits(habitsData || []);
-
-        const today = new Date();
-        const timeMin = today.toISOString();
-
-        const sevenDaysLater = new Date();
-        sevenDaysLater.setDate(today.getDate() + 7);
-        const timeMax = sevenDaysLater.toISOString();
-
+    async function fetchCalendarData() {
+        // 1) Tasks & Habits laden
+        const [tasksData, habitsData] = await Promise.all([readKINotDoneTask(), readKINotDoneHabit()]);
+        setTasks(tasksData);
+        setHabits(habitsData);
 
         if (!accessToken) return;
 
+        setLoading(true);
         try {
-            setLoading(true);
-            const calendarRes = await fetch('https://www.googleapis.com/calendar/v3/users/me/calendarList', {
+            // 2) Kalenderliste holen
+            const calRes = await fetch('https://www.googleapis.com/calendar/v3/users/me/calendarList', {
                 headers: { Authorization: `Bearer ${accessToken}` },
             });
+            const { items: calendars } = await calRes.json();
+            setCalendarData(calendars);
 
-            if (!calendarRes.ok) throw new Error(`Fehler beim Abrufen der Kalender: ${calendarRes.status}`);
+            // 3) Events parallel für jeden Kalender holen
+            const today = new Date();
+            const timeMin = today.toISOString();
+            const sevenDaysLater = new Date(today);
+            sevenDaysLater.setDate(today.getDate() + 7);
+            const timeMax = sevenDaysLater.toISOString();
 
-            const calendarList = await calendarRes.json();
-            setCalendarData(calendarList);
+            const eventsByCal: Record<string, any[]> = {};
+            await Promise.all(
+                calendars.map(async cal => {
+                    const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(
+                        cal.id
+                    )}/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime`;
+                    const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+                    if (res.ok) {
+                        const { items = [] } = await res.json();
+                        eventsByCal[cal.id] = items;
+                    } else {
+                        console.warn(`Fehler Kalender ${cal.summary}:`, res.status);
+                        eventsByCal[cal.id] = [];
+                    }
+                })
+            );
+            setEventsByCalendar(eventsByCal);
 
-            const eventsResult: Record<string, any[]> = {};
+            // 4) Alle Events vereinheitlichen
+            const googleEvents: unifiedEvent[] = Object.values(eventsByCal)
+                .flat()
+                .map(ev => ({
+                    source: 'google' as const,
+                    title: ev.summary || '(Kein Titel)',
+                    start: new Date(ev.start?.dateTime || ev.start?.date),
+                    end: ev.end ? new Date(ev.end?.dateTime || ev.end?.date) : undefined,
+                    raw: ev,
+                }));
+            const taskEvents: unifiedEvent[] = tasksData.map(task => ({
+                source: 'task' as const,
+                title: task.title,
+                start: new Date(today),
+                raw: task,
+            }));
+            const habitEvents: unifiedEvent[] = habitsData.map(habit => ({
+                source: 'habit' as const,
+                title: habit.title,
+                start: new Date(today),
+                raw: habit,
+            }));
 
-            for (const calendar of calendarList.items) {
-                const eventsUrl = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(
-                    calendar.id
-                )}/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=1000`;
-                const eventsRes = await fetch(eventsUrl, {
-                    headers: { Authorization: `Bearer ${accessToken}` },
-                });
+            const combinedEvents = [...googleEvents, ...taskEvents, ...habitEvents].sort(
+                (a, b) => a.start.getTime() - b.start.getTime()
+            );
+            setAllEvents(combinedEvents);
 
-                if (eventsRes.ok) {
-                    const eventsData = await eventsRes.json();
-                    const rawEvents = eventsData.items || [];
-
-                    eventsResult[calendar.id] = rawEvents.sort((a, b) => {
-                        const startA = new Date(a.start?.dateTime || a.start?.date).getTime();
-                        const startB = new Date(b.start?.dateTime || b.start?.date).getTime();
-                        return startA - startB;
-                    });
-
-                    const googleEvents: unifiedEvent[] = Object.values(eventsResult)
-                        .flat()
-                        .map(ev => ({
-                            source: 'google',
-                            title: ev.summary || '(Kein Titel)',
-                            start: new Date(ev.start?.dateTime || ev.start?.date),
-                            end: ev.end ? new Date(ev.end?.dateTime || ev.end?.date) : undefined,
-                            raw: ev,
-                        }));
-
-                    const taskEvents: unifiedEvent[] = tasksData.map(task => ({
-                        source: 'task',
-                        title: task.title || '(Kein Titel)',
-                        start: new Date(task.dueDate),
-                        raw: task,
-                    }));
-
-                    const habitEvents: unifiedEvent[] = habitsData.map(habit => ({
-                        source: 'habit',
-                        title: habit.title || '(Kein Titel)',
-                        start: new Date(habit.dueDate),
-                        raw: habit,
-                    }));
-
-                    const combinedEvents = [...googleEvents, ...taskEvents, ...habitEvents].sort(
-                        (a, b) => a.start.getTime() - b.start.getTime()
-                    );
-
-                    setAllEvents(combinedEvents);
-
-                    const userPromt: string = "Ich will bitte von 8 bis 18 uhr nur meine todos bearbeiten und sonst frei haben und meine todos nur unter der Woche bearbeiten";
-
-                    const plan = await generateWeeklyPlan(
-                        combinedEvents,
-                        userPromt
-                    );
-
-
-
-                    setWeeklyPlan(plan);
-
-                } else {
-                    console.warn(`Fehler beim Abrufen von Events für Kalender ${calendar.summary}:`, eventsRes.status);
-                }
-            }
-
-            setEventsByCalendar(eventsResult);
+            // 5) EINMALIGer KI-Aufruf mit allen Daten zusammen
+            const plan = await generateWeeklyPlan(
+                combinedEvents,
+                "Ich will nur zwischen 8 und 18 Uhr arbeiten."
+            );
+            setWeeklyPlan(plan);
         } catch (err) {
-            console.error('Fehler:', err);
-            setError('Fehler beim Abrufen der Kalenderdaten.');
+            console.error('Fehler beim Abrufen der Kalenderdaten oder Planen:', err);
+            setError('Fehler beim Laden oder Planen.');
         } finally {
             setLoading(false);
         }
-    };
+    }
 
     return (
         <ScrollView contentContainerStyle={{ padding: 16 }}>

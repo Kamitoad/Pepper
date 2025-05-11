@@ -2,23 +2,41 @@
 import {OpenAI} from 'openai';
 import {unifiedEvent} from '../models/unifiedEvent';
 
+export type DayPlan = { title: string; start: string; duration: string };
+export type WeeklyPlan = Record<string, DayPlan[]>;
+
 const openai = new OpenAI({
     apiKey: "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",
 });
 
-// Events für die KI vorbereiten
 function formatEvents(events: unifiedEvent[]) {
-    return events.map(event => {
-        const base = {
-            type: event.source,
-            title: event.title,
-            start: event.start.toISOString(),
+    return events.map(e => {
+        // 1) Basis-Objekt mit allen immer vorhandenen Feldern
+        const base: any = {
+            type: e.source,
+            title: e.title,
+            start: e.start.toISOString(),
         };
+        if (e.end) {
+            base.end = e.end.toISOString();
+        }
 
-        if (event.end) base['end'] = event.end.toISOString();
-        if (event.source === 'task' || event.source === 'habit') {
-            base['due'] = event.raw?.dueDate;
-            base['dur'] = event.raw?.duration || '30min';
+        // 2) Nur für Tasks & Habits: jeden einzelnen Wert nur dann anhängen, wenn er !== undefined
+        if (e.source === 'task' || e.source === 'habit') {
+            if (e.raw?.dueDate) base.due = e.raw.dueDate;
+            if (e.raw?.duration) base.dur = e.raw.duration;
+            if (e.raw?.priority) base.priority = e.raw.priority;
+            if (e.raw?.repeatType) base.repeatType = e.raw.repeatType;
+            if (e.raw?.interval != null) base.interval = e.raw.interval;
+            if (e.raw?.startDate) {
+                const parsedStart = new Date(e.raw?.startDate);
+                const now = new Date();
+                // Wenn in der Vergangenheit, auf heute setzen
+                base.intervalStartDate = parsedStart < now
+                    ? now.toISOString()
+                    : e.raw?.startDate;
+            }
+            if (e.raw?.endDate) base.intervalEndDate = e.raw.endDate;
         }
 
         return base;
@@ -29,99 +47,86 @@ function formatEvents(events: unifiedEvent[]) {
 export async function generateWeeklyPlan(
     allEvents: unifiedEvent[],
     userPrompt: string
-): Promise<string> {
-    try {
-        const assistantId = 'asst_g0eOh5lKLIQZzxiI39v5DwMb';
-        const thread = await openai.beta.threads.create();
+): Promise<WeeklyPlan> {
+    console.log('🟡 Starting generateWeeklyPlan…');
+    const thread = await openai.beta.threads.create();
 
-        // ✅ FIXED: text: { value: ... }
-        await openai.beta.threads.messages.create(thread.id, {
-            role: 'user',
-            content: [
-                {
-                    type: 'text',
-                    text:
-                        "Plane alle Tasks und Habits so, dass sie innerhalb ihres DueDates erledigt werden – ohne Überschneidungen mit bestehenden Kalenderterminen. " +
-                        "Erledige die Todos so früh wie möglich und beachte dabei auch den Nutzerwunsch, du darfst ToDos und Habits aber auch in mehreren Zeiträumen erledigen, solange es notwendig ist. Bevorzugt ist das ToDo/Habit in einem durchgang zu bearbeiten. " +
-                        "Gib zusätzlich alle vorhandenen Google-Kalendertermine für heute und die nächsten 6 Tage aus (insgesamt 7 Tage ab heute). " +
-                        "Ignoriere Kalenderwochen-Einträge. Plane nur innerhalb dieses Zeitraums. " +
-                        "zweit höchste Priorität: Aufgaben aus der App (Tasks & Habits) und alle aus dem GoogleKalender für den Zeitraum müssen unbedingt enthalten sein. das heißt ALLE Tasks und alle Habits, die erledigt werden können " +
-                        "Höchste Priorität: Gib ausschließlich ein JSON-Objekt zurück, bei dem jeder Schlüssel ein Datum im Format 'dd.mm.yyyy' ist, z. B.:\n" +
-                        "{ \"08.05.2025\": [ { \"title\": \"Task A\", \"start\": \"10:00\", \"duration\": \"1h\" } ] }\n\n" +
-                        "Hier sind alle bekannten Einträge:\n" +
-                        JSON.stringify(formatEvents(allEvents), null, 0) + "\n\n" +
-                        "Nutzerwunsch:\n" + userPrompt
-                }
-            ]
-        });
+    // 1) User sendet nur dynamischen Payload
+    await openai.beta.threads.messages.create(thread.id, {
+        role: 'user',
+        content: [{
+            type: 'text',
+            text:
+                "Hier alle Einträge:\n" +
+                JSON.stringify(formatEvents(allEvents), null, 0) +
+                "\n\nNutzerwunsch:\n" + userPrompt
+        }]
+    });
+    console.log(formatEvents(allEvents));
+    console.log('📩 Payload sent.');
 
+    // 2) Run starten
+    const run = await openai.beta.threads.runs.create(thread.id, {
+        assistant_id: 'asst_g0eOh5lKLIQZzxiI39v5DwMb',
+        response_format: {type: 'json_object'},
+    });
+    console.log('⚙️ Run started:', run.id);
 
-        const run = await openai.beta.threads.runs.create(thread.id, {
-            assistant_id: assistantId,
-            response_format: {
-                type: 'json_object'
-            }
-        });
+    // 3) Auf Fertigstellung warten…
+    let status;
+    do {
+        status = await openai.beta.threads.runs.retrieve(thread.id, run.id);
+        console.log(`⏳ Status: ${status.status}`);
+        await new Promise(r => setTimeout(r, 1000));
+    } while (!['completed', 'failed', 'cancelled'].includes(status.status));
 
-        let runStatus;
-        do {
-            runStatus = await openai.beta.threads.runs.retrieve(thread.id, run.id);
-            await new Promise(r => setTimeout(r, 1000));
-        } while (
-            runStatus.status !== 'completed' &&
-            runStatus.status !== 'failed' &&
-            runStatus.status !== 'cancelled'
-            );
+    if (status.status !== 'completed')
+        throw new Error(`Run failed: ${status.status}`);
 
-        if (runStatus.status !== 'completed') {
-            throw new Error(`KI-Run fehlgeschlagen: ${runStatus.status}`);
-        }
+    console.log('✅ Run completed.');
 
-        const messages = await openai.beta.threads.messages.list(thread.id);
-        const reply = messages.data.find(m => m.role === 'assistant');
+    // 4) Antwort parsen (JSON- oder Text-Fallback)
+    const msgs = await openai.beta.threads.messages.list(thread.id);
+    const reply = msgs.data.find(m => m.role === 'assistant');
+    if (!reply?.content?.length)
+        throw new Error('Keine Antwort erhalten.');
 
-        if (!reply || !reply.content || !reply.content.length) {
-            throw new Error('Keine Antwort erhalten.');
-        }
+    console.log('💬 Raw Assistant-Reply:', JSON.stringify(reply, null, 2));
 
-        // Versuche zuerst JSON-Block
-        const jsonBlock = reply.content.find(
-            (block): block is { type: 'json'; json: any } => block.type === 'json'
-        );
-
-        if (jsonBlock) {
-            return jsonBlock.json;
-        }
-
-// Fallback: versuche JSON aus Text zu parsen
-        const textBlock = reply.content.find(
-            (block): block is { type: 'text'; text: { value: string } } => block.type === 'text'
-        );
-
-        if (textBlock) {
-            let raw = textBlock.text.value.trim();
-
-            try {
-                // Versuche direktes Parsen
-                return JSON.parse(raw);
-            } catch (_) {
-                // Versuch 2: Letztes Komma entfernen (z. B. vor letzter geschlossener Klammer)
-                try {
-                    const fixed = raw
-                        .replace(/,\s*(\]|\})/g, '$1'); // entfernt überflüssige Kommas vor ] oder }
-                    return JSON.parse(fixed);
-                } catch (err2) {
-                    console.warn('Antwort enthielt kein parsebares JSON, auch nach Cleanup:', raw);
-                    throw new Error('Text-Parsing fehlgeschlagen.');
-                }
-            }
-        }
-
-        throw new Error('Keine gültige Antwort erhalten.');
-
-
-    } catch (err) {
-        console.error('Fehler beim Generieren des Wochenplans:', err);
-        throw new Error('Planung fehlgeschlagen.');
+    const jsonBlk = reply.content.find(b => b.type === 'json');
+    let raw: any;
+    if (jsonBlk) {
+        raw = jsonBlk.json;
+    } else {
+        const txt = reply.content.find(b => b.type === 'text')!.text.value;
+        raw = JSON.parse(txt.trim());
     }
+
+    // 5) schedule[] → WeeklyPlan oder direkt use-as-is
+    if (Array.isArray(raw.schedule)) {
+        const plan: WeeklyPlan = {};
+        for (const ev of raw.schedule) {
+            const sd = new Date(ev.start);
+            const dd = String(sd.getDate()).padStart(2, '0');
+            const mm = String(sd.getMonth() + 1).padStart(2, '0');
+            const yyyy = sd.getFullYear();
+            const key = `${dd}.${mm}.${yyyy}`;
+
+            // Startzeit als ISO-String, Frontend formatiert die lokale Zeit
+            const start = ev.start;
+
+            const diffMin = Math.round((new Date(ev.end).getTime() - sd.getTime()) / 60000);
+            const dur = diffMin % 60 === 0
+                ? `${diffMin / 60}h`
+                : diffMin > 60
+                    ? `${Math.floor(diffMin / 60)}h ${diffMin % 60}min`
+                    : `${diffMin}min`;
+
+            const item: DayPlan = {title: ev.title, start, duration: dur};
+            (plan[key] ??= []).push(item);
+        }
+        return plan;
+    }
+
+    return raw as WeeklyPlan;
 }

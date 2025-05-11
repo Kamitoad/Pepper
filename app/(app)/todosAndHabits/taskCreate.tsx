@@ -37,7 +37,7 @@ export default function TaskCreate() {
         try {
             await createTask({
                 title,
-                dueDate: '2025-05-09T23:59:00.000Z',
+                dueDate: '2025-05-22T23:59:00.000Z',
                 description,
                 duration: duration === '' ? null : parseInt(duration, 10),
                 type: 'task',
