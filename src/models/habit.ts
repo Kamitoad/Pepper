@@ -8,6 +8,7 @@ export interface habit {
     description?: string;
     duration: number;
     type: todoType;
+    dueDate: string;
     priority: priorityType;
     isDone: boolean;
     isPlanableByAI: boolean;
