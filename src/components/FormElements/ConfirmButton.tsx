@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     position: 'relative',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 24,
+    marginTop: 7,
     alignSelf: 'center',
   },
   shadow: {
