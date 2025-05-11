@@ -7,8 +7,9 @@ import {
   Alert,
   Switch,
   Platform,
+  ScrollView,
 } from 'react-native';
-import {Text} from 'react-native-paper';
+import {IconButton, Text} from 'react-native-paper';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import {Picker} from '@react-native-picker/picker';
 import * as Notifications from 'expo-notifications';
@@ -26,6 +27,7 @@ import RepeatPickerField from "../../../src/components/FormElements/RepeatPicker
 import DatePickerField from "../../../src/components/FormElements/DatePickerField";
 import ConfirmButton from "../../../src/components/FormElements/ConfirmButton";
 import TabSwitch from "../../../src/components/FormElements/TabSwitch";
+import BackButton from "../../../src/components/Navigation/BackButton";
 
 export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
 
@@ -60,6 +62,12 @@ export default function habitCreate() {
 
   const [hours, setHours] = useState(0);
   const [minutes, setMinutes] = useState(0);
+
+  const priorityOptions = [
+    { label: 'niedrig', value: 'easy' },
+    { label: 'mittel', value: 'medium' },
+    { label: 'hoch', value: 'hard' },
+  ] as const;
 
   /* ───────── Helpers ───────── */
   const openDatePicker = () => {
@@ -116,7 +124,7 @@ export default function habitCreate() {
 
 
   const handleCreateHabit = async () => {
-    if (!title || !description) {
+    if (!title) {
       Alert.alert('Fehler', 'Bitte fülle alle Pflichtfelder aus.');
       return;
     }
@@ -130,15 +138,17 @@ export default function habitCreate() {
         isDone: false,
         isPlanableByAI,
         profileId: session?.user.id ?? '',
-        repeatType: "daily",
-        startDate: '2025-5-6T23:59:00.000Z',
-        endDate: '2026-5-6T23:59:00.000Z',
+        repeatType: repeatType,
         dueDate: dueDate ? dueDate.toISOString() : undefined,
       });
       await scheduleHabitNotifications(title, repeatType, dueDate);
 
-      Alert.alert('Erfolg', 'Habit wurde gespeichert!');
-      router.back();
+      Alert.alert('Erfolg', 'Habit wurde gespeichert!', [
+        {
+          text: 'OK',
+          onPress: () => router.back(),
+        },
+      ]);
     } catch (error) {
       console.error(error);
       Alert.alert('Fehler beim Speichern.');
@@ -148,14 +158,15 @@ export default function habitCreate() {
   /* ───────── UI ───────── */
   return (
     <CustomImageBackground imageUrl="bgLong" darken>
-      <Text variant="headlineLarge" style={textStyles.title}>Habit</Text>
-      <Text variant="headlineLarge" style={textStyles.subtitle}>erstellen</Text>
-
-      <View style={[{ padding: 12, marginBottom: 16 }]}>
-        <TabSwitch active={activeTab} onChange={setActiveTab} />
-      </View>
+      <BackButton/>
+      <ScrollView contentContainerStyle={habitCreateStyles.scrollContainer}>
 
       <View style={habitCreateStyles.container}>
+
+        <Text variant="headlineLarge" style={textStyles.title}>Habit</Text>
+        <Text variant="headlineLarge" style={textStyles.subtitle}>erstellen</Text>
+
+        <TabSwitch active={activeTab} onChange={setActiveTab}/>
 
         <CustomInputfield
           placeholder="Titel"
@@ -163,18 +174,14 @@ export default function habitCreate() {
           onChangeText={setTitle}
         />
 
-        {
-          /*
-          <CustomInputfield
-            placeholder="Beschreibung"
-            value={description}
-            onChangeText={setDescription}
-            multiline
-            numberOfLines={4}
-            style={{minHeight: 100, textAlignVertical: 'top'}}
-          />
-          */
-        }
+        <CustomInputfield
+          placeholder="Beschreibung"
+          value={description}
+          onChangeText={setDescription}
+          multiline
+          numberOfLines={4}
+          style={{minHeight: 100, textAlignVertical: 'top'}}
+        />
 
 
         <CustomSwitchRow
@@ -185,9 +192,12 @@ export default function habitCreate() {
 
         <Text style={habitCreateStyles.label}>Priorität:</Text>
         <OptionPickerButtonGroup
-          options={['niedrig', 'mittel', 'hoch']}
-          selected={priority}
-          onSelect={(val) => setPriority(val as 'easy' | 'medium' | 'hard')}
+          options={priorityOptions.map(o => o.label)}
+          selected={priorityOptions.find(o => o.value === priority)?.label}
+          onSelect={(label) => {
+            const selected = priorityOptions.find(o => o.label === label);
+            if (selected) setPriority(selected.value);
+          }}
         />
 
         <DurationPickerField
@@ -200,11 +210,11 @@ export default function habitCreate() {
         />
 
         <DatePickerField
-          initialDate={dueDate ?? new Date()}
+          initialDate={dueDate}
           onChange={setDueDate}
         />
 
-        <RepeatPickerField value={repeatType} onChange={setRepeatType} />
+        <RepeatPickerField value={repeatType} onChange={setRepeatType}/>
 
         {showDatePicker && (
           <DateTimePicker
@@ -246,8 +256,9 @@ export default function habitCreate() {
           />
         )}
 
-        <ConfirmButton onPress={handleCreateHabit} />
+        <ConfirmButton onPress={handleCreateHabit}/>
       </View>
+      </ScrollView>
     </CustomImageBackground>
   );
 }
@@ -255,9 +266,7 @@ export default function habitCreate() {
 const habitCreateStyles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'stretch',
-    justifyContent: 'center',
-    padding: 32,
+    paddingHorizontal: 32,
   },
   text: {
     fontSize: 24,
@@ -285,5 +294,8 @@ const habitCreateStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 24,
+  },
+  scrollContainer: {
+    paddingBottom: 50,
   },
 });
