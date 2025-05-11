@@ -4,6 +4,7 @@ import {priorityType} from './todoTypes'
 
 
 export interface habit {
+    todoId?: number;
     title: string;
     description?: string;
     duration: number;

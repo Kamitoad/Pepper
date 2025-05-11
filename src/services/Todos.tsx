@@ -1,9 +1,9 @@
-import { task } from '../models/task';
-import { supabase } from '../utils/supabase';
+import {task} from '../models/task';
+import {supabase} from '../utils/supabase';
 import {scheduleLocalNotification} from "./notifications";
 
 export async function createTask(task: task) {
-    const { data, error } = await supabase
+    const {data, error} = await supabase
         .from('todos')
         .insert(task)
         .select('todoId, title, dueDate')
@@ -21,7 +21,7 @@ export async function createTask(task: task) {
 
 
 export async function createHabit(habit: task) {
-    const { data, error } = await supabase
+    const {data, error} = await supabase
         .from('todos')
         .insert(habit)
         .select('*')
@@ -31,48 +31,48 @@ export async function createHabit(habit: task) {
 }
 
 export async function readTask() {
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const {data: {user}, error: userError} = await supabase.auth.getUser();
     if (userError || !user) throw new Error('Nicht authentifiziert');
 
-    const { data, error } = await supabase
+    const {data, error} = await supabase
         .from('todos')
         .select('*')
         .eq('type', 'task')
         .eq('profileId', user.id);
     if (error) throw error;
-    return data;
+    return data || [];
 }
 
 /**
  * Liest alle Todos vom Typ 'habit' für den aktuellen Nutzer.
  */
 export async function readHabit() {
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const {data: {user}, error: userError} = await supabase.auth.getUser();
     if (userError || !user) throw new Error('Nicht authentifiziert');
 
-    const { data, error } = await supabase
+    const {data, error} = await supabase
         .from('todos')
         .select('*')
         .eq('type', 'habit')
         .eq('profileId', user.id);
     if (error) throw error;
-    return data;
+    return data || [];
 }
 
 // gets the furthest away due date from a users todos
 export async function getFurthestDueDate(): Promise<Date | null> {
-    const { data: { user }, error: userError } = await supabase.auth.getUser()
+    const {data: {user}, error: userError} = await supabase.auth.getUser()
 
     if (userError || !user) {
         throw new Error('Nicht authentifiziert')
     }
 
-    const { data, error } = await supabase
+    const {data, error} = await supabase
         .from('todos')
         .select('dueDate')
         .eq('type', 'task')
         .eq('profileId', user.id)
-        .order('dueDate', { ascending: false })
+        .order('dueDate', {ascending: false})
         .limit(1)
         .single()
 
@@ -82,13 +82,13 @@ export async function getFurthestDueDate(): Promise<Date | null> {
 }
 
 export async function readKINotDoneTask() {
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const {data: {user}, error: userError} = await supabase.auth.getUser();
 
     if (userError || !user) {
         throw new Error('Nicht authentifiziert');
     }
 
-    const { data, error } = await supabase
+    const {data, error} = await supabase
         .from('todos')
         .select('*').eq("type", "task").eq("isPlanableByAI", true).eq("isDone", false);
 
@@ -97,13 +97,13 @@ export async function readKINotDoneTask() {
 }
 
 export async function readKINotDoneHabit() {
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const {data: {user}, error: userError} = await supabase.auth.getUser();
 
     if (userError || !user) {
         throw new Error('Nicht authentifiziert');
     }
 
-    const { data, error } = await supabase
+    const {data, error} = await supabase
         .from('todos')
         .select('*').eq("type", "habit").eq("isPlanableByAI", true).eq("isDone", false);
 
