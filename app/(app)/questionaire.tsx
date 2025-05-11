@@ -1,22 +1,25 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, {useState, useEffect, useCallback} from 'react';
 import {
     View,
-    Text,
     Button,
     StyleSheet,
     ActivityIndicator,
-    TextInput,
+    ImageBackground, Dimensions,
 } from 'react-native';
-import { useRouter } from 'expo-router';
-import { useAuth } from '../../src/services/Auth';
-import { supabase } from '../../src/utils/supabase';
-import { submitQuestionnaire } from '../../src/services/questionaire';
+import {Text, TextInput} from 'react-native-paper';
+import {useRouter} from 'expo-router';
+import {useAuth} from '../../src/services/Auth';
+import {supabase} from '../../src/utils/supabase';
+import {submitQuestionnaire} from '../../src/services/questionaire';
 import {RawQuestion} from "../../src/models/question";
 import {Question} from "../../src/models/question";
+import {textStyles, bigHighlightedText} from "../../src/styles/fontStyles";
+import SecondaryButton from "../../src/components/SecondaryButton";
+import SelectButton from "../../src/components/SelectButton";
 
 
 export default function Questionnaire() {
-    const { session } = useAuth();
+    const {session} = useAuth();
     const router = useRouter();
 
     const [questions, setQuestions] = useState<Question[] | null>(null);
@@ -27,7 +30,7 @@ export default function Questionnaire() {
 
     const fetchQuestions = useCallback(async () => {
         try {
-            const { data, error } = await supabase
+            const {data, error} = await supabase
                 .from<'questions', RawQuestion>('questions')
                 .select('questionId, question, type, questions_choice(choice1, choice2, choice3)');
             if (error) throw error;
@@ -39,9 +42,9 @@ export default function Questionnaire() {
                 type: q.type,
                 choices: q.questions_choice
                     ? [
-                        { id: `${q.questionId}-1`, text: q.questions_choice.choice1 },
-                        { id: `${q.questionId}-2`, text: q.questions_choice.choice2 },
-                        { id: `${q.questionId}-3`, text: q.questions_choice.choice3 },
+                        {id: `${q.questionId}-1`, text: q.questions_choice.choice1},
+                        {id: `${q.questionId}-2`, text: q.questions_choice.choice2},
+                        {id: `${q.questionId}-3`, text: q.questions_choice.choice3},
                     ]
                     : undefined,
             }));
@@ -53,9 +56,12 @@ export default function Questionnaire() {
         }
     }, []);
 
-    useEffect(() => { fetchQuestions(); }, [fetchQuestions]);
+    useEffect(() => {
+        fetchQuestions();
+    }, [fetchQuestions]);
 
     const handleNext = () => {
+        console.log("hleoo");
         if (!questions) return;
         const q = questions[currentIndex];
         // only allow next if answered
@@ -80,9 +86,9 @@ export default function Questionnaire() {
 
         try {
             await submitQuestionnaire(answers, questions!, session.user.id);
-            const { error: updateError } = await supabase
+            const {error: updateError} = await supabase
                 .from('profiles')
-                .update({ questionnaire_completed: true })
+                .update({questionnaire_completed: true})
                 .eq('profileId', session.user.id);
             if (updateError) throw updateError;
             setPhase('success');
@@ -96,7 +102,7 @@ export default function Questionnaire() {
     if (phase === 'submitting') {
         return (
             <View style={styles.container}>
-                <ActivityIndicator size="large" />
+                <ActivityIndicator size="large"/>
                 <Text style={styles.statusText}>Deine Antworten werden verarbeitet …</Text>
             </View>
         );
@@ -106,7 +112,7 @@ export default function Questionnaire() {
         return (
             <View style={styles.container}>
                 <Text style={styles.statusText}>🎉 Erfolgreich! Deine Antworten wurden gespeichert.</Text>
-                <Button title="Zur Startseite" onPress={() => router.replace('/')} />
+                <Button title="Zur Startseite" onPress={() => router.replace('/')}/>
             </View>
         );
     }
@@ -115,7 +121,7 @@ export default function Questionnaire() {
         return (
             <View style={styles.container}>
                 <Text style={styles.error}>Fehler: {errorMsg}</Text>
-                <Button title="Erneut versuchen" onPress={submitAll} />
+                <Button title="Erneut versuchen" onPress={submitAll}/>
             </View>
         );
     }
@@ -123,7 +129,7 @@ export default function Questionnaire() {
     if (!questions) {
         return (
             <View style={styles.container}>
-                <ActivityIndicator size="large" />
+                <ActivityIndicator size="large"/>
             </View>
         );
     }
@@ -132,60 +138,69 @@ export default function Questionnaire() {
     const currentAnswer = answers[q.id] ?? '';
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.qtext}>{q.question}</Text>
-
-            {q.type === 'singleChoice' && q.choices ? (
-                q.choices.map(choice => (
-                    <Button
-                        key={choice.id}
-                        title={choice.text}
-                        onPress={() => {
-                            setAnswers(prev => ({ ...prev, [q.id]: choice.text }));
-                        }}
-                    />
-                ))
-            ) : (
-                <TextInput
-                    style={styles.input}
-                    value={currentAnswer}
-                    placeholder="Deine Antwort"
-                    onChangeText={text =>
-                        setAnswers(prev => ({ ...prev, [q.id]: text }))
-                    }
-                />
-            )}
-
-            <View style={styles.buttons}>
-                <Button
-                    title="Zurück"
-                    onPress={handleBack}
-                    disabled={currentIndex === 0}
-                />
-                <Button
-                    title="Weiter"
-                    onPress={handleNext}
-                    disabled={!answers[q.id]}
-                />
+        <ImageBackground
+            source={require('../../src/assets/profile_bg_short.png')}
+            style={styles.background}
+        >
+            <View style={styles.header}>
+                <Text variant="headlineLarge" style={textStyles.subtitle}>Questionaire</Text>
             </View>
+            <View style={styles.container}>
+                <Text style={bigHighlightedText}>{q.question}</Text>
+                {q.type === 'singleChoice' && q.choices ? (
+                    q.choices.map(choice => (
+                        <SelectButton
+                            key={choice.id}
+                            title={choice.text}
+                            isSelected={currentAnswer === choice.text}
+                            onPress={() => {
+                                setAnswers(prev => ({...prev, [q.id]: choice.text}));
+                            }}/>
+                    ))
+                ) : (
+                    <TextInput
+                        style={styles.input}
+                        value={currentAnswer}
+                        placeholder="Deine Antwort"
+                        onChangeText={text =>
+                            setAnswers(prev => ({...prev, [q.id]: text}))
+                        }
+                    />
+                )}
 
-            <Text style={styles.progress}>
-                {currentIndex + 1} / {questions.length}
-            </Text>
-        </View>
+                <View style={styles.buttons}>
+                    <SecondaryButton title="Zurück" onPress={handleBack} disabled={!answers[q.id]}/>
+                    <SecondaryButton title="Weiter" onPress={handleNext} disabled={currentIndex === 0}/>
+                </View>
+
+                <Text style={styles.progress}>
+                    {currentIndex + 1} / {questions.length}
+                </Text>
+            </View>
+        </ImageBackground>
     );
 }
 
 const styles = StyleSheet.create({
-    container: {
-        flex: 1,
-        padding: 24,
-        justifyContent: 'center',
-        gap: 20,
+    header: {
+        marginTop: 40,
+        marginBottom: Dimensions.get('window').height / 10,
     },
-    qtext: {
-        fontSize: 18,
+    background: {
+        flex: 1,
+        width: Dimensions.get('window').width,
+        height: Dimensions.get('window').height,
+        justifyContent: 'flex-start',
+        alignItems: 'center',
+        resizeMode: 'cover',
+        objectFit: 'contain',
+    },
+    container: {
+        padding: 14,
+        justifyContent: 'center',
         textAlign: 'center',
+        alignItems: 'center', //maybe delete
+        gap: 10,
     },
     statusText: {
         fontSize: 16,
@@ -195,6 +210,7 @@ const styles = StyleSheet.create({
     buttons: {
         flexDirection: 'row',
         justifyContent: 'space-around',
+        gap: Dimensions.get('window').width / 8, //maybe delete
     },
     input: {
         borderWidth: 1,
@@ -204,7 +220,8 @@ const styles = StyleSheet.create({
     },
     progress: {
         textAlign: 'center',
-        color: '#666',
+        color: '#66666',
+        fontWeight: 'bold',
         fontSize: 14,
     },
     error: {
