@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { Button, ScrollView, Text, View } from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {Button, ScrollView, Text, View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {getFurthestDueDate, readKINotDoneHabit, readKINotDoneTask} from '../../src/services/Todos';
-import { unifiedEvent } from '../../src/models/unifiedEvent';
-import { generateWeeklyPlan } from '../../src/services/weekplanner';
+import {unifiedEvent} from '../../src/models/unifiedEvent';
+import {generateWeeklyPlan} from '../../src/services/weekplanner';
 import WeeklyPlanDisplay from './weeklyPlanDisplay';
 
 export default function CalendarPage() {
@@ -50,9 +50,9 @@ export default function CalendarPage() {
         try {
             // 2) Kalenderliste holen
             const calRes = await fetch('https://www.googleapis.com/calendar/v3/users/me/calendarList', {
-                headers: { Authorization: `Bearer ${accessToken}` },
+                headers: {Authorization: `Bearer ${accessToken}`},
             });
-            const { items: calendars } = await calRes.json();
+            const {items: calendars} = await calRes.json();
             setCalendarData(calendars);
 
             // 3) Events parallel für jeden Kalender holen
@@ -68,10 +68,14 @@ export default function CalendarPage() {
                     const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(
                         cal.id
                     )}/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime`;
-                    const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } });
+                    const res = await fetch(url, {headers: {Authorization: `Bearer ${accessToken}`}});
+
                     if (res.ok) {
-                        const { items = [] } = await res.json();
-                        eventsByCal[cal.id] = items;
+                        const {items = []} = await res.json();
+                        eventsByCal[cal.id] = items.filter(ev => {
+                            const start = new Date(ev.start.dateTime || ev.start.date);
+                            return start >= today;
+                        });
                     } else {
                         console.warn(`Fehler Kalender ${cal.summary}:`, res.status);
                         eventsByCal[cal.id] = [];
@@ -123,10 +127,10 @@ export default function CalendarPage() {
     }
 
     return (
-        <ScrollView contentContainerStyle={{ padding: 16 }}>
-            <Text style={{ fontSize: 20, fontWeight: 'bold', marginBottom: 16 }}>Google Kalender Übersicht</Text>
+        <ScrollView contentContainerStyle={{padding: 16}}>
+            <Text style={{fontSize: 20, fontWeight: 'bold', marginBottom: 16}}>Google Kalender Übersicht</Text>
 
-            {error && <Text style={{ color: 'red', marginBottom: 16 }}>{error}</Text>}
+            {error && <Text style={{color: 'red', marginBottom: 16}}>{error}</Text>}
 
             <Button
                 title={loading ? 'Lade...' : 'Kalender & Termine laden'}
@@ -136,8 +140,8 @@ export default function CalendarPage() {
 
             {/* Anzeige des KI-Wochenplans */}
             {weeklyPlan && (
-                <View style={{ marginTop: 32 }}>
-                    <WeeklyPlanDisplay plan={weeklyPlan} />
+                <View style={{marginTop: 32}}>
+                    <WeeklyPlanDisplay plan={weeklyPlan}/>
                 </View>
             )}
 
