@@ -169,8 +169,8 @@ export default function Questionnaire() {
                 )}
 
                 <View style={styles.buttons}>
-                    <SecondaryButton title="Zurück" onPress={handleBack} disabled={!answers[q.id]}/>
-                    <SecondaryButton title="Weiter" onPress={handleNext} disabled={currentIndex === 0}/>
+                    <SecondaryButton title="Zurück" onPress={handleBack} disabled={currentIndex === 0}/>
+                    <SecondaryButton title="Weiter" onPress={handleNext} disabled={!answers[q.id]}/>
                 </View>
 
                 <Text style={styles.progress}>
