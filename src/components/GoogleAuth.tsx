@@ -29,9 +29,8 @@ export default function GoogleAuth() {
 
             const tokens = await GoogleSignin.getTokens()
             const accessToken = tokens.accessToken
+
             await AsyncStorage.setItem('google_access_token', accessToken)
-
-
 
             const {data, error} = await supabase.auth.signInWithIdToken({
                 provider: 'google',
