@@ -1,6 +1,6 @@
-// weekplanner.ts
 import {OpenAI} from 'openai';
 import {unifiedEvent} from '../models/unifiedEvent';
+import {supabase} from "../utils/supabase";
 
 export type DayPlan = { title: string; start: string; duration: string };
 export type WeeklyPlan = Record<string, DayPlan[]>;
@@ -129,4 +129,53 @@ export async function generateWeeklyPlan(
     }
 
     return raw as WeeklyPlan;
+}
+
+export async function saveWeeklyPlan(weeklyPlan: WeeklyPlan): Promise<void> {
+    // 1) Aktuellen User abrufen
+    const {
+        data: { user },
+        error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError || !user) {
+        throw new Error('Nicht authentifiziert – konnte User nicht ermitteln.');
+    }
+
+    // 2) In der Tabelle 'profiles' (oder 'profil') das JSON-Feld updaten
+    const { error: updateError } = await supabase
+        .from('profiles')                   // oder 'profil', je nach Schema
+        .update({ weeklyPlan })             // Spalte weeklyPlan muss als JSONB definiert sein
+        .eq('profileId', user.id);                 // oder 'profileId', je nach PK
+
+    if (updateError) {
+        console.error('Fehler beim Speichern des Wochenplans in Supabase:', updateError);
+        throw updateError;
+    } else {
+
+    }
+}
+
+
+export async function getWeeklyPlan(): Promise<any> {
+    const {
+        data: { user },
+        error: userError,
+    } = await supabase.auth.getUser();
+    if (userError || !user) {
+        throw new Error('Nicht authentifiziert – konnte User nicht ermitteln.');
+    }
+
+    const { data, error } = await supabase
+        .from('profiles')        // passe ggf. auf deine Tabelle 'profil' an
+        .select('weeklyPlan')
+        .eq('profileId', user.id)       // oder '.eq("profileId", user.id)' je nach PK
+        .single();
+
+    if (error) {
+        console.error('Fehler beim Laden des Wochenplans:', error);
+        throw error;
+    }
+
+    return data.weeklyPlan;
 }

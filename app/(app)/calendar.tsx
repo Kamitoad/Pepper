@@ -1,18 +1,26 @@
-import React, {useEffect, useState} from 'react';
+// app/calendar.tsx
+import React, {useCallback, useState} from 'react';
 import {Button, ScrollView, Text, View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {useRouter, useLocalSearchParams, useFocusEffect} from 'expo-router';
 
-import {getFurthestDueDate, readKINotDoneHabit, readKINotDoneTask} from '../../src/services/Todos';
+import {
+    getFurthestDueDate,
+    readKINotDoneHabit,
+    readKINotDoneTask
+} from '../../src/services/Todos';
 import {unifiedEvent} from '../../src/models/unifiedEvent';
-import {generateWeeklyPlan} from '../../src/services/weekplanner';
-import WeeklyPlanDisplay from './weeklyPlanDisplay';
+import {generateWeeklyPlan, getWeeklyPlan, saveWeeklyPlan} from '../../src/services/weekplanner';
+import WeeklyPlanDisplay from '../../src/components/weeklyPlanDisplay';
 
 export default function CalendarPage() {
-    const [calendarData, setCalendarData] = useState<any>(null)
-    const [accessToken, setAccessToken] = useState<string | null>(null)
-    const [eventsByCalendar, setEventsByCalendar] = useState<Record<string, any[]>>({})
-    const [error, setError] = useState<string | null>(null)
-    const [loading, setLoading] = useState<boolean>(false)
+    const router = useRouter();
+    const {refresh} = useLocalSearchParams<{ refresh?: string }>();
+    const [calendarData, setCalendarData] = useState<any>(null);
+    const [accessToken, setAccessToken] = useState<string | null>(null);
+    const [eventsByCalendar, setEventsByCalendar] = useState<Record<string, any[]>>({});
+    const [error, setError] = useState<string | null>(null);
+    const [loading, setLoading] = useState<boolean>(false);
 
     const [tasks, setTasks] = useState<any[]>([]);
     const [habits, setHabits] = useState<any[]>([]);
@@ -20,27 +28,45 @@ export default function CalendarPage() {
     const [allEvents, setAllEvents] = useState<unifiedEvent[]>([]);
     const [weeklyPlan, setWeeklyPlan] = useState<any | null>(null);
 
-    useEffect(() => {
-        const loadToken = async () => {
+
+    // Initial load of token + saved plan
+    React.useEffect(() => {
+        const init = async () => {
             try {
                 const token = await AsyncStorage.getItem('google_access_token');
-                if (!token) {
-                    setError('Kein Zugriffstoken gefunden. Bitte zuerst mit Google einloggen.');
-                    return;
-                }
+                if (!token) throw new Error('Bitte zuerst mit Google einloggen.');
                 setAccessToken(token);
-            } catch (err) {
-                setError('Fehler beim Laden des Zugriffstokens.');
-                console.error(err);
+
+                const saved = await getWeeklyPlan();
+                setWeeklyPlan(saved);
+
+            } catch (e: any) {
+                console.warn('Initiales Laden fehlgeschlagen:', e);
+                setError(e.message);
             }
         };
-
-        loadToken();
+        init();
     }, []);
 
+    // Only run fetchCalendarData once when navigated with ?refresh=1
+    useFocusEffect(
+        useCallback(() => {
+            if (refresh === '1') {
+                fetchCalendarData()
+                    .catch(err => console.error(err))
+                    .finally(() => {
+                        // remove the query param so it won't run again on focus
+                        router.replace({pathname: '/calendar'});
+                    });
+            }
+        }, [refresh, accessToken])
+    );
+
     async function fetchCalendarData() {
-        // 1) Tasks & Habits laden
-        const [tasksData, habitsData] = await Promise.all([readKINotDoneTask(), readKINotDoneHabit()]);
+        const [tasksData, habitsData] = await Promise.all([
+            readKINotDoneTask(),
+            readKINotDoneHabit()
+        ]);
         setTasks(tasksData);
         setHabits(habitsData);
 
@@ -48,14 +74,13 @@ export default function CalendarPage() {
 
         setLoading(true);
         try {
-            // 2) Kalenderliste holen
-            const calRes = await fetch('https://www.googleapis.com/calendar/v3/users/me/calendarList', {
-                headers: {Authorization: `Bearer ${accessToken}`},
-            });
+            const calRes = await fetch(
+                'https://www.googleapis.com/calendar/v3/users/me/calendarList',
+                {headers: {Authorization: `Bearer ${accessToken}`}}
+            );
             const {items: calendars} = await calRes.json();
             setCalendarData(calendars);
 
-            // 3) Events parallel für jeden Kalender holen
             const today = new Date();
             const timeMin = today.toISOString();
             const sevenDaysLater = new Date(today);
@@ -68,8 +93,9 @@ export default function CalendarPage() {
                     const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(
                         cal.id
                     )}/events?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime`;
-                    const res = await fetch(url, {headers: {Authorization: `Bearer ${accessToken}`}});
-
+                    const res = await fetch(url, {
+                        headers: {Authorization: `Bearer ${accessToken}`}
+                    });
                     if (res.ok) {
                         const {items = []} = await res.json();
                         eventsByCal[cal.id] = items.filter(ev => {
@@ -77,14 +103,16 @@ export default function CalendarPage() {
                             return start >= today;
                         });
                     } else {
-                        console.warn(`Fehler Kalender ${cal.summary}:`, res.status);
+                        console.warn(
+                            `Fehler Kalender ${cal.summary}:`,
+                            res.status
+                        );
                         eventsByCal[cal.id] = [];
                     }
                 })
             );
             setEventsByCalendar(eventsByCal);
 
-            // 4) Alle Events vereinheitlichen
             const googleEvents: unifiedEvent[] = Object.values(eventsByCal)
                 .flat()
                 .map(ev => ({
@@ -92,32 +120,34 @@ export default function CalendarPage() {
                     title: ev.summary || '(Kein Titel)',
                     start: new Date(ev.start?.dateTime || ev.start?.date),
                     end: ev.end ? new Date(ev.end?.dateTime || ev.end?.date) : undefined,
-                    raw: ev,
+                    raw: ev
                 }));
             const taskEvents: unifiedEvent[] = tasksData.map(task => ({
                 source: 'task' as const,
                 title: task.title,
                 start: new Date(today),
-                raw: task,
+                raw: task
             }));
             const habitEvents: unifiedEvent[] = habitsData.map(habit => ({
                 source: 'habit' as const,
                 title: habit.title,
                 start: new Date(today),
-                raw: habit,
+                raw: habit
             }));
 
-            const combinedEvents = [...googleEvents, ...taskEvents, ...habitEvents].sort(
-                (a, b) => a.start.getTime() - b.start.getTime()
-            );
+            const combinedEvents = [
+                ...googleEvents,
+                ...taskEvents,
+                ...habitEvents
+            ].sort((a, b) => a.start.getTime() - b.start.getTime());
             setAllEvents(combinedEvents);
 
-            // 5) EINMALIGer KI-Aufruf mit allen Daten zusammen
             const plan = await generateWeeklyPlan(
                 combinedEvents,
-                "Ich will nur zwischen 8 und 18 Uhr arbeiten."
+                'Ich will nur zwischen 8 und 18 Uhr arbeiten.'
             );
             setWeeklyPlan(plan);
+            await saveWeeklyPlan(plan);
         } catch (err) {
             console.error('Fehler beim Abrufen der Kalenderdaten oder Planen:', err);
             setError('Fehler beim Laden oder Planen.');
@@ -126,26 +156,41 @@ export default function CalendarPage() {
         }
     }
 
+    function sendToCreateWeekplan() {
+        router.push({
+            pathname: '/createWeekplan',
+        });
+    }
+
+    function editCalendarData() {
+        console.log("edit")
+    }
+
     return (
         <ScrollView contentContainerStyle={{padding: 16}}>
-            <Text style={{fontSize: 20, fontWeight: 'bold', marginBottom: 16}}>Google Kalender Übersicht</Text>
+            <Text style={{fontSize: 20, fontWeight: 'bold', marginBottom: 16}}>
+                Google Kalender Übersicht
+            </Text>
 
-            {error && <Text style={{color: 'red', marginBottom: 16}}>{error}</Text>}
+            {error && (
+                <Text style={{color: 'red', marginBottom: 16}}>{error}</Text>
+            )}
 
             <Button
-                title={loading ? 'Lade...' : 'Kalender & Termine laden'}
-                onPress={fetchCalendarData}
+                title={loading ? 'Lade...' : 'Wochenplan neu erstellen'}
+                onPress={sendToCreateWeekplan}
                 disabled={loading}
             />
 
-            {/* Anzeige des KI-Wochenplans */}
-            {weeklyPlan && (
+            {weeklyPlan && !loading && (
                 <View style={{marginTop: 32}}>
                     <WeeklyPlanDisplay plan={weeklyPlan}/>
+
+                    <View style={{marginTop: 32}}>
+                        <Button title="Bearbeiten" onPress={editCalendarData}/>
+                    </View>
                 </View>
             )}
-
-            {/* ... (alle bestehenden Task/Habit/Calendar-Anzeigen wie bisher) */}
         </ScrollView>
     );
 }

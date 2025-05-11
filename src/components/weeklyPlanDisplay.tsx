@@ -1,5 +1,6 @@
 import React from 'react';
-import { ScrollView, View, Text, StyleSheet } from 'react-native';
+import {ScrollView, View, Text, StyleSheet, Button} from 'react-native';
+import {saveWeeklyPlan} from "../services/weekplanner";
 
 type DayPlan = {
     title: string;
@@ -12,6 +13,7 @@ type WeeklyPlan = Record<string, DayPlan[]>;
 type Props = {
     plan: WeeklyPlan;
 };
+
 
 export default function WeeklyPlanDisplay({ plan }: Props) {
     const sortedKeys = Object.keys(plan).sort((a, b) => {
