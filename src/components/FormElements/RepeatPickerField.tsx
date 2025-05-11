@@ -1,5 +1,5 @@
-import React from 'react';
-import {StyleSheet, Text, View, Platform} from 'react-native';
+import React, {useState} from 'react';
+import {StyleSheet, Text, View, Platform, TouchableOpacity} from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 import {Icon} from "react-native-paper";
 
@@ -24,12 +24,28 @@ export default function RepeatPickerField(
     onChange,
     label = 'Wiederholung',
   }: Props) {
+
+  const [repeatType, setRepeatType] = useState<RepeatType>('none');
+
+  const setRepeatNone = () => {
+    onChange('none');
+  };
+
   return (
-    <View style={styles.wrapper}>
+    <TouchableOpacity
+      style={styles.wrapper}
+      activeOpacity={0.6}
+    >
       <Icon source="repeat" size={24} />
       <Text style={styles.label}>
-        {label}: {repeatLabels[value]}
+        {label}{value !== 'none' ? `: ${repeatLabels[value]}` : ''}
       </Text>
+
+      {value !== 'none' && (
+        <TouchableOpacity onPress={setRepeatNone} style={styles.clearIcon}>
+          <Icon source="close" size={20} />
+        </TouchableOpacity>
+      )}
 
       <Picker
         selectedValue={value}
@@ -37,12 +53,13 @@ export default function RepeatPickerField(
         style={styles.pickerOverlay}
         dropdownIconColor="transparent"
       >
-        <Picker.Item label="Keine" value="none"/>
-        <Picker.Item label="Täglich" value="daily"/>
-        <Picker.Item label="Wöchentlich" value="weekly"/>
-        <Picker.Item label="Monatlich" value="monthly"/>
+        <Picker.Item label="Keine" value="none" />
+        <Picker.Item label="Täglich" value="daily" />
+        <Picker.Item label="Wöchentlich" value="weekly" />
+        <Picker.Item label="Monatlich" value="monthly" />
       </Picker>
-    </View>
+    </TouchableOpacity>
+
   );
 }
 
@@ -56,16 +73,29 @@ const styles = StyleSheet.create({
     backgroundColor: '#ecdfd8',
     padding: 12,
     marginBottom: 16,
+    position: 'relative', // ← wichtig für absolut platziertes ❌
   },
   label: {
     marginLeft: 8,
     fontSize: 16,
     fontWeight: '500',
-    zIndex: 1,
+    color: '#000',
+    flex: 1,
   },
   pickerOverlay: {
     ...StyleSheet.absoluteFillObject,
     opacity: 0,
-    zIndex: 2,
+    pointerEvents: 'none',
+    zIndex: 1,
+  },
+  clearIcon: {
+    position: 'absolute',
+    right: 12,
+    top: '50%',
+    width: 24,
+    height: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10,
   },
 });
