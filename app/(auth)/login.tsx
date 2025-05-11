@@ -3,6 +3,7 @@ import {TextInput, Text} from 'react-native-paper';
 import GoogleAuth from "../../src/components/GoogleAuth";
 import SecondaryButton from "../../src/components/SecondaryButton";
 import PrimaryButton from "../../src/components/PrimaryButton";
+import {textStyles} from "../../src/styles/fontStyles";
 
 export default function Login() {
     return (
@@ -11,51 +12,53 @@ export default function Login() {
             style={styles.background}
         >
             <View style={styles.container}>
-                <Text variant="headlineMedium" style={styles.title}>Login</Text>
-                <TextInput
-                    value=""
-                    style={styles.input}
-                    mode="outlined"
-                    selectionColor='#b58763'
-                    contentStyle={{paddingLeft: 12}}
-                    outlineColor='#111c2d'
-                    activeOutlineColor='#617782'
-                    outlineStyle={styles.inputOutline}
-                    left={<TextInput.Icon
-                        icon="email"
-                        color="#111c2d"
-                        size={58}
-                        style={{
-                            backgroundColor: "#b58763",
-                            borderStyle: 'solid',
-                            borderWidth: 4,
-                            borderColor: "#111c2d",
-                            borderRadius: 20,
-                        }}/>}
-                />
-                <TextInput
-                    value=""
-                    style={styles.input}
-                    mode="outlined"
-                    selectionColor='#b58763'
-                    outlineColor='#111c2d'
-                    contentStyle={{paddingLeft: 12}}
-                    activeOutlineColor='#617782'
-                    outlineStyle={styles.inputOutline}
-                    left={<TextInput.Icon
-                        icon="lock"
-                        color="#111c2d"
-                        size={58}
-                        style={{
-                            backgroundColor: "#b58763",
-                            borderStyle: 'solid',
-                            borderWidth: 4,
-                            borderColor: "#111c2d",
-                            borderRadius: 20,
-                        }}/>}
-                />
-                <PrimaryButton title={"Los!"} onPress={()=> console.log("skibidi")} />
-                <SecondaryButton title={"Noch kein Account?"} onPress={()=> console.log("swag")} />
+                <Text variant="headlineMedium" style={textStyles.title}>Login</Text>
+                <View style={styles.inputs}>
+                    <TextInput
+                        value=""
+                        style={styles.input}
+                        mode="outlined"
+                        selectionColor='#b58763'
+                        contentStyle={{paddingLeft: 12}}
+                        outlineColor='#111c2d'
+                        activeOutlineColor='#617782'
+                        outlineStyle={styles.inputOutline}
+                        left={<TextInput.Icon
+                            icon="email"
+                            color="#111c2d"
+                            size={58}
+                            style={{
+                                backgroundColor: "#b58763",
+                                borderStyle: 'solid',
+                                borderWidth: 4,
+                                borderColor: "#111c2d",
+                                borderRadius: 20,
+                            }}/>}
+                    />
+                    <TextInput
+                        value=""
+                        style={styles.input}
+                        mode="outlined"
+                        selectionColor='#b58763'
+                        outlineColor='#111c2d'
+                        contentStyle={{paddingLeft: 12}}
+                        activeOutlineColor='#617782'
+                        outlineStyle={styles.inputOutline}
+                        left={<TextInput.Icon
+                            icon="lock"
+                            color="#111c2d"
+                            size={58}
+                            style={{
+                                backgroundColor: "#b58763",
+                                borderStyle: 'solid',
+                                borderWidth: 4,
+                                borderColor: "#111c2d",
+                                borderRadius: 20,
+                            }}/>}
+                    />
+                </View>
+                <PrimaryButton title={"Los!"} onPress={() => console.log("skibidi")}/>
+                <SecondaryButton title={"Noch kein Account?"} onPress={() => console.log("swag")}/>
                 <GoogleAuth/>
             </View>
         </ImageBackground>
@@ -76,15 +79,8 @@ const styles = StyleSheet.create({
         maxWidth: 400,
         padding: 20,
     },
-    title: {
-        fontFamily: 'Roboto', //change to Katibeh later
-        alignSelf: 'center',
-        fontSize: 72,
-        lineHeight: 80,
-        height: '25%',
-        marginBottom: 40,
-        marginTop: 10,
-        fontWeight: 'bold',
+    inputs: {
+      marginTop: Dimensions.get('window').height / 6,
     },
     input: {
         alignSelf: 'center',

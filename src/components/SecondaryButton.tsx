@@ -3,8 +3,10 @@ import { Animated, StyleSheet } from 'react-native';
 import { Button } from 'react-native-paper';
 import {textStyles} from "../styles/fontStyles";
 
-export default function SecondaryButton({ title = 'Helo', onPress }) {
+let paddingHorizontal: number;
+export default function SecondaryButton({ title = 'Hello', onPress, paddingX = 0, disabled = false }) {
     const scale = useRef(new Animated.Value(1)).current;
+    paddingHorizontal = paddingX;
 
     const onPressIn = () => {
         Animated.spring(scale, {
@@ -28,7 +30,7 @@ export default function SecondaryButton({ title = 'Helo', onPress }) {
         <Animated.View style={{ transform: [{ scale }] }}>
             <Button
                 mode="contained"
-                onPress={() => console.log('Logging in')}
+                disabled={disabled}
                 labelStyle={textStyles.secondaryButtonFont}
                 style={styles.secondaryButton}
                 onPressIn={onPressIn}
@@ -44,7 +46,6 @@ const styles = StyleSheet.create({
     secondaryButton: {
         marginTop: 25,
         alignSelf: 'center',
-        width: '75%',
         borderRadius: 22,
         borderColor: '#111c2d',
         borderWidth: 3.5,
@@ -52,5 +53,6 @@ const styles = StyleSheet.create({
         borderStyle: 'solid',
         backgroundColor: '#ecdfd8',
         paddingVertical: 6,
+        paddingHorizontal: paddingHorizontal,
     },
 });
