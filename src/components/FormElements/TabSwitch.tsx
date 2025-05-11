@@ -37,6 +37,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: 20,
     backgroundColor: '#d4b8a8',
+    alignSelf: 'center',
+    width: '110%',
   },
   tab: {
     flex: 1,
