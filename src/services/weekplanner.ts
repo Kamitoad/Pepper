@@ -9,6 +9,8 @@ const openai = new OpenAI({
     apiKey: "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",
 });
 
+let threadId: string;
+
 function formatEvents(events: unifiedEvent[]) {
     return events.map(e => {
         // 1) Basis-Objekt mit allen immer vorhandenen Feldern
@@ -51,6 +53,8 @@ export async function generateWeeklyPlan(
     console.log('🟡 Starting generateWeeklyPlan…');
     const thread = await openai.beta.threads.create();
 
+    console.log(thread.id);
+
     // 1) User sendet nur dynamischen Payload
     await openai.beta.threads.messages.create(thread.id, {
         role: 'user',
@@ -84,6 +88,8 @@ export async function generateWeeklyPlan(
         throw new Error(`Run failed: ${status.status}`);
 
     console.log('✅ Run completed.');
+    saveThreadId(thread.id);
+
 
     // 4) Antwort parsen (JSON- oder Text-Fallback)
     const msgs = await openai.beta.threads.messages.list(thread.id);
@@ -131,10 +137,111 @@ export async function generateWeeklyPlan(
     return raw as WeeklyPlan;
 }
 
+function scheduleArrayToPlan(schedule: any[]): WeeklyPlan {
+    const plan: WeeklyPlan = {}
+    for (const ev of schedule) {
+        const sd = new Date(ev.start)
+        const dd = String(sd.getDate()).padStart(2, '0')
+        const mm = String(sd.getMonth() + 1).padStart(2, '0')
+        const yyyy = sd.getFullYear()
+        const key = `${dd}.${mm}.${yyyy}`
+
+        const diffMin = Math.round((new Date(ev.end).getTime() - sd.getTime()) / 60000)
+        const dur =
+            diffMin % 60 === 0
+                ? `${diffMin / 60}h`
+                : diffMin > 60
+                    ? `${Math.floor(diffMin / 60)}h ${diffMin % 60}min`
+                    : `${diffMin}min`
+
+        const item: DayPlan = { title: ev.title, start: ev.start, duration: dur }
+        ;(plan[key] ??= []).push(item)
+    }
+    return plan
+}
+
+export async function editWeeklyPlan(
+    editPrompt: string
+): Promise<WeeklyPlan> {
+    threadId = await getThreadId();
+    console.log('✏️ editWeeklyPlan:', threadId, editPrompt)
+
+    // 1) Prompt ins bestehende Thread posten
+    await openai.beta.threads.messages.create(threadId, {
+        role: 'user',
+        content: [
+            {
+                type: 'text',
+                text:
+                    'Bitte passe den Wochenplan an gemäß folgendem Nutzerwunsch. Beachte dabei weiterhin alle vorherigen Prompts vom Nutzer eingegangen sind:\n' +
+                    editPrompt,
+            },
+        ],
+    })
+
+    // 2) Neuen Run starten
+    const run = await openai.beta.threads.runs.create(threadId, {
+        assistant_id: 'asst_g0eOh5lKLIQZzxiI39v5DwMb',
+        response_format: { type: 'json_object' },
+    })
+
+    // 3) Auf Fertigstellung warten
+    let status
+    do {
+        status = await openai.beta.threads.runs.retrieve(threadId, run.id)
+        console.log('⏳ Status:', status.status)
+        await new Promise(r => setTimeout(r, 1000))
+    } while (!['completed', 'failed', 'cancelled'].includes(status.status))
+
+    if (status.status !== 'completed') {
+        throw new Error(`Run failed: ${status.status}`)
+    }
+
+    // 4) Antwort holen & parsen
+    const msgs = await openai.beta.threads.messages.list(threadId)
+    const reply = msgs.data.find(m => m.role === 'assistant')
+    if (!reply?.content?.length) {
+        throw new Error('Keine Antwort erhalten.')
+    }
+
+    // JSON-Block oder Text-Fallback
+    const jsonBlk = reply.content.find(b => b.type === 'json')
+    const raw = jsonBlk
+        ? jsonBlk.json
+        : JSON.parse(reply.content.find(b => b.type === 'text')!.text.value.trim())
+
+    // 5) In WeeklyPlan umwandeln
+    console.log(Array.isArray(raw.schedule) ? scheduleArrayToPlan(raw.schedule) : (raw as WeeklyPlan))
+    return Array.isArray(raw.schedule) ? scheduleArrayToPlan(raw.schedule) : (raw as WeeklyPlan)
+}
+
+export async function saveThreadId(threadId: string): Promise<void> {
+    const {
+        data: {user},
+        error: userError,
+    } = await supabase.auth.getUser();
+
+    if (userError || !user) {
+        throw new Error('Nicht authentifiziert – konnte User nicht ermitteln.');
+    }
+
+    const {error: updateError} = await supabase
+        .from('profiles')
+        .update({threadId})
+        .eq('profileId', user.id);
+
+    if (updateError) {
+        console.error('Fehler beim Speichern des ThreadIds in Supabase:', updateError);
+        throw updateError;
+    } else {
+
+    }
+}
+
 export async function saveWeeklyPlan(weeklyPlan: WeeklyPlan): Promise<void> {
     // 1) Aktuellen User abrufen
     const {
-        data: { user },
+        data: {user},
         error: userError,
     } = await supabase.auth.getUser();
 
@@ -143,9 +250,9 @@ export async function saveWeeklyPlan(weeklyPlan: WeeklyPlan): Promise<void> {
     }
 
     // 2) In der Tabelle 'profiles' (oder 'profil') das JSON-Feld updaten
-    const { error: updateError } = await supabase
+    const {error: updateError} = await supabase
         .from('profiles')                   // oder 'profil', je nach Schema
-        .update({ weeklyPlan })             // Spalte weeklyPlan muss als JSONB definiert sein
+        .update({weeklyPlan})             // Spalte weeklyPlan muss als JSONB definiert sein
         .eq('profileId', user.id);                 // oder 'profileId', je nach PK
 
     if (updateError) {
@@ -159,14 +266,14 @@ export async function saveWeeklyPlan(weeklyPlan: WeeklyPlan): Promise<void> {
 
 export async function getWeeklyPlan(): Promise<any> {
     const {
-        data: { user },
+        data: {user},
         error: userError,
     } = await supabase.auth.getUser();
     if (userError || !user) {
         throw new Error('Nicht authentifiziert – konnte User nicht ermitteln.');
     }
 
-    const { data, error } = await supabase
+    const {data, error} = await supabase
         .from('profiles')        // passe ggf. auf deine Tabelle 'profil' an
         .select('weeklyPlan')
         .eq('profileId', user.id)       // oder '.eq("profileId", user.id)' je nach PK
@@ -179,3 +286,27 @@ export async function getWeeklyPlan(): Promise<any> {
 
     return data.weeklyPlan;
 }
+
+export async function getThreadId(): Promise<any> {
+    const {
+        data: {user},
+        error: userError,
+    } = await supabase.auth.getUser();
+    if (userError || !user) {
+        throw new Error('Nicht authentifiziert – konnte User nicht ermitteln.');
+    }
+
+    const {data, error} = await supabase
+        .from('profiles')
+        .select('threadId')
+        .eq('profileId', user.id)
+        .single();
+
+    if (error) {
+        console.error('Fehler beim Laden des Wochenplans:', error);
+        throw error;
+    }
+
+    return data.threadId;
+}
+

@@ -1,6 +1,6 @@
 // app/calendar.tsx
 import React, {useCallback, useState} from 'react';
-import {Button, ScrollView, Text, View} from 'react-native';
+import {Button, ScrollView, Text, TextInput, View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useRouter, useLocalSearchParams, useFocusEffect} from 'expo-router';
 
@@ -10,23 +10,31 @@ import {
     readKINotDoneTask
 } from '../../src/services/Todos';
 import {unifiedEvent} from '../../src/models/unifiedEvent';
-import {generateWeeklyPlan, getWeeklyPlan, saveWeeklyPlan} from '../../src/services/weekplanner';
+import {
+    generateWeeklyPlan,
+    getWeeklyPlan,
+    saveWeeklyPlan,
+    editWeeklyPlan,
+    saveThreadId
+} from '../../src/services/weekplanner';
 import WeeklyPlanDisplay from '../../src/components/weeklyPlanDisplay';
 
 export default function CalendarPage() {
     const router = useRouter();
-    const {refresh, prompt} = useLocalSearchParams<{ refresh?: string, prompt:string }>();
     const [calendarData, setCalendarData] = useState<any>(null);
     const [accessToken, setAccessToken] = useState<string | null>(null);
+    const [editPrompt, setEditPromt] = useState<string | null>(null);
     const [eventsByCalendar, setEventsByCalendar] = useState<Record<string, any[]>>({});
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
-
+    const [editMode, setEditMode] = useState<boolean>(false);
     const [tasks, setTasks] = useState<any[]>([]);
     const [habits, setHabits] = useState<any[]>([]);
-
     const [allEvents, setAllEvents] = useState<unifiedEvent[]>([]);
     const [weeklyPlan, setWeeklyPlan] = useState<any | null>(null);
+    const [editWeeklyPlanSave, setEditWeeklyPlanSave] = useState<any | null>(null);
+
+    const {refresh, prompt} = useLocalSearchParams<{ refresh?: string, prompt: string }>();
 
 
     // Initial load of token + saved plan
@@ -62,7 +70,7 @@ export default function CalendarPage() {
         }, [refresh, accessToken])
     );
 
-    async function fetchCalendarData(prompt:string) {
+    async function fetchCalendarData(prompt: string) {
         const [tasksData, habitsData] = await Promise.all([
             readKINotDoneTask(),
             readKINotDoneHabit()
@@ -148,6 +156,7 @@ export default function CalendarPage() {
             );
             setWeeklyPlan(plan);
             await saveWeeklyPlan(plan);
+
         } catch (err) {
             console.error('Fehler beim Abrufen der Kalenderdaten oder Planen:', err);
             setError('Fehler beim Laden oder Planen.');
@@ -163,26 +172,78 @@ export default function CalendarPage() {
     }
 
     function editCalendarData() {
-        console.log("edit")
+        setEditMode(true);
+    }
+
+    async function startEditWeeklyPlan() {
+        const plan = await editWeeklyPlan(editPrompt);
+        setEditWeeklyPlanSave(plan)
+    }
+
+    async function saveEditWeeklyPlan() {
+        console.log("saveEditWeeklyPlan");
+        await saveWeeklyPlan(editWeeklyPlanSave);
+        console.log(editWeeklyPlanSave);
+        setEditMode(false);
+        setWeeklyPlan(editWeeklyPlanSave);
     }
 
     return (
         <ScrollView contentContainerStyle={{padding: 16}}>
-            <Text style={{fontSize: 20, fontWeight: 'bold', marginBottom: 16}}>
-                Google Kalender Übersicht
-            </Text>
+
+            {/*being shown after "Bearbeiten" is pressed*/}
+            {editMode && (
+                <View>
+                    <Text>Hier eingeben, was du verändern möchtest</Text>
+                    <TextInput
+                        placeholder="Dein Prompt für die KI zum Verändern des Wochenplans"
+                        value={editPrompt}
+                        onChangeText={setEditPromt}
+                    />
+                    <Button
+                        title={"Wochenplan bearbeiten"}
+                        onPress={startEditWeeklyPlan}
+                    />
+                </View>
+            )}
+
+
+            {/*is shown when edited Plan is being shown */}
+            {editWeeklyPlanSave && editMode && (
+                <View style={{marginTop: 32}}>
+                    <WeeklyPlanDisplay plan={editWeeklyPlanSave}/>
+
+                    <View style={{marginTop: 32}}>
+                        <Button title="Speichern"
+                        onPress={saveEditWeeklyPlan}/>
+                    </View>
+                </View>
+            )}
+
+            {/* is normally shown, shows saved weekplan*/}
+            {!editMode && (
+
+                <View>
+                    <Text style={{fontSize: 20, fontWeight: 'bold', marginBottom: 16}}>
+                        Google Kalender Übersicht
+                    </Text>
+                    <Button
+                    title={loading ? 'Lade...' : 'Wochenplan neu erstellen'}
+                    onPress={sendToCreateWeekplan}
+                    disabled={loading}
+                />
+                </View>
+
+
+            )}
+
 
             {error && (
                 <Text style={{color: 'red', marginBottom: 16}}>{error}</Text>
             )}
 
-            <Button
-                title={loading ? 'Lade...' : 'Wochenplan neu erstellen'}
-                onPress={sendToCreateWeekplan}
-                disabled={loading}
-            />
 
-            {weeklyPlan && !loading && (
+            {weeklyPlan && !loading && !editMode && (
                 <View style={{marginTop: 32}}>
                     <WeeklyPlanDisplay plan={weeklyPlan}/>
 
