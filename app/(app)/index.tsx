@@ -11,33 +11,9 @@ export default function Index() {
     const {session} = useAuth();
     const router = useRouter();
 
-    const handleLogout = async () => {
-        await supabase.auth.signOut();
-        // AuthGate will send you to /login
-    };
-
     const sendToProfile = () => {
-        console.log("Sending profile");
-        /*
-        <Text style={styles.small}>
-                    You’re logged in as {session?.user?.email}
-                </Text>
-         */
+        router.push("/profile");
     }
-
-    const handleReset = async () => {
-        if (!session?.user?.id) return;
-        const {error} = await supabase
-            .from('profiles')
-            .update({questionnaire_completed: false})
-            .eq('profileId', session.user.id);
-        if (error) {
-            console.error('Failed to reset questionnaire flag:', error.message);
-        } else {
-            // send them back into the questionnaire
-            router.replace('/questionaire');
-        }
-    };
 
     return (
         <ImageBackground
@@ -66,13 +42,7 @@ export default function Index() {
             <View style={styles.profileButton}>
                 <SecondaryButton title="Profil" onPress={sendToProfile}/>
             </View>
-            <View style={styles.deleteLater}>
-                <Button title="Logout" onPress={handleLogout}/>
-                <Button
-                    title="Reset Questionnaire"
-                    onPress={handleReset}
-                />
-            </View>
+
         </ImageBackground>
     );
 }
@@ -104,11 +74,6 @@ const styles = StyleSheet.create({
         marginBottom: 8
     },
     profileButton: {
-        width: '60%',
-    },
-    deleteLater: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
         width: '60%',
     },
 });

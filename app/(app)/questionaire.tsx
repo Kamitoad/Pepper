@@ -223,7 +223,7 @@ const styles = StyleSheet.create({
     container: {
         padding: 14,
         justifyContent: 'center',
-        textAlign: 'center',
+        textAlign: 'left',
         gap: 10,
     },
     statusText: {

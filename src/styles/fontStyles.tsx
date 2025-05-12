@@ -62,7 +62,7 @@ export const textStyles = StyleSheet.create({
     selectButtonFontLg: {
         fontFamily: 'serif',
         fontSize: scaleFont(13),
-        textAlign: 'right',
+        textAlign: 'left',
         fontWeight: 'bold',
         paddingRight: Dimensions.get('window').width / 6,
         paddingVertical: 20,
