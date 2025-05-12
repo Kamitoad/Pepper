@@ -45,7 +45,8 @@ function formatEvents(events: unifiedEvent[]) {
     });
 }
 
-
+// function to generate a WeekPlan by the AI
+// needs a liste of all events in the Type of unifiedEvent and the userPrompt
 export async function generateWeeklyPlan(
     allEvents: unifiedEvent[],
     userPrompt: string
@@ -137,6 +138,7 @@ export async function generateWeeklyPlan(
     return raw as WeeklyPlan;
 }
 
+// function to rerender the array to a plan that the frontend works with
 function scheduleArrayToPlan(schedule: any[]): WeeklyPlan {
     const plan: WeeklyPlan = {}
     for (const ev of schedule) {
@@ -160,6 +162,8 @@ function scheduleArrayToPlan(schedule: any[]): WeeklyPlan {
     return plan
 }
 
+// function to edit the WeeklyPlan, using the editPrompt
+// Uses the same thread as the last saved Thread
 export async function editWeeklyPlan(
     editPrompt: string
 ): Promise<WeeklyPlan> {
@@ -211,7 +215,6 @@ export async function editWeeklyPlan(
         : JSON.parse(reply.content.find(b => b.type === 'text')!.text.value.trim())
 
     // 5) In WeeklyPlan umwandeln
-    console.log(Array.isArray(raw.schedule) ? scheduleArrayToPlan(raw.schedule) : (raw as WeeklyPlan))
     return Array.isArray(raw.schedule) ? scheduleArrayToPlan(raw.schedule) : (raw as WeeklyPlan)
 }
 
@@ -236,6 +239,29 @@ export async function saveThreadId(threadId: string): Promise<void> {
     } else {
 
     }
+}
+
+export async function getThreadId(): Promise<any> {
+    const {
+        data: {user},
+        error: userError,
+    } = await supabase.auth.getUser();
+    if (userError || !user) {
+        throw new Error('Nicht authentifiziert – konnte User nicht ermitteln.');
+    }
+
+    const {data, error} = await supabase
+        .from('profiles')
+        .select('threadId')
+        .eq('profileId', user.id)
+        .single();
+
+    if (error) {
+        console.error('Fehler beim Laden des Wochenplans:', error);
+        throw error;
+    }
+
+    return data.threadId;
 }
 
 export async function saveWeeklyPlan(weeklyPlan: WeeklyPlan): Promise<void> {
@@ -263,7 +289,6 @@ export async function saveWeeklyPlan(weeklyPlan: WeeklyPlan): Promise<void> {
     }
 }
 
-
 export async function getWeeklyPlan(): Promise<any> {
     const {
         data: {user},
@@ -287,26 +312,4 @@ export async function getWeeklyPlan(): Promise<any> {
     return data.weeklyPlan;
 }
 
-export async function getThreadId(): Promise<any> {
-    const {
-        data: {user},
-        error: userError,
-    } = await supabase.auth.getUser();
-    if (userError || !user) {
-        throw new Error('Nicht authentifiziert – konnte User nicht ermitteln.');
-    }
-
-    const {data, error} = await supabase
-        .from('profiles')
-        .select('threadId')
-        .eq('profileId', user.id)
-        .single();
-
-    if (error) {
-        console.error('Fehler beim Laden des Wochenplans:', error);
-        throw error;
-    }
-
-    return data.threadId;
-}
 

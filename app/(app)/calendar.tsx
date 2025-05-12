@@ -71,6 +71,7 @@ export default function CalendarPage() {
         }, [refresh, accessToken])
     );
 
+    // gets the Google calendar Data and starts the new generation of a weekplan
     async function fetchCalendarData(prompt: string) {
         const [tasksData, habitsData] = await Promise.all([
             readKINotDoneTask(),
@@ -166,16 +167,19 @@ export default function CalendarPage() {
         }
     }
 
+    // send to createWeekplan page
     function sendToCreateWeekplan() {
         router.push({
             pathname: '/createWeekplan',
         });
     }
 
+    // sets EditMode true to show User Page to accept newly edited plan
     function editCalendarData() {
         setEditMode(true);
     }
 
+    // calls AI to edit and newly plan the already existing weekplan
     async function startEditWeeklyPlan() {
         setLoading(true);
         const plan = await editWeeklyPlan(editPrompt);
@@ -183,10 +187,9 @@ export default function CalendarPage() {
         setLoading(false);
     }
 
+    // saves the newly edited plan in the db
     async function saveEditWeeklyPlan() {
-        console.log("saveEditWeeklyPlan");
         await saveWeeklyPlan(editWeeklyPlanSave);
-        console.log(editWeeklyPlanSave);
         setEditMode(false);
         setWeeklyPlan(editWeeklyPlanSave);
     }
@@ -225,9 +228,8 @@ export default function CalendarPage() {
                 </View>
             )}
 
-            {/* is normally shown, shows saved weekplan*/}
+            {/* is normally shown, header and Button to create Weekplan*/}
             {!editMode && (
-
                 <View>
                     <Text style={{fontSize: 20, fontWeight: 'bold', marginBottom: 16}}>
                         Google Kalender Übersicht
@@ -238,16 +240,15 @@ export default function CalendarPage() {
                     disabled={loading}
                 />
                 </View>
-
-
             )}
 
-
+            {/*Errorhandling*/}
             {error && (
                 <Text style={{color: 'red', marginBottom: 16}}>{error}</Text>
             )}
 
-
+            {/*is shown when Page is initially loaded and when nothing is loading or being edited*/}
+            {/*shows the saved plan and the editing button*/}
             {weeklyPlan && !loading && !editMode && (
                 <View style={{marginTop: 32}}>
                     <WeeklyPlanDisplay plan={weeklyPlan}/>
