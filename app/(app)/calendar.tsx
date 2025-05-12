@@ -60,11 +60,12 @@ export default function CalendarPage() {
     useFocusEffect(
         useCallback(() => {
             if (refresh === '1') {
+                setLoading(true);
                 fetchCalendarData(prompt)
                     .catch(err => console.error(err))
                     .finally(() => {
                         // remove the query param so it won't run again on focus
-                        router.replace({pathname: '/calendar'});
+                        // router.replace({pathname: '/calendar'});
                     });
             }
         }, [refresh, accessToken])
@@ -176,6 +177,7 @@ export default function CalendarPage() {
     }
 
     async function startEditWeeklyPlan() {
+        setLoading(true);
         const plan = await editWeeklyPlan(editPrompt);
         setEditWeeklyPlanSave(plan)
     }
@@ -201,8 +203,9 @@ export default function CalendarPage() {
                         onChangeText={setEditPromt}
                     />
                     <Button
-                        title={"Wochenplan bearbeiten"}
+                        title={loading ?"Lade..." : "Wochenplan bearbeiten"}
                         onPress={startEditWeeklyPlan}
+                        disabled={loading}
                     />
                 </View>
             )}
