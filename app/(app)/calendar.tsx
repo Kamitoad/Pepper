@@ -180,6 +180,7 @@ export default function CalendarPage() {
         setLoading(true);
         const plan = await editWeeklyPlan(editPrompt);
         setEditWeeklyPlanSave(plan)
+        setLoading(false);
     }
 
     async function saveEditWeeklyPlan() {
