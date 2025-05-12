@@ -6,7 +6,7 @@ import {
     Switch,
     FlatList,
     StyleSheet,
-    ActivityIndicator, Button,
+    ActivityIndicator, Button, TextInput,
 } from 'react-native';
 import {readTask, readHabit} from '../../src/services/Todos';
 import {supabase} from '../../src/utils/supabase';
@@ -19,6 +19,8 @@ export default function PromptableTodos() {
     const [tasks, setTasks] = useState<task[]>([]);
     const [habits, setHabits] = useState<habit[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
+    const [prompt, setPrompt] = useState<string>('Ich will nur zwischen 8 und 18 Uhr arbeiten');
+
 
     useEffect(() => {
         fetchAll();
@@ -27,7 +29,7 @@ export default function PromptableTodos() {
     const goToCalendar = () => {
         router.push({
             pathname: '/calendar',
-            params: { refresh: '1' }
+            params: { refresh: '1', userPromt: prompt }
         })
     }
 
@@ -103,6 +105,12 @@ export default function PromptableTodos() {
 
     return (
         <View style={styles.container}>
+            <TextInput
+                style={styles.input}
+                placeholder="Dein Prompt für die KI..."
+                value={prompt}
+                onChangeText={setPrompt}
+            />
             <Text style={styles.header}>Tasks zur Planung</Text>
             <FlatList
                 data={tasks}
@@ -128,6 +136,14 @@ export default function PromptableTodos() {
 }
 
 const styles = StyleSheet.create({
+    input: {
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 6,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        marginBottom: 16,
+    },
     container: {flex: 1, padding: 16},
     header: {fontSize: 18, fontWeight: '600', marginBottom: 8},
     row: {

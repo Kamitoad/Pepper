@@ -15,7 +15,7 @@ import WeeklyPlanDisplay from '../../src/components/weeklyPlanDisplay';
 
 export default function CalendarPage() {
     const router = useRouter();
-    const {refresh} = useLocalSearchParams<{ refresh?: string }>();
+    const {refresh, prompt} = useLocalSearchParams<{ refresh?: string, prompt:string }>();
     const [calendarData, setCalendarData] = useState<any>(null);
     const [accessToken, setAccessToken] = useState<string | null>(null);
     const [eventsByCalendar, setEventsByCalendar] = useState<Record<string, any[]>>({});
@@ -52,7 +52,7 @@ export default function CalendarPage() {
     useFocusEffect(
         useCallback(() => {
             if (refresh === '1') {
-                fetchCalendarData()
+                fetchCalendarData(prompt)
                     .catch(err => console.error(err))
                     .finally(() => {
                         // remove the query param so it won't run again on focus
@@ -62,7 +62,7 @@ export default function CalendarPage() {
         }, [refresh, accessToken])
     );
 
-    async function fetchCalendarData() {
+    async function fetchCalendarData(prompt:string) {
         const [tasksData, habitsData] = await Promise.all([
             readKINotDoneTask(),
             readKINotDoneHabit()
@@ -144,7 +144,7 @@ export default function CalendarPage() {
 
             const plan = await generateWeeklyPlan(
                 combinedEvents,
-                'Ich will nur zwischen 8 und 18 Uhr arbeiten.'
+                prompt
             );
             setWeeklyPlan(plan);
             await saveWeeklyPlan(plan);
