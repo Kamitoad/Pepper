@@ -211,6 +211,7 @@ export default function CalendarPage() {
             {/*is shown when edited Plan is being shown */}
             {editWeeklyPlanSave && editMode && (
                 <View style={{marginTop: 32}}>
+                    <Text>Bestätige unten den neu generierten Wochenplan</Text>
                     <WeeklyPlanDisplay plan={editWeeklyPlanSave}/>
 
                     <View style={{marginTop: 32}}>

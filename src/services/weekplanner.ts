@@ -173,7 +173,7 @@ export async function editWeeklyPlan(
             {
                 type: 'text',
                 text:
-                    'Bitte passe den Wochenplan an gemäß folgendem Nutzerwunsch. Beachte dabei weiterhin alle vorherigen Prompts vom Nutzer eingegangen sind:\n' +
+                    'Bitte passe den Wochenplan an gemäß folgendem Nutzerwunsch. Beachte dabei weiterhin alle vorherigen Prompts vom Nutzer eingegangen sind und vorallem auch auf deine System Inscructions!:\n' +
                     editPrompt,
             },
         ],
