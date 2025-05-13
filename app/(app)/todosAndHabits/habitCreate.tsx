@@ -1,17 +1,12 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState} from 'react';
 import {
   View,
   StyleSheet,
-  TextInput,
-  Button,
   Alert,
-  Switch,
-  Platform,
   ScrollView,
 } from 'react-native';
-import {IconButton, Text} from 'react-native-paper';
+import {Text} from 'react-native-paper';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import {Picker} from '@react-native-picker/picker';
 import * as Notifications from 'expo-notifications';
 import {useAuth} from '../../../src/services/Auth';
 import {createHabit} from '../../../src/services/Todos';
@@ -31,34 +26,19 @@ import BackButton from "../../../src/components/Navigation/BackButton";
 
 export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
 
-type Priority = 'easy' | 'medium' | 'hard';
-
-/*
-function DateTimePicker(props: {
-  value: any,
-  mode: "date" | "time",
-  display: string,
-  is24Hour: boolean,
-  onChange: (event, selected) => void
-}) {
-  return null;
-}
-*/
-
 export default function habitCreate() {
   const [activeTab, setActiveTab] = useState<'aufgabe' | 'habit'>('habit');
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [isPlanableByAI, setIsPlanableByAI] = useState(false);
   const [priority, setPriority] = useState<'easy' | 'medium' | 'hard'>('easy');
-  const [repeatType, setRepeatType] = useState<RepeatType>('none');
   const [dueDate, setDueDate] = useState<Date | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [repeatType, setRepeatType] = useState<RepeatType>('none');
   const [pickerMode, setPickerMode] = useState<'date' | 'time'>('date');
-  const [isPlanableByAI, setIsPlanableByAI] = useState(false);
   const router = useRouter();
   const {session} = useAuth();
-
 
   const [hours, setHours] = useState(0);
   const [minutes, setMinutes] = useState(0);
@@ -70,10 +50,6 @@ export default function habitCreate() {
   ] as const;
 
   /* ───────── Helpers ───────── */
-  const openDatePicker = () => {
-    setPickerMode('date');
-    setShowDatePicker(true);
-  };
 
   const scheduleHabitNotifications = async (
     habitTitle: string,
@@ -140,6 +116,7 @@ export default function habitCreate() {
         profileId: session?.user.id ?? '',
         repeatType: repeatType,
         dueDate: dueDate ? dueDate.toISOString() : undefined,
+        duration: hours * 60 + minutes,
       });
       await scheduleHabitNotifications(title, repeatType, dueDate);
 

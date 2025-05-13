@@ -1,6 +1,7 @@
 import { task } from '../models/task';
 import { supabase } from '../utils/supabase';
 import {scheduleLocalNotification} from "./notifications";
+import {Habit} from "../models/Habit";
 
 export async function createTask(task: task) {
     const { data, error } = await supabase
@@ -20,7 +21,7 @@ export async function createTask(task: task) {
 }
 
 
-export async function createHabit(habit: task) {
+export async function createHabit(habit: Habit) {
     const { data, error } = await supabase
         .from('todos')
         .insert(habit)
