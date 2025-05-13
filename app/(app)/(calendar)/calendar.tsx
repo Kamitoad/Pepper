@@ -140,12 +140,14 @@ export default function CalendarPage() {
                 source: 'task' as const,
                 title: task.title,
                 start: new Date(today),
+                todoId: task.todoId,
                 raw: task
             }));
             const habitEvents: unifiedEvent[] = habitsData.map(habit => ({
                 source: 'habit' as const,
                 title: habit.title,
                 start: new Date(today),
+                todoId: habit.todoId,
                 raw: habit
             }));
 

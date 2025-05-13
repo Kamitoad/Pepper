@@ -2,7 +2,7 @@ import {OpenAI} from 'openai';
 import {unifiedEvent} from '../models/unifiedEvent';
 import {supabase} from "../utils/supabase";
 
-export type DayPlan = { title: string; start: string; duration: string };
+export type DayPlan = { title: string; start: string; duration: string, todoId?: number };
 export type WeeklyPlan = Record<string, DayPlan[]>;
 
 const openai = new OpenAI({
@@ -23,6 +23,7 @@ function formatEvents(events: unifiedEvent[]) {
         }
 
         if (e.source === 'task' || e.source === 'habit') {
+            if (e.raw?.todoId) base.todoId = e.raw.todoId;
             if (e.raw?.dueDate) base.due = e.raw.dueDate;
             if (e.raw?.duration) base.dur = e.raw.duration;
             if (e.raw?.priority) base.priority = e.raw.priority;
@@ -41,6 +42,7 @@ function formatEvents(events: unifiedEvent[]) {
         return base;
     });
 }
+
 export async function generateWeeklyPlan(
     allEvents: unifiedEvent[],
     userPrompt: string
@@ -85,7 +87,6 @@ export async function generateWeeklyPlan(
     saveThreadId(thread.id);
 
 
-
     const msgs = await openai.beta.threads.messages.list(thread.id);
     const reply = msgs.data.find(m => m.role === 'assistant');
     if (!reply?.content?.length)
@@ -101,32 +102,9 @@ export async function generateWeeklyPlan(
         const txt = reply.content.find(b => b.type === 'text')!.text.value;
         raw = JSON.parse(txt.trim());
     }
-    if (Array.isArray(raw.schedule)) {
-        const plan: WeeklyPlan = {};
-        for (const ev of raw.schedule) {
-            const sd = new Date(ev.start);
-            const dd = String(sd.getDate()).padStart(2, '0');
-            const mm = String(sd.getMonth() + 1).padStart(2, '0');
-            const yyyy = sd.getFullYear();
-            const key = `${dd}.${mm}.${yyyy}`;
 
 
-            const start = ev.start;
-
-            const diffMin = Math.round((new Date(ev.end).getTime() - sd.getTime()) / 60000);
-            const dur = diffMin % 60 === 0
-                ? `${diffMin / 60}h`
-                : diffMin > 60
-                    ? `${Math.floor(diffMin / 60)}h ${diffMin % 60}min`
-                    : `${diffMin}min`;
-
-            const item: DayPlan = {title: ev.title, start, duration: dur};
-            (plan[key] ??= []).push(item);
-        }
-        return plan;
-    }
-
-    return raw as WeeklyPlan;
+    return Array.isArray(raw.schedule) ? scheduleArrayToPlan(raw.schedule) : (raw as WeeklyPlan)
 }
 
 function scheduleArrayToPlan(schedule: any[]): WeeklyPlan {
@@ -138,6 +116,7 @@ function scheduleArrayToPlan(schedule: any[]): WeeklyPlan {
         const yyyy = sd.getFullYear()
         const key = `${dd}.${mm}.${yyyy}`
 
+
         const diffMin = Math.round((new Date(ev.end).getTime() - sd.getTime()) / 60000)
         const dur =
             diffMin % 60 === 0
@@ -146,8 +125,14 @@ function scheduleArrayToPlan(schedule: any[]): WeeklyPlan {
                     ? `${Math.floor(diffMin / 60)}h ${diffMin % 60}min`
                     : `${diffMin}min`
 
-        const item: DayPlan = { title: ev.title, start: ev.start, duration: dur }
-        ;(plan[key] ??= []).push(item)
+        if(ev.todoId){
+            const todoId = ev.todoId;
+            const item: DayPlan = {title: ev.title, start: ev.start, duration: dur, todoId: todoId}
+            ;(plan[key] ??= []).push(item)
+        } else {
+            const item: DayPlan = {title: ev.title, start: ev.start, duration: dur}
+            ;(plan[key] ??= []).push(item)
+        }
     }
     return plan
 }
@@ -174,7 +159,7 @@ export async function editWeeklyPlan(
 
     const run = await openai.beta.threads.runs.create(threadId, {
         assistant_id: 'asst_g0eOh5lKLIQZzxiI39v5DwMb',
-        response_format: { type: 'json_object' },
+        response_format: {type: 'json_object'},
     })
 
 
