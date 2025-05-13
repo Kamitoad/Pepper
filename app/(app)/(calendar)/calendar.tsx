@@ -42,6 +42,7 @@ export default function CalendarPage() {
         const init = async () => {
             try {
                 const token = await AsyncStorage.getItem('google_access_token');
+                console.log(token)
                 if (!token) throw new Error('Bitte zuerst mit Google einloggen.');
                 setAccessToken(token);
 
@@ -84,11 +85,14 @@ export default function CalendarPage() {
 
         setLoading(true);
         try {
-            const calRes = await fetch(
-                'https://www.googleapis.com/calendar/v3/users/me/calendarList',
-                {headers: {Authorization: `Bearer ${accessToken}`}}
-            );
-            const {items: calendars} = await calRes.json();
+            const calRes = await fetch('https://www.googleapis.com/calendar/v3/users/me/calendarList', {
+                headers: { Authorization: `Bearer ${accessToken}` }
+            });
+            if (!calRes.ok) {
+                // hier kannst du die genaue Fehlermeldung aus calRes.status oder calRes.statusText holen
+                throw new Error(`Fehler beim Laden der Kalenderliste: ${calRes.status} ${calRes.statusText}`);
+            }
+            const { items: calendars } = await calRes.json();
             setCalendarData(calendars);
 
             const today = new Date();
