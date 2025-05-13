@@ -63,30 +63,31 @@ export default function CompleteProfile() {
         try {
             let uploadUri = avatarUrl;
 
-            if (!avatarUrl.startsWith('file://')) {
+            if (!uploadUri.startsWith('file://')) {
                 const downloadResumable = FileSystem.createDownloadResumable(
-                    avatarUrl,
+                    uploadUri,
                     FileSystem.documentDirectory + "tempAvatar.jpg"
                 );
-
-                const { uri } = await downloadResumable.downloadAsync();
+                const {uri} = await downloadResumable.downloadAsync();
                 uploadUri = uri;
             }
 
-            const base64 = await FileSystem.readAsStringAsync(uploadUri, {
-                encoding: FileSystem.EncodingType.Base64,
-            });
-
             const fileExt = uploadUri.split('.').pop() || 'jpg';
             const fileName = `${Date.now()}.${fileExt}`;
-            const filePath = `${fileName}`;
+            const filePath = fileName;
 
-            const { data, error: uploadError } = await supabase
+            const file = {
+                uri: uploadUri,
+                name: fileName,
+                type: `image/${fileExt}`,
+            };
+
+            const {data, error: uploadError} = await supabase
                 .storage
                 .from('avatars')
-                .upload(filePath, `data:image/jpeg;base64,${base64}`,{
-                    contentType: 'image/jpeg',
-                    upsert: true
+                .upload(filePath, file, {
+                    cacheControl: '3600',
+                    upsert: true,
                 });
 
             if (uploadError) {
@@ -95,17 +96,18 @@ export default function CompleteProfile() {
                 setLoading(false);
                 return;
             }
-            const { data: publicUrlData } = supabase
+
+            // Get public URL
+            const {data: publicUrlData} = supabase
                 .storage
                 .from('avatars')
                 .getPublicUrl(filePath);
 
             const imageUrl = publicUrlData.publicUrl;
-
             const { data: { user }, error: userError } = await supabase.auth.getUser();
 
-            console.log(user.identities[0].identity_data.full_name);
-            const { error } = await supabase.from('profiles').upsert({
+            // Update profile
+            const {error} = await supabase.from('profiles').upsert({
                 profileId: user.id,
                 username: user.email,
                 fullName: user.identities[0].identity_data.full_name,
