@@ -50,7 +50,7 @@ export default function DatePickerField(
       >
         <Icon source="calendar-month" size={24} />
         <Text style={styles.label}>
-          {label}{date ? `: ${date.toLocaleDateString()}` : ''}
+          {label}{date ? `: ${date.toLocaleDateString()}` : ': Keins'}
         </Text>
 
         {date && (

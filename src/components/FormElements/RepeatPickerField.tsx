@@ -38,7 +38,7 @@ export default function RepeatPickerField(
     >
       <Icon source="repeat" size={24} />
       <Text style={styles.label}>
-        {label}{value !== 'none' ? `: ${repeatLabels[value]}` : ''}
+        {label}{`: ${repeatLabels[value]}`}
       </Text>
 
       {value !== 'none' && (
