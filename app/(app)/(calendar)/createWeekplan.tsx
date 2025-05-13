@@ -8,10 +8,10 @@ import {
     StyleSheet,
     ActivityIndicator, Button, TextInput,
 } from 'react-native';
-import {readTask, readHabit} from '../../src/services/Todos';
-import {supabase} from '../../src/utils/supabase';
-import type {task} from '../../src/models/task';
-import type {habit} from '../../src/models/habit';
+import {readTask, readHabit} from '../../../src/services/Todos';
+import {supabase} from '../../../src/utils/supabase';
+import type {task} from '../../../src/models/task';
+import type {habit} from '../../../src/models/habit';
 import fetchCalendarData from "./calendar"
 import {router} from "expo-router";
 

@@ -13,7 +13,6 @@ let threadId: string;
 
 function formatEvents(events: unifiedEvent[]) {
     return events.map(e => {
-        // 1) Basis-Objekt mit allen immer vorhandenen Feldern
         const base: any = {
             type: e.source,
             title: e.title,
@@ -23,7 +22,6 @@ function formatEvents(events: unifiedEvent[]) {
             base.end = e.end.toISOString();
         }
 
-        // 2) Nur für Tasks & Habits: jeden einzelnen Wert nur dann anhängen, wenn er !== undefined
         if (e.source === 'task' || e.source === 'habit') {
             if (e.raw?.dueDate) base.due = e.raw.dueDate;
             if (e.raw?.duration) base.dur = e.raw.duration;
@@ -33,7 +31,6 @@ function formatEvents(events: unifiedEvent[]) {
             if (e.raw?.startDate) {
                 const parsedStart = new Date(e.raw?.startDate);
                 const now = new Date();
-                // Wenn in der Vergangenheit, auf heute setzen
                 base.intervalStartDate = parsedStart < now
                     ? now.toISOString()
                     : e.raw?.startDate;
@@ -44,9 +41,6 @@ function formatEvents(events: unifiedEvent[]) {
         return base;
     });
 }
-
-// function to generate a WeekPlan by the AI
-// needs a liste of all events in the Type of unifiedEvent and the userPrompt
 export async function generateWeeklyPlan(
     allEvents: unifiedEvent[],
     userPrompt: string
@@ -56,7 +50,7 @@ export async function generateWeeklyPlan(
 
     console.log(thread.id);
 
-    // 1) User sendet nur dynamischen Payload
+
     await openai.beta.threads.messages.create(thread.id, {
         role: 'user',
         content: [{
@@ -70,14 +64,13 @@ export async function generateWeeklyPlan(
     console.log(formatEvents(allEvents));
     console.log('📩 Payload sent.');
 
-    // 2) Run starten
+
     const run = await openai.beta.threads.runs.create(thread.id, {
         assistant_id: 'asst_g0eOh5lKLIQZzxiI39v5DwMb',
         response_format: {type: 'json_object'},
     });
     console.log('⚙️ Run started:', run.id);
 
-    // 3) Auf Fertigstellung warten…
     let status;
     do {
         status = await openai.beta.threads.runs.retrieve(thread.id, run.id);
@@ -92,7 +85,7 @@ export async function generateWeeklyPlan(
     saveThreadId(thread.id);
 
 
-    // 4) Antwort parsen (JSON- oder Text-Fallback)
+
     const msgs = await openai.beta.threads.messages.list(thread.id);
     const reply = msgs.data.find(m => m.role === 'assistant');
     if (!reply?.content?.length)
@@ -108,8 +101,6 @@ export async function generateWeeklyPlan(
         const txt = reply.content.find(b => b.type === 'text')!.text.value;
         raw = JSON.parse(txt.trim());
     }
-
-    // 5) schedule[] → WeeklyPlan oder direkt use-as-is
     if (Array.isArray(raw.schedule)) {
         const plan: WeeklyPlan = {};
         for (const ev of raw.schedule) {
@@ -119,7 +110,7 @@ export async function generateWeeklyPlan(
             const yyyy = sd.getFullYear();
             const key = `${dd}.${mm}.${yyyy}`;
 
-            // Startzeit als ISO-String, Frontend formatiert die lokale Zeit
+
             const start = ev.start;
 
             const diffMin = Math.round((new Date(ev.end).getTime() - sd.getTime()) / 60000);
@@ -138,7 +129,6 @@ export async function generateWeeklyPlan(
     return raw as WeeklyPlan;
 }
 
-// function to rerender the array to a plan that the frontend works with
 function scheduleArrayToPlan(schedule: any[]): WeeklyPlan {
     const plan: WeeklyPlan = {}
     for (const ev of schedule) {
@@ -162,8 +152,6 @@ function scheduleArrayToPlan(schedule: any[]): WeeklyPlan {
     return plan
 }
 
-// function to edit the WeeklyPlan, using the editPrompt
-// Uses the same thread as the last saved Thread
 export async function editWeeklyPlan(
     editPrompt: string
 ): Promise<WeeklyPlan> {
@@ -183,13 +171,13 @@ export async function editWeeklyPlan(
         ],
     })
 
-    // 2) Neuen Run starten
+
     const run = await openai.beta.threads.runs.create(threadId, {
         assistant_id: 'asst_g0eOh5lKLIQZzxiI39v5DwMb',
         response_format: { type: 'json_object' },
     })
 
-    // 3) Auf Fertigstellung warten
+
     let status
     do {
         status = await openai.beta.threads.runs.retrieve(threadId, run.id)
@@ -201,14 +189,12 @@ export async function editWeeklyPlan(
         throw new Error(`Run failed: ${status.status}`)
     }
 
-    // 4) Antwort holen & parsen
     const msgs = await openai.beta.threads.messages.list(threadId)
     const reply = msgs.data.find(m => m.role === 'assistant')
     if (!reply?.content?.length) {
         throw new Error('Keine Antwort erhalten.')
     }
 
-    // JSON-Block oder Text-Fallback
     const jsonBlk = reply.content.find(b => b.type === 'json')
     const raw = jsonBlk
         ? jsonBlk.json
@@ -275,11 +261,11 @@ export async function saveWeeklyPlan(weeklyPlan: WeeklyPlan): Promise<void> {
         throw new Error('Nicht authentifiziert – konnte User nicht ermitteln.');
     }
 
-    // 2) In der Tabelle 'profiles' (oder 'profil') das JSON-Feld updaten
+
     const {error: updateError} = await supabase
-        .from('profiles')                   // oder 'profil', je nach Schema
-        .update({weeklyPlan})             // Spalte weeklyPlan muss als JSONB definiert sein
-        .eq('profileId', user.id);                 // oder 'profileId', je nach PK
+        .from('profiles')
+        .update({weeklyPlan})
+        .eq('profileId', user.id);
 
     if (updateError) {
         console.error('Fehler beim Speichern des Wochenplans in Supabase:', updateError);
@@ -299,9 +285,9 @@ export async function getWeeklyPlan(): Promise<any> {
     }
 
     const {data, error} = await supabase
-        .from('profiles')        // passe ggf. auf deine Tabelle 'profil' an
+        .from('profiles')
         .select('weeklyPlan')
-        .eq('profileId', user.id)       // oder '.eq("profileId", user.id)' je nach PK
+        .eq('profileId', user.id)
         .single();
 
     if (error) {

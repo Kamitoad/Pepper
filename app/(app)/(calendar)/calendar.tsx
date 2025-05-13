@@ -8,16 +8,16 @@ import {
     getFurthestDueDate,
     readKINotDoneHabit,
     readKINotDoneTask
-} from '../../src/services/Todos';
-import {unifiedEvent} from '../../src/models/unifiedEvent';
+} from '../../../src/services/Todos';
+import {unifiedEvent} from '../../../src/models/unifiedEvent';
 import {
     generateWeeklyPlan,
     getWeeklyPlan,
     saveWeeklyPlan,
     editWeeklyPlan,
     saveThreadId
-} from '../../src/services/weekplanner';
-import WeeklyPlanDisplay from '../../src/components/weeklyPlanDisplay';
+} from '../../../src/services/weekplanner';
+import WeeklyPlanDisplay from '../../../src/components/weeklyPlanDisplay';
 
 export default function CalendarPage() {
     const router = useRouter();
