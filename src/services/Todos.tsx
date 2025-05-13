@@ -41,7 +41,7 @@ export async function readTask() {
         .eq('type', 'task')
         .eq('profileId', user.id);
     if (error) throw error;
-    return data;
+    return data || [];
 }
 
 /**
@@ -56,6 +56,58 @@ export async function readHabit() {
         .select('*')
         .eq('type', 'habit')
         .eq('profileId', user.id);
+    if (error) throw error;
+    return data || [];
+}
+
+// gets the furthest away due date from a users todos
+export async function getFurthestDueDate(): Promise<Date | null> {
+    const {data: {user}, error: userError} = await supabase.auth.getUser()
+
+    if (userError || !user) {
+        throw new Error('Nicht authentifiziert')
+    }
+
+    const {data, error} = await supabase
+        .from('todos')
+        .select('dueDate')
+        .eq('type', 'task')
+        .eq('profileId', user.id)
+        .order('dueDate', {ascending: false})
+        .limit(1)
+        .single()
+
+    if (error) throw error
+
+    return data?.dueDate ? new Date(data.dueDate) : null
+}
+
+export async function readKINotDoneTask() {
+    const {data: {user}, error: userError} = await supabase.auth.getUser();
+
+    if (userError || !user) {
+        throw new Error('Nicht authentifiziert');
+    }
+
+    const {data, error} = await supabase
+        .from('todos')
+        .select('*').eq("type", "task").eq("isPlanableByAI", true).eq("isDone", false);
+
+    if (error) throw error;
+    return data;
+}
+
+export async function readKINotDoneHabit() {
+    const {data: {user}, error: userError} = await supabase.auth.getUser();
+
+    if (userError || !user) {
+        throw new Error('Nicht authentifiziert');
+    }
+
+    const {data, error} = await supabase
+        .from('todos')
+        .select('*').eq("type", "habit").eq("isPlanableByAI", true).eq("isDone", false);
+
     if (error) throw error;
     return data;
 }

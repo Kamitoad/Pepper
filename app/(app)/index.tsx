@@ -14,6 +14,9 @@ export default function Index() {
     const sendToProfile = () => {
         router.push("/profile");
     }
+    const sendToWeekplanner = () => {
+        router.navigate('/calendar'); // Expo Router Syntax
+    };
 
     return (
         <ImageBackground
@@ -33,7 +36,7 @@ export default function Index() {
             }
             <View style={styles.container}>
                 <DashboardIcon imageUrl="todo" onPress={sendToProfile} />
-                <DashboardIcon imageUrl="calender" onPress={sendToProfile} />
+                <DashboardIcon imageUrl="calender" onPress={sendToWeekplanner} />
                 <DashboardIcon imageUrl="apple" onPress={sendToProfile} />
                 <DashboardIcon imageUrl="controller" onPress={sendToProfile} />
             </View>
