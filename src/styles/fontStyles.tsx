@@ -9,11 +9,12 @@ export const textStyles = StyleSheet.create({
     title: {
         fontFamily: 'serif', //change to Katibeh later
         alignSelf: 'center',
-        fontSize: scaleFont(50),
-        lineHeight: scaleFont(55),
-        marginBottom: 10,
+        fontSize: 40,
+        lineHeight: 48,
         marginTop: 10,
+        marginBottom: -10,
         fontWeight: 'bold', //remove later
+        color: "#111c2d",
     },
     signetFront: {
         fontFamily: 'serif',
@@ -33,10 +34,11 @@ export const textStyles = StyleSheet.create({
     subtitle: {
         fontFamily: 'serif', //change to Katibeh later
         alignSelf: 'center',
-        fontSize: scaleFont(40),
+        fontSize: 28,
+        lineHeight: 33.6,
         fontWeight: 'bold', //remove later
-        lineHeight: scaleFont(48),
-        marginBottom: 30,
+        marginBottom: 10,
+        color: '#3c4d55',
     },
     primaryButtonFont: {
         fontSize: scaleFont(18),

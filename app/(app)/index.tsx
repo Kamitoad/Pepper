@@ -17,7 +17,7 @@ export default function Index() {
 
     return (
         <ImageBackground
-            source={require('../../src/assets/bg_long.png')}
+            source={require('../../src/assets/bgLong.png')}
             style={styles.background}
         >
             <View style={styles.signetContainer}>
@@ -25,13 +25,11 @@ export default function Index() {
                 <Text variant="headlineLarge" style={textStyles.signetBack}>Per</Text>
             </View>
             {
-                /*
-                <View>
-                <Link href="/todosAndHabits/taskCreate">Task Create</Link>
-                <Link href="/todosAndHabits/habitCreate">Habit Create</Link>
-                <Link href="/todosAndHabits/todoRead">To-Do Read</Link>
-            </View>
-                 */
+                <View style={{ gap: 10, marginTop: 20 }}>
+                    <Button title="Task Create" onPress={() => router.push('/todosAndHabits/taskCreate')} />
+                    <Button title="Habit Create" onPress={() => router.push('/todosAndHabits/habitCreate')} />
+                    <Button title="To-Do Read" onPress={() => router.push('/todosAndHabits/todoRead')} />
+                </View>
             }
             <View style={styles.container}>
                 <DashboardIcon imageUrl="todo" onPress={sendToProfile} />
