@@ -1,8 +1,9 @@
-import React, { useRef } from 'react';
+import React, {useEffect, useRef} from 'react';
 import {Animated, Dimensions, ImageBackground, StyleSheet, View} from 'react-native';
 
-export default function CustomImageBackground({ children, imageUrl, darken = false }) {
+export default function CustomImageBackground({children, imageUrl, darken = false}) {
   const scale = useRef(new Animated.Value(1)).current;
+  const overlayOpacity = useRef(new Animated.Value(darken ? 1 : 0)).current;
 
   const images = {
     bgLong: require('../assets/bgLong.png'),
@@ -11,15 +12,22 @@ export default function CustomImageBackground({ children, imageUrl, darken = fal
 
   const image = images[imageUrl.replace('Dark', '')] || images.bgStandard;
 
+  useEffect(() => {
+    Animated.timing(overlayOpacity, {
+      toValue: darken ? 1 : 0,
+      duration: 300, // Dauer des Übergangs in Millisekunden
+      useNativeDriver: true,
+    }).start();
+  }, [darken]);
+
   return (
-    <Animated.View style={{ transform: [{ scale }], flex: 1 }}>
+    <Animated.View style={{transform: [{scale}], flex: 1}}>
       <ImageBackground
         source={image}
         resizeMode="cover"
         style={styles.background}
       >
-        {darken && <View style={styles.overlay} />}
-
+        <Animated.View style={[styles.overlay, {opacity: overlayOpacity}]}/>
         <View style={styles.content}>
           {children}
         </View>
@@ -38,7 +46,7 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.2)',
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
     zIndex: 1,
   },
   content: {

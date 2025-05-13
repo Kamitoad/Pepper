@@ -134,13 +134,13 @@ export default function habitCreate() {
 
   /* ───────── UI ───────── */
   return (
-    <CustomImageBackground imageUrl="bgLong" darken>
+    <CustomImageBackground imageUrl="bgLong" darken={activeTab === 'habit'}>
       <BackButton/>
       <ScrollView contentContainerStyle={habitCreateStyles.scrollContainer}>
 
       <View style={habitCreateStyles.container}>
 
-        <Text variant="headlineLarge" style={textStyles.title}>Habit</Text>
+        <Text variant="headlineLarge" style={textStyles.title}>{activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}</Text>
         <Text variant="headlineLarge" style={textStyles.subtitle}>erstellen</Text>
 
         <TabSwitch active={activeTab} onChange={setActiveTab}/>
