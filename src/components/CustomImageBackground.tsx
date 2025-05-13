@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Animated, ImageBackground, StyleSheet, View } from 'react-native';
+import {Animated, Dimensions, ImageBackground, StyleSheet, View} from 'react-native';
 
 export default function CustomImageBackground({ children, imageUrl, darken = false }) {
   const scale = useRef(new Animated.Value(1)).current;
@@ -31,8 +31,10 @@ export default function CustomImageBackground({ children, imageUrl, darken = fal
 const styles = StyleSheet.create({
   background: {
     flex: 1,
-    width: '100%',
-    height: '100%',
+    width: Dimensions.get('window').width,
+    height: Dimensions.get('window').height,
+    justifyContent: 'flex-start',
+    resizeMode: 'cover',
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
