@@ -1,9 +1,6 @@
-import {todoType} from './todoTypes'
-import {repeatType} from './todoTypes'
-import {priorityType} from './todoTypes'
-//Test Commentary
+import {todoType, repeatType, priorityType} from './todoTypes'
 
-export interface task {
+export interface Task {
     todoId?: number;
     title: string;
     dueDate?: string;
@@ -14,6 +11,7 @@ export interface task {
     isPlanableByAI: boolean;
     profileId: string;
     repeatType: repeatType;
+    duration: number,
     interval?: number;
     startDate?: string;
     endDate?: string;
