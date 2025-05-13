@@ -3,5 +3,6 @@ export type unifiedEvent = {
     title: string;
     start?: Date;
     end?: Date;
+    todoId?: number,
     raw?: any; // optional: original Data
 }
