@@ -14,8 +14,7 @@ const AuthContext = createContext<AuthContextType>({ session: null });
 export const AuthProvider = ({ children }) => {
 
   // Store current user session
-  const [session, setSession] = useState<Session | null>(null);
-
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
   // When mounted on component
   useEffect(() => {
     // Get current session

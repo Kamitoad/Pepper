@@ -1,108 +1,117 @@
-import {ReactNode, useEffect, useState} from 'react'
-import {useRouter, useSegments} from 'expo-router'
-import {useAuth} from '../services/Auth'
-import {supabase} from '../utils/supabase'
+// src/components/AuthGate.tsx
+import { ReactNode, useEffect, useState } from 'react';
+import { useRouter, useSegments } from 'expo-router';
 
-function useProfileCompleted(userId?: string) {
-    const [completed, setCompleted] = useState<boolean | null>(null)
+import { useAuth } from '../services/Auth';
+import { supabase } from '../utils/supabase';
+
+/* ------------------------------------------------------------------ */
+/* One hook → fetches both profile flags in a single query          */
+/* ------------------------------------------------------------------ */
+type ProgressState = {
+    loading: boolean;                 // true  = still fetching from DB
+    questionnaireDone: boolean | null; // null = not fetched yet
+    profileCompleted : boolean | null; // null = not fetched yet
+};
+
+function useProfileProgress(userId?: string): ProgressState {
+
+    const [state, setState] = useState<ProgressState>({
+        loading: true,
+        questionnaireDone: null,
+        profileCompleted : null,
+    });
 
     useEffect(() => {
-        const fetchProfileCompleted = async () => {
-            if (!userId) {
-                setCompleted(false)
-                return
+        // No user → wait until we know the userId
+        if (!userId) return;
+
+        setState(prev => ({ ...prev, loading: true }));
+
+        const fetch = async () => {
+            const { data, error } = await supabase
+                .from('profiles')
+                .select('questionnaire_completed, profile_completed')
+                .eq('profileId', userId)      // change to .eq('id', userId) if required
+                .maybeSingle();
+
+            if (error) {
+                console.error('[useProfileProgress] DB error:', error);
+                // Treat DB errors as "not yet completed"
+                setState({
+                    loading: false,
+                    questionnaireDone: false,
+                    profileCompleted : false,
+                });
+                return;
             }
 
-            const { data, error } = await supabase
-              .from('profiles')
-              .select('questionnaire_completed')
-              .eq('profileId', userId)
-              .single()
+            setState({
+                loading: false,
+                questionnaireDone: !!data?.questionnaire_completed,
+                profileCompleted : !!data?.profile_completed,
+            });
+        };
 
-            setCompleted(!error && !!data?.questionnaire_completed)
-        }
+        fetch();
+    }, [userId]);
 
-        fetchProfileCompleted()
-    }, [userId])
-
-    return completed
+    return state;
 }
 
-function useProfileSetup(userId?: string) {
-    const [completed, setCompleted] = useState<boolean | null>(null)
+/* ------------------------------------------------------------------ */
+/* 🚪 AuthGate                                                         */
+/* ------------------------------------------------------------------ */
+export default function AuthGate({ children }: { children: ReactNode }) {
+    /* ---------- stable hook order ---------- */
+    const { session } = useAuth();                         // useContext
+    const progress     = useProfileProgress(session?.user?.id);
+    const segments     = useSegments();                    // useSyncExternalStore
+    const router       = useRouter();                      // useSyncExternalStore
 
-    useEffect(() => {
-        const fetchProfileSetup = async () => {
-            if (!userId) {
-                setCompleted(false)
-                return
+    /* ---------- derived helper values ---------- */
+    const inAuth     = segments[0] === 'login';
+    const atQuestion = segments.includes('questionaire');
+    const leaf       = segments[segments.length - 1] || '';
+
+    /* ---------- loading state ---------- */
+    const loading =
+        session === undefined ||                 // we still don’t know the session
+        (session !== null && progress.loading);
+
+    /* ---------- choose target route ---------- */
+    let target: string | undefined;
+
+    if (!loading) {
+        if (!session) {
+            if (!inAuth) target = '/login';
+        } else {
+            const { questionnaireDone, profileCompleted } = progress;
+
+            if (!questionnaireDone && !profileCompleted) {
+                target = '/completeProfile';
+            } else if (!questionnaireDone && profileCompleted && !atQuestion) {
+                target = '/questionaire';
+            } else if (questionnaireDone && (inAuth || atQuestion)) {
+                target = '/';
             }
-
-            const { data, error } = await supabase
-              .from('profiles')
-              .select('profile_completed')
-              .eq('profileId', userId)
-              .single()
-
-            setCompleted(!error && !!data?.profile_completed)
         }
-
-        fetchProfileSetup()
-    }, [userId])
-
-    return completed
-}
-
-
-export default function AuthGate({children}: { children: ReactNode }) {
-    const {session} = useAuth()
-    const questionaireDone = useProfileCompleted(session?.user?.id)
-    const profileCompleted = useProfileSetup(session?.user?.id)
-    const segments = useSegments()
-    const router = useRouter()
-
-    const inAuth = segments[0] === 'login'
-    const atQuestion = segments.includes('questionaire')
-    const currentPage = segments[segments.length - 1] || ''
-    let target: string | undefined
-
-    if (!session && !inAuth) {
-        target = '/login'
-    } else if (session && !questionaireDone && !profileCompleted) {
-        target = '/completeProfile'
-    } else if (session && !questionaireDone && profileCompleted && !atQuestion) {
-        target = '/questionaire'
-    } else if (session && questionaireDone && (inAuth || atQuestion)) {
-        target = '/'
     }
 
-    console.log(`Aktueller Pfad: ${currentPage}, Zielpfad: ${target}`)
 
-    const targetPage = target?.replace('/', '') || ''
-
+    /* ---------- redirect effect ---------- */
     useEffect(() => {
-        if (
-          session !== undefined &&
-          questionaireDone !== null &&
-          profileCompleted !== null &&
-          target &&
-          currentPage !== targetPage
-        ) {
-            router.replace(target)
+        if (!target) return;
+        const leafTarget = target.replace('/', '');
+        if (leaf !== leafTarget) {
+            router.replace(target);
         }
-    }, [session, questionaireDone, profileCompleted, target, currentPage])
+    }, [target, leaf, router]);
 
-    if (
-      session === undefined ||
-      questionaireDone === null ||
-      profileCompleted === null
-    ) {
-        return null
-    }
+    /* ---------- render guard ---------- */
+    if (loading) return null;                                      // still loading
+    if (target && leaf !== target.replace('/', '')) return null;   // while redirecting
 
-    if (target && currentPage !== targetPage) {
-        return null
-    }
-
-    return <>{children}</>
+    /* ---------- ready ---------- */
+    return <>{children}</>;
 }
