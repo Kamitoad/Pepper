@@ -1,19 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     View,
-    Text,
     StyleSheet,
     FlatList,
-    ActivityIndicator,
+    ActivityIndicator, ImageBackground, Dimensions, ScrollView,
 } from 'react-native';
-import { readTask, readHabit } from '../../../src/services/Todos';
-import { task } from '../../../src/models/task';
+import {Text} from 'react-native-paper';
+import {readTask, readHabit} from '../../../src/services/Todos';
+import {task} from '../../../src/models/task';
+import TabSwitch from "../../../src/components/FormElements/TabSwitch";
+import NewTaskButton from "../../../src/components/FormElements/NewTaskButton";
+import {textStyles} from "../../../src/styles/fontStyles";
+import BackButton from "../../../src/components/Navigation/BackButton";
 
 export default function TodoRead() {
     const readTaskBool: boolean = true; // true = show tasks, false = show habits
+    const [activeTab, setActiveTab] = useState<'aufgabe' | 'habit'>('aufgabe');
     const [todos, setTodos] = useState<task[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+
+    const toAddTask = () => {
+        console.log("yo");
+    }
 
     useEffect(() => {
         const fetchTodos = async () => {
@@ -33,7 +42,7 @@ export default function TodoRead() {
     if (loading) {
         return (
             <View style={styles.center}>
-                <ActivityIndicator size="large" />
+                <ActivityIndicator size="large"/>
             </View>
         );
     }
@@ -54,7 +63,10 @@ export default function TodoRead() {
         );
     }
 
-    const renderItem = ({ item }: { item: task }) => (
+    //todo add button comp
+    //todo general styling
+    //todo task comp
+    const renderItem = ({item}: { item: task }) => (
         <View style={styles.card}>
             <Text style={styles.title}>{item.title}</Text>
             {item.description && <Text style={styles.description}>{item.description}</Text>}
@@ -85,21 +97,48 @@ export default function TodoRead() {
     );
 
     return (
-        <FlatList
-            data={todos}
-            renderItem={renderItem}
-            keyExtractor={(item, index) => `${item.title}-${index}`}
-            contentContainerStyle={styles.list}
-        />
+        <ImageBackground source={require('../../../src/assets/bg.png')}
+                         style={styles.background}>
+            <View style={styles.container}>
+                <View>
+                    <BackButton/>
+                    <Text variant="headlineLarge" style={textStyles.title}>Todos</Text>
+                </View>
+                <View style={styles.tabswitch}>
+                    <TabSwitch active={activeTab} onChange={setActiveTab}/>
+                </View>
+                <FlatList
+                    data={todos}
+                    renderItem={renderItem}
+                    keyExtractor={(item, index) => `${item.title}-${index}`}
+                    contentContainerStyle={styles.list}
+                />
+                <NewTaskButton onPress={toAddTask}/>
+            </View>
+        </ImageBackground>
     );
 }
 
 const styles = StyleSheet.create({
-    center: {
-        flex: 1,
-        justifyContent: 'center',
+    background: {
+        flex: 2,
+        width: Dimensions.get('window').width,
+        height: Dimensions.get('window').height,
+        justifyContent: 'flex-start',
         alignItems: 'center',
-        padding: 24,
+        resizeMode: 'cover',
+    },
+    scrollContainer: {},
+    container: {
+        marginTop: Dimensions.get('window').height / 40,
+        width: Dimensions.get('window').width,
+    },
+    tabswitch: {
+        marginTop: Dimensions.get('window').height / 40,
+        alignSelf: 'center',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: Dimensions.get('window').width / 1.2,
     },
     error: {
         color: 'red',
@@ -117,7 +156,7 @@ const styles = StyleSheet.create({
         shadowColor: '#000',
         shadowOpacity: 0.1,
         shadowRadius: 6,
-        shadowOffset: { width: 0, height: 3 },
+        shadowOffset: {width: 0, height: 3},
     },
     title: {
         fontSize: 18,
