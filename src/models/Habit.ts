@@ -1,6 +1,7 @@
 import {todoType, repeatType, priorityType} from './todoTypes'
 
 export interface Habit {
+    todoId?: number;
     title: string;
     description?: string;
     type: todoType;

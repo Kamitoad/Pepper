@@ -10,14 +10,14 @@ import {
 } from 'react-native';
 import {readTask, readHabit} from '../../../src/services/Todos';
 import {supabase} from '../../../src/utils/supabase';
-import type {task} from '../../../src/models/task';
-import type {habit} from '../../../src/models/habit';
+import type {Task} from '../../../src/models/Task';
+import type {Habit} from '../../../src/models/Habit';
 import fetchCalendarData from "./calendar"
 import {router} from "expo-router";
 
 export default function PromptableTodos() {
-    const [tasks, setTasks] = useState<task[]>([]);
-    const [habits, setHabits] = useState<habit[]>([]);
+    const [tasks, setTasks] = useState<Task[]>([]);
+    const [habits, setHabits] = useState<Habit[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [prompt, setPrompt] = useState<string>('Ich will nur zwischen 8 und 18 Uhr arbeiten');
 
@@ -67,7 +67,7 @@ export default function PromptableTodos() {
         }
     }
 
-    function renderTodo({item}: { item: task }) {
+    function renderTodo({item}: { item: Task }) {
         return (
             <View style={styles.row}>
                 <View style={styles.texts}>
@@ -83,7 +83,7 @@ export default function PromptableTodos() {
         );
     }
 
-    function renderHabit({item}: { item: habit }) {
+    function renderHabit({item}: { item: Habit }) {
         return (
             <View style={styles.row}>
                 <View style={styles.texts}>

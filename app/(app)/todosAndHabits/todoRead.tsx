@@ -7,11 +7,11 @@ import {
     ActivityIndicator,
 } from 'react-native';
 import { readTask, readHabit } from '../../../src/services/Todos';
-import { task } from '../../../src/models/task';
+import { Task } from '../../../src/models/Task';
 
 export default function TodoRead() {
     const readTaskBool: boolean = true; // true = show tasks, false = show habits
-    const [todos, setTodos] = useState<task[]>([]);
+    const [todos, setTodos] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -19,7 +19,7 @@ export default function TodoRead() {
         const fetchTodos = async () => {
             try {
                 const data = readTaskBool ? await readTask() : await readHabit();
-                setTodos(data as task[]);
+                setTodos(data as Task[]);
             } catch (err: any) {
                 setError(err.message);
             } finally {
@@ -54,7 +54,7 @@ export default function TodoRead() {
         );
     }
 
-    const renderItem = ({ item }: { item: task }) => (
+    const renderItem = ({ item }: { item: Task }) => (
         <View style={styles.card}>
             <Text style={styles.title}>{item.title}</Text>
             {item.description && <Text style={styles.description}>{item.description}</Text>}

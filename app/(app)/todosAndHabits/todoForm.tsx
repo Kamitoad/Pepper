@@ -9,9 +9,9 @@ import {Text} from 'react-native-paper';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as Notifications from 'expo-notifications';
 import {useAuth} from '../../../src/services/Auth';
-import {createHabit} from '../../../src/services/Todos';
+import {createHabit, createTask} from '../../../src/services/Todos';
 import * as NotificationsService from '../../../src/services/notifications';
-import {useRouter} from 'expo-router';
+import {useLocalSearchParams, useRouter} from 'expo-router';
 import {textStyles} from "../../../src/styles/fontStyles";
 import CustomImageBackground from "../../../src/components/CustomImageBackground";
 import OptionPickerButtonGroup from "../../../src/components/FormElements/OptionPickerButtonGroup";
@@ -26,8 +26,10 @@ import BackButton from "../../../src/components/Navigation/BackButton";
 
 export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
 
-export default function habitCreate() {
-  const [activeTab, setActiveTab] = useState<'aufgabe' | 'habit'>('habit');
+export default function todoForm() {
+  const params = useLocalSearchParams();
+  const initialTab = (params.type === 'aufgabe' || params.type === 'habit') ? params.type : 'habit';
+  const [activeTab, setActiveTab] = useState<'aufgabe' | 'habit'>(initialTab);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -51,10 +53,11 @@ export default function habitCreate() {
 
   /* ───────── Helpers ───────── */
 
-  const scheduleHabitNotifications = async (
-    habitTitle: string,
+  const scheduleTodoNotifications = async (
+    title: string,
     type: RepeatType,
     date: Date | null,
+    usedTab: 'habit' | 'aufgabe',
   ) => {
     const permissionGranted = await NotificationsService.requestPermissions();
     if (!permissionGranted) return;
@@ -88,44 +91,75 @@ export default function habitCreate() {
 
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: '📌 Gewohnheit fällig',
-        body: habitTitle,
+        title: usedTab == 'habit' ? '📌 Gewohnheit fällig' : '📌 Aufgabe fällig',
+        body: title,
         data: {repeatType: type},
       },
       trigger,
+    });
+    console.log('Notification scheduled:', {
+      title: usedTab == 'habit' ? '📌 Gewohnheit fällig' : '📌 Aufgabe fällig',
+      body: title,
+      data: {repeatType: type},
     });
   };
 
   /* ───────── Save action ───────── */
 
 
-  const handleCreateHabit = async () => {
+  const handleCreateTodo = async () => {
     if (!title) {
-      Alert.alert('Fehler', 'Bitte fülle alle Pflichtfelder aus.');
+      Alert.alert('Fehler', 'Bitte gebe einen Titel ein.');
       return;
     }
 
     try {
-      await createHabit({
-        title,
-        description,
-        type: 'habit',
-        priority,
-        isDone: false,
-        isPlanableByAI,
-        profileId: session?.user.id ?? '',
-        repeatType: repeatType,
-        dueDate: dueDate ? dueDate.toISOString() : undefined,
-        duration: hours * 60 + minutes,
-      });
-      await scheduleHabitNotifications(title, repeatType, dueDate);
 
-      Alert.alert('Erfolg', 'Habit wurde gespeichert!', [
-        {
-          text: 'OK',
-          onPress: () => router.back(),
-        },
-      ]);
+      if (activeTab === 'aufgabe') {
+        await createTask({
+          title,
+          description,
+          type: 'task',
+          priority,
+          isDone: false,
+          isPlanableByAI,
+          profileId: session?.user.id ?? '',
+          repeatType: repeatType,
+          dueDate: dueDate ? dueDate.toISOString() : undefined,
+          duration: hours * 60 + minutes,
+        });
+        await scheduleTodoNotifications(title, repeatType, dueDate, 'aufgabe');
+
+        Alert.alert('Erfolg', 'Aufgabe wurde gespeichert!', [
+          {
+            text: 'OK',
+            onPress: () => router.back(),
+          },
+        ]);
+      } else {
+        await createHabit({
+          title,
+          description,
+          type: 'habit',
+          priority,
+          isDone: false,
+          isPlanableByAI,
+          profileId: session?.user.id ?? '',
+          repeatType: repeatType,
+          dueDate: dueDate ? dueDate.toISOString() : undefined,
+          duration: hours * 60 + minutes,
+        });
+        await scheduleTodoNotifications(title, repeatType, dueDate, 'habit');
+
+        Alert.alert('Erfolg', 'Habit wurde gespeichert!', [
+          {
+            text: 'OK',
+            onPress: () => router.back(),
+          },
+        ]);
+      }
+
+
     } catch (error) {
       console.error(error);
       Alert.alert('Fehler beim Speichern.');
@@ -134,13 +168,13 @@ export default function habitCreate() {
 
   /* ───────── UI ───────── */
   return (
-    <CustomImageBackground imageUrl="bgLong" darken>
+    <CustomImageBackground imageUrl="bgLong" darken={activeTab === 'habit'}>
       <BackButton/>
       <ScrollView contentContainerStyle={habitCreateStyles.scrollContainer}>
 
       <View style={habitCreateStyles.container}>
 
-        <Text variant="headlineLarge" style={textStyles.title}>Habit</Text>
+        <Text variant="headlineLarge" style={textStyles.title}>{activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}</Text>
         <Text variant="headlineLarge" style={textStyles.subtitle}>erstellen</Text>
 
         <TabSwitch active={activeTab} onChange={setActiveTab}/>
@@ -159,7 +193,6 @@ export default function habitCreate() {
           numberOfLines={4}
           style={{minHeight: 100, textAlignVertical: 'top'}}
         />
-
 
         <CustomSwitchRow
           label="Von KI planen lassen"
@@ -233,7 +266,7 @@ export default function habitCreate() {
           />
         )}
 
-        <ConfirmButton onPress={handleCreateHabit}/>
+        <ConfirmButton onPress={handleCreateTodo}/>
       </View>
       </ScrollView>
     </CustomImageBackground>

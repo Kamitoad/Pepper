@@ -29,8 +29,14 @@ export default function Index() {
             </View>
             {
                 <View style={{ gap: 10, marginTop: 20 }}>
-                    <Button title="Task Create" onPress={() => router.push('/todosAndHabits/taskCreate')} />
-                    <Button title="Habit Create" onPress={() => router.push('/todosAndHabits/habitCreate')} />
+                    <Button
+                      title="Task Create"
+                      onPress={() => router.push({ pathname: '/todosAndHabits/todoForm', params: { type: 'aufgabe' } })}
+                    />
+                    <Button
+                      title="Habit Create"
+                      onPress={() => router.push({ pathname: '/todosAndHabits/todoForm', params: { type: 'habit' } })}
+                    />
                     <Button title="To-Do Read" onPress={() => router.push('/todosAndHabits/todoRead')} />
                 </View>
             }
