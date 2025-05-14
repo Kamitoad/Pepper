@@ -4,16 +4,20 @@ import {
     Text,
     StyleSheet,
     FlatList,
-    ActivityIndicator,
+    ActivityIndicator, Button,
 } from 'react-native';
 import { readTask, readHabit } from '../../../src/services/Todos';
 import { Task } from '../../../src/models/Task';
+import {router} from "expo-router";
+
+import todoForm from "./todoForm";
 
 export default function TodoRead() {
-    const readTaskBool: boolean = true; // true = show tasks, false = show habits
+    const readTaskBool: boolean = false; // true = show tasks, false = show habits
     const [todos, setTodos] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [editToDoId, setEditToDoId] = useState<number | null>(null);
 
     useEffect(() => {
         const fetchTodos = async () => {
@@ -29,6 +33,10 @@ export default function TodoRead() {
 
         fetchTodos();
     }, []);
+
+    function openEditTask(todoId: any){
+        router.push({ pathname: './todoForm', params: { todoId: String(todoId)} })
+    }
 
     if (loading) {
         return (
@@ -81,6 +89,7 @@ export default function TodoRead() {
                     {item.interval ? ` (alle ${item.interval} Tage)` : ''}
                 </Text>
             )}
+            <Button title={`${item.todoId}`} onPress={() => openEditTask(item.todoId)}/>
         </View>
     );
 
