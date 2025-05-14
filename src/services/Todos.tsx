@@ -120,7 +120,7 @@ export async function updateTask(
         .from('todos')
         .update(updates)
         .eq('todoId', todoId)
-        .select()            // <-- hier musst Du alle Spalten anfordern
+        .select()
         .single()
 
     if (error) {
@@ -128,7 +128,7 @@ export async function updateTask(
         throw error
     }
 
-    return data!           // jetzt kennt TS den vollen Task-Typ
+    return data!
 }
 
 export async function updateHabit(
@@ -139,7 +139,7 @@ export async function updateHabit(
         .from('todos')
         .update(updates)
         .eq('todoId', todoId)
-        .select()            // <-- hier musst Du alle Spalten anfordern
+        .select()
         .single()
 
     if (error) {
@@ -147,7 +147,7 @@ export async function updateHabit(
         throw error
     }
 
-    return data!           // jetzt kennt TS den vollen Task-Typ
+    return data!
 }
 
 export async function getSingleTodo(todoId: string): Promise<Task> {

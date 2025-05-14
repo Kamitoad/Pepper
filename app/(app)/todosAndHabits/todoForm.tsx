@@ -77,7 +77,6 @@ export default function todoForm() {
         (async () => {
             const todo: Task | Habit = await getSingleTodo(todoId);
             setEditMode(true);
-            // vorausfüllen
             setTitle(todo.title);
             setDescription((todo as any).description ?? '');
             setIsPlanableByAI(todo.isPlanableByAI);
