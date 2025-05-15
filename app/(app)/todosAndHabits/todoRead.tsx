@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import {Text} from 'react-native-paper';
 import {readTask, readHabit} from '../../../src/services/Todos';
-import {task} from '../../../src/models/task';
+import {Task} from '../../../src/models/Task';
 import TabSwitch from "../../../src/components/FormElements/TabSwitch";
 import NewTaskButton from "../../../src/components/FormElements/NewTaskButton";
 import {textStyles} from "../../../src/styles/fontStyles";
@@ -18,7 +18,7 @@ import TodoTask from "../../../src/components/TodoTasks";
 export default function TodoRead() {
     const readTaskBool: boolean = true; // true = show tasks, false = show habits
     const [activeTab, setActiveTab] = useState<'aufgabe' | 'habit'>('aufgabe');
-    const [todos, setTodos] = useState<task[]>([]);
+    const [todos, setTodos] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +30,7 @@ export default function TodoRead() {
         const fetchTodos = async () => {
             try {
                 const data = readTaskBool ? await readTask() : await readHabit();
-                setTodos(data as task[]);
+                setTodos(data as Task[]);
             } catch (err: any) {
                 setError(err.message);
             } finally {

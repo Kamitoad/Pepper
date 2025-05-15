@@ -2,14 +2,17 @@ import React, {useEffect, useState} from 'react';
 import {
     View,
     StyleSheet,
-    FlatList, Dimensions, TouchableOpacity, TouchableHighlight,
+    FlatList, Dimensions, TouchableOpacity, TouchableHighlight, Touchable,
 } from 'react-native';
-import {Text, Button, Icon} from 'react-native-paper';
-import {task} from '../models/task';
+import {Text, Button, Icon, TouchableRipple} from 'react-native-paper';
+import {Task} from '../models/Task';
 import {textStyles} from "../styles/fontStyles";
+import {router} from "expo-router";
 
 export default function TodoTasks({taskData}) {
-    const [todos, setTodos] = useState<task[]>([]);
+    const [todos, setTodos] = useState<Task[]>([]);
+    const [editToDoId, setEditToDoId] = useState<number | null>(null);
+
 
     useEffect(() => {
         const fetchTodos = async () => {
@@ -19,16 +22,17 @@ export default function TodoTasks({taskData}) {
         fetchTodos();
     }, []);
 
-    const pressedTask = (task: task) => {
+    const pressedTask = (task: Task) => {
         console.log("i been pressed uwu");
     }
 
-    const holdTask = (task: task) => {
+    const holdTask = (todoId: any) => {
         console.log("i was hold uwu");
+        router.push({ pathname: './todoForm', params: { todoId: String(todoId)} })
     }
 
-    const renderItem = ({item}: { item: task }) => (
-        <TouchableOpacity onLongPress={() => holdTask(item)}>
+    const renderItem = ({item}: { item: Task }) => (
+        <TouchableOpacity onLongPress={() => holdTask(item.todoId)}>
             <View style={styles.card}>
                 <View style={styles.cardButton}>
                     <Button
@@ -44,7 +48,7 @@ export default function TodoTasks({taskData}) {
 
                     {item.dueDate && (
                         <Text style={styles.meta}>
-
+                            <Icon source="calendar-month" size={24} />
                             {new Date(item.dueDate).toLocaleString('de-DE', {
                             day: '2-digit',
                             month: '2-digit',
@@ -88,7 +92,7 @@ const styles = StyleSheet.create({
         width: Dimensions.get('window').width,
     },
     list: {
-        padding: 16,
+        padding: 24,
     },
     card: {
         backgroundColor: '#ecdfd8',
@@ -98,7 +102,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'flex-start',
         borderWidth: 5,
-        padding: 16,
+        padding: 10,
         marginBottom: 16,
     },
     cardButton: {
@@ -129,6 +133,9 @@ const styles = StyleSheet.create({
     },
     meta: {
         fontSize: 12,
+        flexDirection: 'row',
+        alignSelf: 'stretch',
+        alignItems: 'center',
         color: '#111c2d',
     },
 });
