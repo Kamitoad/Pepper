@@ -150,6 +150,23 @@ export async function updateHabit(
     return data!
 }
 
+export async function doneTodo(
+    todoId: number,
+    isDone: boolean
+) {
+    const {data, error} = await supabase
+        .from('todos')
+        .update({"isDone": isDone})
+        .eq('todoId', todoId)
+
+    if (error) {
+        console.error('Fehler beim Aktualisieren des Tasks:', error)
+        throw error
+    }
+
+    return data!
+}
+
 export async function getSingleTodo(todoId: string): Promise<Task> {
     const {data: {user}, error: userError} = await supabase.auth.getUser();
 
