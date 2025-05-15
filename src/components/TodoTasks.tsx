@@ -8,6 +8,7 @@ import {Text, Button, Icon, TouchableRipple} from 'react-native-paper';
 import {Task} from '../models/Task';
 import {textStyles} from "../styles/fontStyles";
 import {router} from "expo-router";
+import {LogBox} from "react-native";
 
 export default function TodoTasks({taskData}) {
     const [todos, setTodos] = useState<Task[]>([]);
@@ -22,13 +23,17 @@ export default function TodoTasks({taskData}) {
         fetchTodos();
     }, []);
 
+    LogBox.ignoreLogs([
+        'VirtualizedLists should never be nested',
+    ])
+
     const pressedTask = (task: Task) => {
         console.log("i been pressed uwu");
     }
 
     const holdTask = (todoId: any) => {
         console.log("i was hold uwu");
-        router.push({ pathname: './todoForm', params: { todoId: String(todoId)} })
+        router.push({pathname: './todoForm', params: {todoId: String(todoId)}})
     }
 
     const renderItem = ({item}: { item: Task }) => (
@@ -37,7 +42,7 @@ export default function TodoTasks({taskData}) {
                 <View style={styles.cardButton}>
                     <Button
                         style={styles.button}
-                        labelStyle={{ color: 'transparent'}}
+                        labelStyle={{color: 'transparent'}}
                         onPress={() => pressedTask(item)}>
                         '
                     </Button>
@@ -48,14 +53,14 @@ export default function TodoTasks({taskData}) {
 
                     {item.dueDate && (
                         <Text style={styles.meta}>
-                            <Icon source="calendar-month" size={24} />
+                            <Icon source="calendar-month" size={24}/>
                             {new Date(item.dueDate).toLocaleString('de-DE', {
-                            day: '2-digit',
-                            month: '2-digit',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                        })}
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                            })}
                         </Text>
                     )}
 
@@ -74,15 +79,13 @@ export default function TodoTasks({taskData}) {
     );
 
     return (
-        <View>
-            <FlatList
-                data={todos}
-                renderItem={renderItem}
-                keyExtractor={(item, index) => `${item.title}-${index}`}
-                contentContainerStyle={styles.list}
-                scrollEnabled={true}
-            />
-        </View>
+        <FlatList
+            data={todos}
+            renderItem={renderItem}
+            keyExtractor={(item, index) => `${item.title}-${index}`}
+            contentContainerStyle={styles.list}
+            style={[{flexGrow: 1}]}
+        />
     );
 }
 
@@ -117,9 +120,7 @@ const styles = StyleSheet.create({
         color: 'transparent',
         backgroundColor: '#b58763',
     },
-    cardBody: {
-
-    },
+    cardBody: {},
     title: {
         fontSize: 24,
         fontFamily: 'serif',

@@ -23,7 +23,7 @@ export default function TodoRead() {
     const [error, setError] = useState<string | null>(null);
 
     const toAddTask = () => {
-        router.push('/todosAndHabits/taskCreate');
+        router.push('./todoForm');
     }
 
     useEffect(() => {
@@ -77,6 +77,8 @@ export default function TodoRead() {
     return (
         <ImageBackground source={require('../../../src/assets/bg.png')}
                          style={styles.background}>
+            <ScrollView>
+
             <View style={styles.container}>
                 <View>
                     <BackButton/>
@@ -85,16 +87,20 @@ export default function TodoRead() {
                 <View style={styles.tabswitch}>
                     <TabSwitch active={activeTab} onChange={setActiveTab}/>
                 </View>
-                <TodoTask taskData={todos}/>
+                <View style={{flex: 1}}>
+                    <TodoTask taskData={todos}/>
+                </View>
                 <NewTaskButton onPress={toAddTask}/>
             </View>
+            </ScrollView>
+
         </ImageBackground>
     );
 }
 
 const styles = StyleSheet.create({
     background: {
-        flex: 2,
+        flex: 1,
         width: Dimensions.get('window').width,
         height: Dimensions.get('window').height,
         justifyContent: 'flex-start',
@@ -106,6 +112,7 @@ const styles = StyleSheet.create({
         marginTop: Dimensions.get('window').height / 2,
     },
     container: {
+        flex: 1,
         marginVertical: Dimensions.get('window').height / 38,
         width: Dimensions.get('window').width,
     },
@@ -122,30 +129,5 @@ const styles = StyleSheet.create({
     },
     list: {
         padding: 16,
-    },
-    card: {
-        backgroundColor: '#fff',
-        borderRadius: 12,
-        padding: 16,
-        marginBottom: 16,
-        elevation: 3,
-        shadowColor: '#000',
-        shadowOpacity: 0.1,
-        shadowRadius: 6,
-        shadowOffset: {width: 0, height: 3},
-    },
-    title: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        marginBottom: 4,
-    },
-    description: {
-        fontSize: 14,
-        marginBottom: 8,
-        color: '#444',
-    },
-    meta: {
-        fontSize: 12,
-        color: '#666',
     },
 });
