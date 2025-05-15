@@ -9,32 +9,48 @@ import {Task} from '../models/Task';
 import {textStyles} from "../styles/fontStyles";
 import {router} from "expo-router";
 import {LogBox} from "react-native";
+import {doneTodo} from "../services/Todos";
 
 export default function TodoTasks({taskData}) {
     const [todos, setTodos] = useState<Task[]>([]);
     const [editToDoId, setEditToDoId] = useState<number | null>(null);
 
-
     useEffect(() => {
-        const fetchTodos = async () => {
-            setTodos(taskData);
-        };
-
-        fetchTodos();
-    }, []);
+        setTodos(taskData);
+    }, [taskData]);
 
     LogBox.ignoreLogs([
         'VirtualizedLists should never be nested',
-    ])
+    ]);
 
-    const pressedTask = (task: Task) => {
-        console.log("i been pressed uwu");
-    }
+    const pressedTask = async (task: Task) => {
+        const newStatus = !task.isDone;
+
+        // Optimistisches UI-Update
+        setTodos(prev =>
+            prev.map(t =>
+                t.todoId === task.todoId ? { ...t, isDone: newStatus } : t
+            )
+        );
+
+        // Backend-Call im Hintergrund und Rollback bei Fehler
+        try {
+            console.log("doneTodo")
+            await doneTodo(task.todoId, newStatus);
+        } catch (err) {
+            console.error('Fehler beim toggeln:', err);
+            setTodos(prev =>
+                prev.map(t =>
+                    t.todoId === task.todoId ? { ...t, isDone: task.isDone } : t
+                )
+            );
+        }
+    };
 
     const holdTask = (todoId: any) => {
         console.log("i was hold uwu");
-        router.push({pathname: './todoForm', params: {todoId: String(todoId)}})
-    }
+        router.push({pathname: './todoForm', params: {todoId: String(todoId)}});
+    };
 
     const renderItem = ({item}: { item: Task }) => (
         <TouchableOpacity onLongPress={() => holdTask(item.todoId)}>
@@ -42,11 +58,12 @@ export default function TodoTasks({taskData}) {
                 <View style={styles.cardButton}>
                     <Button
                         style={styles.button}
-                        labelStyle={{color: 'transparent'}}
+                        labelStyle={item.isDone ? styles.xVisible : styles.xHidden}
                         onPress={() => pressedTask(item)}>
-                        '
+                        {item.isDone ? 'X' : ''}
                     </Button>
                 </View>
+
                 <View style={styles.cardBody}>
                     <Text style={styles.title}>{item.title}</Text>
                     {item.description && <Text style={styles.description}>{item.description}</Text>}
@@ -75,7 +92,6 @@ export default function TodoTasks({taskData}) {
                 </View>
             </View>
         </TouchableOpacity>
-
     );
 
     return (
@@ -138,5 +154,13 @@ const styles = StyleSheet.create({
         alignSelf: 'stretch',
         alignItems: 'center',
         color: '#111c2d',
+    },
+    xVisible: {
+        color: '#000',        // Farbe des X
+        fontSize: 32,         // Größe des X
+        textAlign: 'center',
+    },
+    xHidden: {
+        color: 'transparent', // unsichtbar, wenn isDone false
     },
 });

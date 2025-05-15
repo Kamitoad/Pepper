@@ -23,7 +23,10 @@ export default function TodoRead() {
     const [error, setError] = useState<string | null>(null);
 
     const toAddTask = () => {
-        router.push('./todoForm');
+        router.push({
+            pathname: './todoForm',
+            params: { activeTabParam : activeTab }  // hier übergeben wir den aktuellen Tab
+        });
     }
 
     useEffect(() => {
