@@ -4,7 +4,7 @@ import {
     StyleSheet,
     FlatList, Dimensions, TouchableOpacity, TouchableHighlight,
 } from 'react-native';
-import {Text} from 'react-native-paper';
+import {Text, Button} from 'react-native-paper';
 import {task} from '../models/task';
 import {textStyles} from "../styles/fontStyles";
 
@@ -28,33 +28,41 @@ export default function TodoTasks({taskData}) {
     }
 
     const renderItem = ({item}: { item: task }) => (
-        <TouchableHighlight onPress={() => pressedTask(item)} onLongPress={()=>holdTask(item)}>
+        <TouchableHighlight onLongPress={() => holdTask(item)}>
             <View style={styles.card}>
-                <Text style={styles.title}>{item.title}</Text>
-                {item.description && <Text style={styles.description}>{item.description}</Text>}
+                <View style={styles.cardButton}>
+                    <Button
+                        style={styles.button}
+                        labelStyle={{ color: 'transparent'}}
+                        onPress={() => pressedTask(item)}>
+                        '
+                    </Button>
+                </View>
+                <View style={styles.cardBody}>
+                    <Text style={styles.title}>{item.title}</Text>
+                    {item.description && <Text style={styles.description}>{item.description}</Text>}
 
-                {item.dueDate && (
-                    <Text style={styles.meta}>
-                        Fällig: {new Date(item.dueDate).toLocaleString('de-DE', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                    })}
-                    </Text>
-                )}
+                    {item.dueDate && (
+                        <Text style={styles.meta}>
+                            Fällig: {new Date(item.dueDate).toLocaleString('de-DE', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                        })}
+                        </Text>
+                    )}
 
-                <Text style={styles.meta}>Typ: {item.type}</Text>
-                <Text style={styles.meta}>Priorität: {item.priority}</Text>
-                <Text style={styles.meta}>Planbar durch KI: {item.isPlanableByAI ? 'Ja' : 'Nein'}</Text>
+                    <Text style={styles.meta}>Priorität: {item.priority}</Text>
 
-                {item.repeatType !== 'none' && (
-                    <Text style={styles.meta}>
-                        Wiederholung: {item.repeatType}
-                        {item.interval ? ` (alle ${item.interval} Tage)` : ''}
-                    </Text>
-                )}
+                    {item.repeatType !== 'none' && (
+                        <Text style={styles.meta}>
+                            Wiederholung: {item.repeatType}
+                            {item.interval ? ` (alle ${item.interval} Tage)` : ''}
+                        </Text>
+                    )}
+                </View>
             </View>
         </TouchableHighlight>
 
@@ -82,18 +90,34 @@ const styles = StyleSheet.create({
         padding: 16,
     },
     card: {
-        backgroundColor: '#fff',
-        borderRadius: 12,
+        backgroundColor: '#ecdfd8',
+        borderRadius: 22,
+        borderStyle: 'solid',
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'flex-start',
+        borderWidth: 5,
         padding: 16,
         marginBottom: 16,
-        elevation: 3,
-        shadowColor: '#000',
-        shadowOpacity: 0.1,
-        shadowRadius: 6,
-        shadowOffset: {width: 0, height: 3},
+    },
+    cardButton: {
+        marginRight: 10,
+    },
+    button: {
+        borderStyle: 'solid',
+        borderWidth: 4,
+        borderRadius: '100%',
+        paddingVertical: 8,
+        borderColor: '#111c2d',
+        color: 'transparent',
+        backgroundColor: '#b58763',
+    },
+    cardBody: {
+
     },
     title: {
-        fontSize: 18,
+        fontSize: 24,
+        fontFamily: 'serif',
         fontWeight: 'bold',
         marginBottom: 4,
     },
