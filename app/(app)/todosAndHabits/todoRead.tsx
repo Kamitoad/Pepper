@@ -14,6 +14,8 @@ import {textStyles} from "../../../src/styles/fontStyles";
 import BackButton from "../../../src/components/Navigation/BackButton";
 import {router} from "expo-router";
 import TodoTask from "../../../src/components/TodoTasks";
+import SecondaryButton from "../../../src/components/SecondaryButton";
+
 
 export default function TodoRead() {
     const readTaskBool: boolean = true; // true = show tasks, false = show habits
@@ -21,6 +23,12 @@ export default function TodoRead() {
     const [todos, setTodos] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+
+    const [prioSort, setPrioSort] = useState<boolean>(false);
+    const [prioASC, setPrioASC] = useState<boolean>(false);
+    const [dueDateSort, setDueDateSort] = useState<boolean>(false);
+    const [dueDateASC, setDueDateASC] = useState<boolean>(false);
+
 
     const toAddTask = () => {
         router.push({
@@ -43,6 +51,63 @@ export default function TodoRead() {
 
         fetchTodos();
     }, []);
+
+    async function sortTodoPrio() {
+        // berechne die neuen Werte vorab
+        const nextPrioASC = !prioASC;
+
+        // setzte die State-Flags
+        setPrioSort(true);
+        setDueDateSort(false);
+        setPrioASC(nextPrioASC);
+
+        // optional: Loading-Zustand
+        setLoading(true);
+        try {
+            // benutze die frisch berechneten Werte
+            const data = await readTask(
+                /* prioSort    */ true,
+                /* prioASC     */ nextPrioASC,
+                /* dueDateSort */ false,
+                /* dueDateASC  */ dueDateASC
+            );
+            setTodos(data as Task[]);
+        } catch (err: any) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function sortTodoDueDate() {
+        // berechne den neuen ASC-Status vorab
+        const nextDueDateASC = !dueDateASC;
+
+        // setze die Flags für Due-Date-Sortierung und deaktiviere Prioritäts-Sortierung
+        setDueDateSort(true);
+        setPrioSort(false);
+        setDueDateASC(nextDueDateASC);
+
+        // optional: Lade-Spinner anzeigen
+        setLoading(true);
+        try {
+            // Daten mit den frisch berechneten Flags laden
+            const data = await readTask(
+                /* prioSort    */ false,
+                /* prioASC     */ prioASC,
+                /* dueDateSort */ true,
+                /* dueDateASC  */ nextDueDateASC
+            );
+            setTodos(data as Task[]);
+        } catch (err: any) {
+            setError(err.message);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+
+
 
     if (loading) {
         return (
@@ -90,6 +155,32 @@ export default function TodoRead() {
                 <View style={styles.tabswitch}>
                     <TabSwitch active={activeTab} onChange={setActiveTab}/>
                 </View>
+                <View style={{ flexDirection: 'row', paddingHorizontal: 20 }}>
+                    <View style={{ flex: 1, marginRight: 2 }}>
+                        <SecondaryButton
+                            onPress={sortTodoPrio}
+                            title={prioSort
+                                ? `Priorität ${prioASC ?   '▲' : '▼' }`
+                                : 'Priorität'
+                            }
+                            paddingX={0}
+                            color={prioSort ? '#b58763' : '#ecdfd8'}
+                        />
+                    </View>
+                    <View style={{ flex: 1, marginLeft: 2 }}>
+                        <SecondaryButton
+                            onPress={sortTodoDueDate}
+                            title={dueDateSort
+                                ? `Due Date ${dueDateASC ?'▲' : '▼'}`
+                                : 'Due Date'
+                            }
+                            paddingX={0}
+                            color={dueDateSort ? '#b58763' : '#ecdfd8'}
+                        />
+                    </View>
+                </View>
+
+
                 <View style={{flex: 1}}>
                     <TodoTask taskData={todos}/>
                 </View>
