@@ -1,10 +1,10 @@
-import { Task } from '../models/Task';
-import { supabase } from '../utils/supabase';
+import {Task} from '../models/Task';
+import {supabase} from '../utils/supabase';
 import {scheduleLocalNotification} from "./notifications";
 import {Habit} from "../models/Habit";
 
 export async function createTask(task: Task) {
-    const { data, error } = await supabase
+    const {data, error} = await supabase
         .from('todos')
         .insert(task)
         .select('todoId, title, dueDate')
@@ -22,7 +22,7 @@ export async function createTask(task: Task) {
 
 
 export async function createHabit(habit: Habit) {
-    const { data, error } = await supabase
+    const {data, error} = await supabase
         .from('todos')
         .insert(habit)
         .select('*')
@@ -32,10 +32,10 @@ export async function createHabit(habit: Habit) {
 }
 
 export async function readTask() {
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const {data: {user}, error: userError} = await supabase.auth.getUser();
     if (userError || !user) throw new Error('Nicht authentifiziert');
 
-    const { data, error } = await supabase
+    const {data, error} = await supabase
         .from('todos')
         .select('*')
         .eq('type', 'task')
@@ -48,10 +48,10 @@ export async function readTask() {
  * Liest alle Todos vom Typ 'habit' für den aktuellen Nutzer.
  */
 export async function readHabit() {
-    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    const {data: {user}, error: userError} = await supabase.auth.getUser();
     if (userError || !user) throw new Error('Nicht authentifiziert');
 
-    const { data, error } = await supabase
+    const {data, error} = await supabase
         .from('todos')
         .select('*')
         .eq('type', 'habit')
@@ -112,4 +112,55 @@ export async function readKINotDoneHabit() {
     return data;
 }
 
+export async function updateTask(
+    todoId: number,
+    updates: Partial<Task>
+): Promise<Task> {
+    const {data, error} = await supabase
+        .from('todos')
+        .update(updates)
+        .eq('todoId', todoId)
+        .select()
+        .single()
 
+    if (error) {
+        console.error('Fehler beim Aktualisieren des Tasks:', error)
+        throw error
+    }
+
+    return data!
+}
+
+export async function updateHabit(
+    todoId: number,
+    updates: Partial<Habit>
+): Promise<Habit> {
+    const {data, error} = await supabase
+        .from('todos')
+        .update(updates)
+        .eq('todoId', todoId)
+        .select()
+        .single()
+
+    if (error) {
+        console.error('Fehler beim Aktualisieren des Tasks:', error)
+        throw error
+    }
+
+    return data!
+}
+
+export async function getSingleTodo(todoId: string): Promise<Task> {
+    const {data: {user}, error: userError} = await supabase.auth.getUser();
+
+    if (userError || !user) {
+        throw new Error('Nicht authentifiziert');
+    }
+
+    const {data, error} = await supabase
+        .from('todos')
+        .select('*').eq("todoId", todoId);
+
+    if (error) throw error;
+    return data[0];
+}
