@@ -4,7 +4,6 @@ import {
     StyleSheet,
     Alert,
     ScrollView,
-    ActivityIndicator,
 } from 'react-native';
 import { Text } from 'react-native-paper';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -51,7 +50,9 @@ export default function todoForm() {
     const [priority, setPriority] = useState<'easy' | 'medium' | 'hard'>('easy');
     const [dueDate, setDueDate] = useState<Date | null>(null);
     const [showDatePicker, setShowDatePicker] = useState(false);
-    const [repeatType, setRepeatType] = useState<RepeatType>('none');
+    const [repeatType, setRepeatType] = useState<RepeatType>(
+      activeTab === 'aufgabe' ? 'none' : 'daily'
+    );
     const [pickerMode, setPickerMode] = useState<'date' | 'time'>('date');
     const router = useRouter();
     const { session } = useAuth();
@@ -68,6 +69,10 @@ export default function todoForm() {
         { label: 'mittel', value: 'medium' },
         { label: 'hoch', value: 'hard' },
     ] as const;
+
+    useEffect(() => {
+        setRepeatType(activeTab === 'aufgabe' ? 'none' : 'daily');
+    }, [activeTab]);
 
     useEffect(() => {
         if (!todoId) {
@@ -186,7 +191,6 @@ export default function todoForm() {
                     title,
                     description,
                     type: 'habit',
-                    priority,
                     isDone: false,
                     isPlanableByAI,
                     profileId: session?.user.id ?? '',
@@ -282,15 +286,20 @@ export default function todoForm() {
                         onToggle={setIsPlanableByAI}
                     />
 
-                    <Text style={habitCreateStyles.label}>Priorität:</Text>
-                    <OptionPickerButtonGroup
-                        options={priorityOptions.map(o => o.label)}
-                        selected={priorityOptions.find(o => o.value === priority)?.label}
-                        onSelect={(label) => {
-                            const selected = priorityOptions.find(o => o.label === label);
-                            if (selected) setPriority(selected.value);
-                        }}
-                    />
+                    {activeTab === 'aufgabe' && (
+                      <>
+                          <Text style={habitCreateStyles.label}>Priorität:</Text>
+                          <OptionPickerButtonGroup
+                            options={priorityOptions.map(o => o.label)}
+                            selected={priorityOptions.find(o => o.value === priority)?.label}
+                            onSelect={(label) => {
+                                const selected = priorityOptions.find(o => o.label === label);
+                                if (selected) setPriority(selected.value);
+                            }}
+                          />
+                      </>
+
+                    )}
 
                     <DurationPickerField
                         initialHours={hours}
@@ -306,7 +315,13 @@ export default function todoForm() {
                         onChange={setDueDate}
                     />
 
-                    <RepeatPickerField value={repeatType} onChange={setRepeatType}/>
+                    <RepeatPickerField
+                      value={repeatType}
+                      onChange={setRepeatType}
+                      label={'Wiederholung'}
+                      isHabit={activeTab !== 'aufgabe'}
+                    />
+
 
                     {showDatePicker && (
                         <DateTimePicker
