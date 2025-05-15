@@ -10,6 +10,7 @@ import {textStyles} from "../styles/fontStyles";
 import {router} from "expo-router";
 import {LogBox} from "react-native";
 import {doneTodo} from "../services/Todos";
+import { IconButton } from 'react-native-paper';
 
 export default function TodoTasks({taskData}) {
     const [todos, setTodos] = useState<Task[]>([]);
@@ -56,13 +57,17 @@ export default function TodoTasks({taskData}) {
         <TouchableOpacity onLongPress={() => holdTask(item.todoId)}>
             <View style={styles.card}>
                 <View style={styles.cardButton}>
-                    <Button
-                        style={styles.button}
-                        labelStyle={item.isDone ? styles.xVisible : styles.xHidden}
-                        onPress={() => pressedTask(item)}>
-                        {item.isDone ? 'X' : ''}
-                    </Button>
-                </View>
+                <Button
+                    style={styles.button}
+                    labelStyle={[
+                        item.isDone ? styles.xVisible : styles.xHidden,
+                        { fontSize: 23 }     // hier die gewünschte Schriftgröße
+                    ]}
+                    onPress={() => pressedTask(item)}
+                >
+                    {item.isDone ? '✓' : ''}
+                </Button>
+            </View>
 
                 <View style={styles.cardBody}>
                     <Text style={styles.title}>{item.title}</Text>

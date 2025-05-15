@@ -216,7 +216,6 @@ const styles = StyleSheet.create({
     sortRow: {
         flexDirection: 'row',
         paddingHorizontal: 20,
-        marginTop: 10,
     },
     sortButtonWrapper: {
         flex: 1,
