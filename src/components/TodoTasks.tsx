@@ -4,7 +4,7 @@ import {
     StyleSheet,
     FlatList, Dimensions, TouchableOpacity, TouchableHighlight,
 } from 'react-native';
-import {Text, Button} from 'react-native-paper';
+import {Text, Button, Icon} from 'react-native-paper';
 import {task} from '../models/task';
 import {textStyles} from "../styles/fontStyles";
 
@@ -28,7 +28,7 @@ export default function TodoTasks({taskData}) {
     }
 
     const renderItem = ({item}: { item: task }) => (
-        <TouchableHighlight onLongPress={() => holdTask(item)}>
+        <TouchableOpacity onLongPress={() => holdTask(item)}>
             <View style={styles.card}>
                 <View style={styles.cardButton}>
                     <Button
@@ -44,7 +44,8 @@ export default function TodoTasks({taskData}) {
 
                     {item.dueDate && (
                         <Text style={styles.meta}>
-                            Fällig: {new Date(item.dueDate).toLocaleString('de-DE', {
+
+                            {new Date(item.dueDate).toLocaleString('de-DE', {
                             day: '2-digit',
                             month: '2-digit',
                             year: 'numeric',
@@ -64,7 +65,7 @@ export default function TodoTasks({taskData}) {
                     )}
                 </View>
             </View>
-        </TouchableHighlight>
+        </TouchableOpacity>
 
     );
 
@@ -128,6 +129,6 @@ const styles = StyleSheet.create({
     },
     meta: {
         fontSize: 12,
-        color: '#666',
+        color: '#111c2d',
     },
 });
