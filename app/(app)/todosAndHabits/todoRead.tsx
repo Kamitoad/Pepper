@@ -7,7 +7,7 @@ import {
     Dimensions,
     ScrollView,
 } from 'react-native';
-import { Text, TextInput } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import {readTask, readHabit} from '../../../src/services/Todos';
 import {Task} from '../../../src/models/Task';
 import TabSwitch from "../../../src/components/FormElements/TabSwitch";
@@ -17,8 +17,14 @@ import BackButton from "../../../src/components/Navigation/BackButton";
 import {router} from "expo-router";
 import TodoTask from "../../../src/components/TodoTasks";
 import SecondaryButton from "../../../src/components/SecondaryButton";
-import SearchField from "../../../src/components/Suchfeld";
-import CustomInputfield from "../../../src/components/FormElements/CustomInputfield";
+import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
+
+// Mapping für Priorität zum Vergleich
+const priorityMap: Record<string, number> = {
+    easy: 1,
+    medium: 2,
+    hard: 3,
+};
 
 export default function TodoRead() {
     const readTaskBool: boolean = true; // true = show tasks, false = show habits
@@ -29,9 +35,9 @@ export default function TodoRead() {
 
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [prioSort, setPrioSort] = useState<boolean>(false);
-    const [prioASC, setPrioASC] = useState<boolean>(false);
+    const [prioASC, setPrioASC] = useState<boolean>(true);
     const [dueDateSort, setDueDateSort] = useState<boolean>(false);
-    const [dueDateASC, setDueDateASC] = useState<boolean>(false);
+    const [dueDateASC, setDueDateASC] = useState<boolean>(true);
 
     const toAddTask = () => {
         router.push({
@@ -54,53 +60,39 @@ export default function TodoRead() {
         fetchTodos();
     }, []);
 
-    async function sortTodoPrio() {
-        const nextPrioASC = !prioASC;
+    // Sortier-Flags umschalten
+    function sortTodoPrio() {
         setPrioSort(true);
         setDueDateSort(false);
-        setPrioASC(nextPrioASC);
-        setLoading(true);
-        try {
-            const data = await readTask(
-                /* prioSort */ true,
-                /* prioASC */ nextPrioASC,
-                /* dueDateSort */ false,
-                /* dueDateASC */ dueDateASC
-            );
-            setTodos(data as Task[]);
-        } catch (err: any) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
+        setPrioASC(prev => !prev);
     }
-
-    async function sortTodoDueDate() {
-        const nextDueDateASC = !dueDateASC;
+    function sortTodoDueDate() {
         setDueDateSort(true);
         setPrioSort(false);
-        setDueDateASC(nextDueDateASC);
-        setLoading(true);
-        try {
-            const data = await readTask(
-                /* prioSort */ false,
-                /* prioASC */ prioASC,
-                /* dueDateSort */ true,
-                /* dueDateASC */ nextDueDateASC
-            );
-            setTodos(data as Task[]);
-        } catch (err: any) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
+        setDueDateASC(prev => !prev);
     }
 
-    // Filter frontend by search query
-    const displayedTodos = todos.filter(todo =>
-        todo.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        todo.description.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    // Filter und Sortierung frontend-seitig
+    const displayedTodos = todos
+        .filter(todo =>
+            todo.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            todo.description.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+        .sort((a, b) => {
+            if (prioSort) {
+                // nach Priorität sortieren
+                const diff = priorityMap[a.priority] - priorityMap[b.priority];
+                return prioASC ? diff : -diff;
+            }
+            if (dueDateSort) {
+                // nach dueDate sortieren, null-Werte ans Ende
+                const da = a.dueDate ? new Date(a.dueDate).getTime() : 0;
+                const db = b.dueDate ? new Date(b.dueDate).getTime() : 0;
+                const diff = da - db;
+                return dueDateASC ? diff : -diff;
+            }
+            return 0;
+        });
 
     if (loading) {
         return (
@@ -155,8 +147,8 @@ export default function TodoRead() {
                     </View>
 
                     {/* Sortier-Buttons */}
-                    <View style={{ flexDirection: 'row', paddingHorizontal: 20, marginTop: 10 }}>
-                        <View style={{ flex: 1, marginRight: 2 }}>
+                    <View style={styles.sortRow}>
+                        <View style={styles.sortButtonWrapper}>
                             <SecondaryButton
                                 onPress={sortTodoPrio}
                                 title={
@@ -168,7 +160,7 @@ export default function TodoRead() {
                                 color={prioSort ? '#b58763' : '#ecdfd8'}
                             />
                         </View>
-                        <View style={{ flex: 1, marginLeft: 2 }}>
+                        <View style={styles.sortButtonWrapper}>
                             <SecondaryButton
                                 onPress={sortTodoDueDate}
                                 title={
@@ -217,12 +209,21 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         width: Dimensions.get('window').width / 1.2,
     },
-    error: {
-        color: 'red',
-        fontSize: 16,
-    },
     searchContainer: {
         paddingHorizontal: 20,
         marginTop: 10,
+    },
+    sortRow: {
+        flexDirection: 'row',
+        paddingHorizontal: 20,
+        marginTop: 10,
+    },
+    sortButtonWrapper: {
+        flex: 1,
+        marginHorizontal: 4,
+    },
+    error: {
+        color: 'red',
+        fontSize: 16,
     },
 });

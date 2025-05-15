@@ -31,25 +31,15 @@ export async function createHabit(habit: Habit) {
     return data;
 }
 
-export async function readTask(prioSort?: boolean, prioASC?: boolean, dueDateSort?: boolean, dueDateASC?: boolean) {
+export async function readTask() {
     const {data: {user}, error: userError} = await supabase.auth.getUser();
     if (userError || !user) throw new Error('Nicht authentifiziert');
 
-    // Basis-Query
-    let query = supabase
+    const {data, error} = await supabase
         .from('todos')
         .select('*')
         .eq('type', 'task')
         .eq('profileId', user.id);
-
-    // Prioritäts-Sortierung
-    if (prioSort) {
-        query = query.order('priority', {ascending: prioASC});
-    } else if (dueDateSort) {
-        query = query.order('dueDate', {ascending: dueDateASC});
-    }
-
-    const {data, error} = await query;
     if (error) throw error;
     return data || [];
 }
@@ -57,31 +47,18 @@ export async function readTask(prioSort?: boolean, prioASC?: boolean, dueDateSor
 /**
  * Liest alle Todos vom Typ 'habit' für den aktuellen Nutzer.
  */
-export async function readHabit(prioSort?: boolean, prioASC?: boolean, dueDateSort?: boolean, dueDateASC?: boolean) {
+export async function readHabit() {
     const {data: {user}, error: userError} = await supabase.auth.getUser();
     if (userError || !user) throw new Error('Nicht authentifiziert');
 
-    // Basis-Query
-    let query = supabase
+    const {data, error} = await supabase
         .from('todos')
         .select('*')
         .eq('type', 'habit')
         .eq('profileId', user.id);
-
-    // Prioritäts-Sortierung
-    if (prioSort) {
-        query = query.order('priority', {ascending: prioASC});
-    } else if (dueDateSort) {
-        query = query.order('dueDate', {ascending: dueDateASC});
-    }
-
-    const {data, error} = await query;
     if (error) throw error;
     return data || [];
 }
-
-
-
 
 // gets the furthest away due date from a users todos
 export async function getFurthestDueDate(): Promise<Date | null> {
