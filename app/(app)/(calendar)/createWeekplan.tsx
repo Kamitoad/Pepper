@@ -24,7 +24,7 @@ function SwitchButton({ value, onToggle }: { value: boolean; onToggle: (v: boole
     const anim = useRef(new Animated.Value(value ? 1 : 0)).current;
     const pressScale = useRef(new Animated.Value(1)).current;
 
-    React.useEffect(() => {
+    useEffect(() => {
         Animated.timing(anim, { toValue: value ? 1 : 0, duration: 200, useNativeDriver: false }).start();
     }, [value]);
 
@@ -56,6 +56,7 @@ export default function CreateWeekplanPage() {
     const [prompt, setPrompt] = useState<string>('');
 
     useEffect(() => { fetchAll(); }, []);
+
     async function fetchAll() {
         setLoading(true);
         try {
@@ -91,7 +92,7 @@ export default function CreateWeekplanPage() {
     return (
         <CustomImageBackground imageUrl="bgLong">
             <BackButton />
-            <ScrollView contentContainerStyle={styles.container}>
+            <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
                 <Text style={styles.header}>Wochenplan erstellen</Text>
 
                 <CustomInputfield
@@ -120,15 +121,19 @@ export default function CreateWeekplanPage() {
                         </View>
                     </View>
                 ))}
-
-                <ConfirmButton onPress={goToCalendar} />
             </ScrollView>
+
+            {/* Floating Action Button */}
+            <View style={styles.fabContainer}>
+                <ConfirmButton onPress={goToCalendar} />
+            </View>
         </CustomImageBackground>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { padding: 24, paddingTop: 80, alignItems: 'stretch' },
+    scroll: { flex: 1 },
+    container: { padding: 24, paddingTop: 80, paddingBottom: 120, alignItems: 'stretch' },
     header: { fontSize: 32, fontWeight: 'bold', textAlign: 'center', color: '#111c2d', marginBottom: 24 },
     input: { minHeight: 100, textAlignVertical: 'top' },
     // base for both
@@ -142,4 +147,12 @@ const styles = StyleSheet.create({
     switchOuter: { width: 60, height: 34, borderRadius: 60, borderWidth: 3, borderColor: '#111c2d', backgroundColor: '#ecdfd8', padding: 4, justifyContent: 'center' },
     switchThumb: { width: 24, height: 24, borderRadius: 24, backgroundColor: '#b58763', borderWidth: 3, borderColor: '#000', position: 'absolute' },
     switchLabel: { fontSize: 10, color: '#111c2d', marginTop: 4 },
+    // Floating Action Button container
+    fabContainer: {
+        position: 'absolute',
+        bottom: 16,
+        left: 0,
+        right: 0,
+        alignItems: 'center'
+    }
 });

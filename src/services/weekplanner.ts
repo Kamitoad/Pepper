@@ -2,7 +2,7 @@ import {OpenAI} from 'openai';
 import {unifiedEvent} from '../models/unifiedEvent';
 import {supabase} from "../utils/supabase";
 
-export type DayPlan = { title: string; start: string; duration: string, todoId?: number };
+export type DayPlan = { title: string; type: string; start: string; duration: string, todoId?: number };
 export type WeeklyPlan = Record<string, DayPlan[]>;
 
 const openai = new OpenAI({
@@ -127,10 +127,10 @@ function scheduleArrayToPlan(schedule: any[]): WeeklyPlan {
 
         if(ev.todoId){
             const todoId = ev.todoId;
-            const item: DayPlan = {title: ev.title, start: ev.start, duration: dur, todoId: todoId}
+            const item: DayPlan = {title: ev.title, type: ev.type, start: ev.start, duration: dur, todoId: todoId}
             ;(plan[key] ??= []).push(item)
         } else {
-            const item: DayPlan = {title: ev.title, start: ev.start, duration: dur}
+            const item: DayPlan = {title: ev.title, type: ev.type, start: ev.start, duration: dur}
             ;(plan[key] ??= []).push(item)
         }
     }
