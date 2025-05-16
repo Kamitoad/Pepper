@@ -1,4 +1,4 @@
-import {todoType, repeatType, priorityType} from './todoTypes'
+import {todoType, repeatType} from './todoTypes'
 
 export interface Habit {
     todoId?: number;
@@ -6,7 +6,6 @@ export interface Habit {
     description?: string;
     type: todoType;
     dueDate: string;
-    priority: priorityType;
     isDone: boolean;
     isPlanableByAI: boolean;
     profileId: string;
