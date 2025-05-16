@@ -1,23 +1,50 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     View,
-    Text,
     StyleSheet,
-    FlatList,
-    ActivityIndicator, Button,
+    ActivityIndicator,
+    ImageBackground,
+    Dimensions,
+    ScrollView,
 } from 'react-native';
-import { readTask, readHabit } from '../../../src/services/Todos';
-import { Task } from '../../../src/models/Task';
+import { Text } from 'react-native-paper';
+import {readTask, readHabit} from '../../../src/services/Todos';
+import {Task} from '../../../src/models/Task';
+import TabSwitch from "../../../src/components/FormElements/TabSwitch";
+import NewTaskButton from "../../../src/components/FormElements/NewTaskButton";
+import {textStyles} from "../../../src/styles/fontStyles";
+import BackButton from "../../../src/components/Navigation/BackButton";
 import {router} from "expo-router";
+import TodoTask from "../../../src/components/TodoTasks";
+import SecondaryButton from "../../../src/components/SecondaryButton";
+import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 
-import todoForm from "./todoForm";
+// Mapping for priority
+const priorityMap: Record<string, number> = {
+    easy: 1,
+    medium: 2,
+    hard: 3,
+};
 
 export default function TodoRead() {
-    const readTaskBool: boolean = false; // true = show tasks, false = show habits
+    const readTaskBool: boolean = true; // true = show tasks, false = show habits
+    const [activeTab, setActiveTab] = useState<'aufgabe' | 'habit'>('aufgabe');
     const [todos, setTodos] = useState<Task[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [editToDoId, setEditToDoId] = useState<number | null>(null);
+
+    const [searchQuery, setSearchQuery] = useState<string>('');
+    const [prioSort, setPrioSort] = useState<boolean>(false);
+    const [prioASC, setPrioASC] = useState<boolean>(true);
+    const [dueDateSort, setDueDateSort] = useState<boolean>(false);
+    const [dueDateASC, setDueDateASC] = useState<boolean>(true);
+
+    const toAddTask = () => {
+        router.push({
+            pathname: './todoForm',
+            params: { activeTabParam: activeTab }
+        });
+    }
 
     useEffect(() => {
         const fetchTodos = async () => {
@@ -30,116 +57,171 @@ export default function TodoRead() {
                 setLoading(false);
             }
         };
-
         fetchTodos();
     }, []);
 
-    function openEditTask(todoId: any){
-        router.push({ pathname: './todoForm', params: { todoId: String(todoId)} })
+    function sortTodoPrio() {
+        setPrioSort(true);
+        setDueDateSort(false);
+        setPrioASC(prev => !prev);
     }
+    function sortTodoDueDate() {
+        setDueDateSort(true);
+        setPrioSort(false);
+        setDueDateASC(prev => !prev);
+    }
+
+    // filter and sorting in the frondend
+    const displayedTodos = todos
+        .filter(todo =>
+            todo.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            todo.description.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+        .sort((a, b) => {
+            if (prioSort) {
+                // priority sorting
+                const diff = priorityMap[a.priority] - priorityMap[b.priority];
+                return prioASC ? diff : -diff;
+            }
+            if (dueDateSort) {
+                // dueDate sorting
+                const da = a.dueDate ? new Date(a.dueDate).getTime() : 0;
+                const db = b.dueDate ? new Date(b.dueDate).getTime() : 0;
+                const diff = da - db;
+                return dueDateASC ? diff : -diff;
+            }
+            return 0;
+        });
 
     if (loading) {
         return (
-            <View style={styles.center}>
-                <ActivityIndicator size="large" />
-            </View>
+            <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
+                <View style={styles.smallContainer}>
+                    <ActivityIndicator size="large" />
+                </View>
+            </ImageBackground>
         );
     }
 
     if (error) {
         return (
-            <View style={styles.center}>
-                <Text style={styles.error}>Fehler: {error}</Text>
-            </View>
+            <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
+                <View style={styles.smallContainer}>
+                    <Text style={styles.error}>Fehler: {error}</Text>
+                </View>
+            </ImageBackground>
         );
     }
 
-    if (todos.length === 0) {
+    if (displayedTodos.length === 0) {
         return (
-            <View style={styles.center}>
-                <Text>Keine Todos gefunden.</Text>
-            </View>
+            <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
+                <View style={styles.smallContainer}>
+                    <Text>Keine anstehenden Aufgaben!</Text>
+                </View>
+            </ImageBackground>
         );
     }
-
-    const renderItem = ({ item }: { item: Task }) => (
-        <View style={styles.card}>
-            <Text style={styles.title}>{item.title}</Text>
-            {item.description && <Text style={styles.description}>{item.description}</Text>}
-
-            {readTaskBool && item.dueDate && (
-                <Text style={styles.meta}>
-                    Fällig: {new Date(item.dueDate).toLocaleString('de-DE', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                })}
-                </Text>
-            )}
-
-            <Text style={styles.meta}>Typ: {item.type}</Text>
-            <Text style={styles.meta}>Priorität: {item.priority}</Text>
-            <Text style={styles.meta}>Planbar durch KI: {item.isPlanableByAI ? 'Ja' : 'Nein'}</Text>
-
-            {item.repeatType !== 'none' && (
-                <Text style={styles.meta}>
-                    Wiederholung: {item.repeatType}
-                    {item.interval ? ` (alle ${item.interval} Tage)` : ''}
-                </Text>
-            )}
-            <Button title={`${item.todoId}`} onPress={() => openEditTask(item.todoId)}/>
-        </View>
-    );
 
     return (
-        <FlatList
-            data={todos}
-            renderItem={renderItem}
-            keyExtractor={(item, index) => `${item.title}-${index}`}
-            contentContainerStyle={styles.list}
-        />
+        <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
+            <ScrollView>
+                <View style={styles.container}>
+                    <View>
+                        <BackButton />
+                        <Text variant="headlineLarge" style={textStyles.title}>Todos</Text>
+                    </View>
+
+                    <View style={styles.tabswitch}>
+                        <TabSwitch active={activeTab} onChange={setActiveTab} />
+                    </View>
+
+                    {/* Suchfeld */}
+                    <View style={styles.searchContainer}>
+                        <CustomInputfield
+                            placeholder="Titel oder Beschreibung"
+                            value={searchQuery}
+                            onChangeText={setSearchQuery}
+                        />
+                    </View>
+
+                    {/* Sortier-Buttons */}
+                    <View style={styles.sortRow}>
+                        <View style={styles.sortButtonWrapper}>
+                            <SecondaryButton
+                                onPress={sortTodoPrio}
+                                title={
+                                    prioSort
+                                        ? `Priorität ${prioASC ? '▲' : '▼'}`
+                                        : 'Priorität'
+                                }
+                                paddingX={0}
+                                color={prioSort ? '#b58763' : '#ecdfd8'}
+                            />
+                        </View>
+                        <View style={styles.sortButtonWrapper}>
+                            <SecondaryButton
+                                onPress={sortTodoDueDate}
+                                title={
+                                    dueDateSort
+                                        ? `Due Date ${dueDateASC ? '▲' : '▼'}`
+                                        : 'Due Date'
+                                }
+                                paddingX={0}
+                                color={dueDateSort ? '#b58763' : '#ecdfd8'}
+                            />
+                        </View>
+                    </View>
+
+                    <View style={{ flex: 1, marginTop: 10 }}>
+                        <TodoTask taskData={displayedTodos} />
+                    </View>
+
+                    <NewTaskButton onPress={toAddTask} />
+                </View>
+            </ScrollView>
+        </ImageBackground>
     );
 }
 
 const styles = StyleSheet.create({
-    center: {
+    background: {
         flex: 1,
-        justifyContent: 'center',
+        width: Dimensions.get('window').width,
+        height: Dimensions.get('window').height,
+        justifyContent: 'flex-start',
         alignItems: 'center',
-        padding: 24,
+        resizeMode: 'cover',
+    },
+    smallContainer: {
+        marginTop: Dimensions.get('window').height / 2,
+    },
+    container: {
+        flex: 1,
+        marginVertical: Dimensions.get('window').height / 38,
+        width: Dimensions.get('window').width,
+    },
+    tabswitch: {
+        marginTop: Dimensions.get('window').height / 40,
+        alignSelf: 'center',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: Dimensions.get('window').width / 1.2,
+    },
+    searchContainer: {
+        paddingHorizontal: 20,
+        marginTop: 10,
+    },
+    sortRow: {
+        flexDirection: 'row',
+        paddingHorizontal: 20,
+    },
+    sortButtonWrapper: {
+        flex: 1,
+        marginHorizontal: 4,
     },
     error: {
         color: 'red',
         fontSize: 16,
-    },
-    list: {
-        padding: 16,
-    },
-    card: {
-        backgroundColor: '#fff',
-        borderRadius: 12,
-        padding: 16,
-        marginBottom: 16,
-        elevation: 3,
-        shadowColor: '#000',
-        shadowOpacity: 0.1,
-        shadowRadius: 6,
-        shadowOffset: { width: 0, height: 3 },
-    },
-    title: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        marginBottom: 4,
-    },
-    description: {
-        fontSize: 14,
-        marginBottom: 8,
-        color: '#444',
-    },
-    meta: {
-        fontSize: 12,
-        color: '#666',
     },
 });

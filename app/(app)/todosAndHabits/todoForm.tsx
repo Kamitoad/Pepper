@@ -37,11 +37,15 @@ export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
 export default function todoForm() {
     const params = useLocalSearchParams();
     const { todoId } = useLocalSearchParams<{ todoId?: string }>();
+    const { activeTabParam } = useLocalSearchParams<{ activeTabParam?: string }>();
 
-    const initialTab =
-        params.type === 'aufgabe' || params.type === 'habit'
-            ? params.type
-            : 'habit';
+    // Initial tab: use activeTabParam if provided, otherwise fallback to params.type logic
+    const initialTab: 'aufgabe' | 'habit' =
+        activeTabParam === 'aufgabe' || activeTabParam === 'habit'
+            ? activeTabParam
+            : (params.type === 'aufgabe' || params.type === 'habit'
+                ? params.type
+                : 'habit');
     const [activeTab, setActiveTab] = useState<'aufgabe' | 'habit'>(initialTab);
 
     const [title, setTitle] = useState('');

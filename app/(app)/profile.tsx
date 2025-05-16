@@ -19,7 +19,7 @@ import * as ImagePicker from "expo-image-picker";
 import * as FileSystem from 'expo-file-system';
 
 
-export default function Login() {
+export default function Profile() {
     const [avatarUrl, setAvatarUrl] = useState(null);
     const [profileName, setProfileName] = useState<string | null>(null);
     const [isEditingName, setIsEditingName] = useState<boolean>(false);
