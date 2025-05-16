@@ -1,5 +1,5 @@
-import React, {useState} from 'react';
-import {StyleSheet, Text, View, Platform, TouchableOpacity} from 'react-native';
+import React from 'react';
+import {StyleSheet, Text, TouchableOpacity} from 'react-native';
 import {Picker} from '@react-native-picker/picker';
 import {Icon} from "react-native-paper";
 
@@ -9,6 +9,7 @@ interface Props {
   value: RepeatType;
   onChange: (value: RepeatType) => void;
   label?: string;
+  isHabit?: boolean;
 }
 
 const repeatLabels: Record<RepeatType, string> = {
@@ -23,13 +24,10 @@ export default function RepeatPickerField(
     value,
     onChange,
     label = 'Wiederholung',
-  }: Props) {
+    isHabit = false,
+  }: Readonly<Props>) {
 
-  const [repeatType, setRepeatType] = useState<RepeatType>('none');
-
-  const setRepeatNone = () => {
-    onChange('none');
-  };
+  const setRepeatNone = () => onChange('none');
 
   return (
     <TouchableOpacity
@@ -41,7 +39,7 @@ export default function RepeatPickerField(
         {label}{`: ${repeatLabels[value]}`}
       </Text>
 
-      {value !== 'none' && (
+      {(value !== 'none' && !isHabit) &&  (
         <TouchableOpacity onPress={setRepeatNone} style={styles.clearIcon}>
           <Icon source="close" size={20} />
         </TouchableOpacity>
@@ -53,15 +51,15 @@ export default function RepeatPickerField(
         style={styles.pickerOverlay}
         dropdownIconColor="transparent"
       >
-        <Picker.Item label="Keine" value="none" />
+        {!isHabit && <Picker.Item label="Keine" value="none" />}
         <Picker.Item label="Täglich" value="daily" />
         <Picker.Item label="Wöchentlich" value="weekly" />
         <Picker.Item label="Monatlich" value="monthly" />
       </Picker>
     </TouchableOpacity>
-
   );
 }
+
 
 const styles = StyleSheet.create({
   wrapper: {
