@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { enableScreens } from 'react-native-screens';
 import { View } from 'react-native';
 
+
 enableScreens();
 
 export default function RootLayout() {
