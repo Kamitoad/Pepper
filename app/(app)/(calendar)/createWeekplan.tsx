@@ -1,161 +1,158 @@
+// app/createWeekplan.tsx
+import React, { useEffect, useState, useRef } from 'react';
+import { ScrollView, View, Text, StyleSheet, ActivityIndicator, Animated, Pressable } from 'react-native';
+import { useRouter } from 'expo-router';
+import CustomImageBackground from '../../../src/components/CustomImageBackground';
+import BackButton from '../../../src/components/Navigation/BackButton';
+import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
+import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
+import { readTask, readHabit } from '../../../src/services/Todos';
+import { supabase } from '../../../src/utils/supabase';
+import type { Task } from '../../../src/models/Task';
+import type { Habit } from '../../../src/models/Habit';
 
-import React, {useEffect, useState} from 'react';
-import {
-    View,
-    Text,
-    Switch,
-    FlatList,
-    StyleSheet,
-    ActivityIndicator, Button, TextInput,
-} from 'react-native';
-import {readTask, readHabit} from '../../../src/services/Todos';
-import {supabase} from '../../../src/utils/supabase';
-import type {Task} from '../../../src/models/Task';
-import type {Habit} from '../../../src/models/Habit';
-import fetchCalendarData from "./calendar"
-import {router} from "expo-router";
+interface Item {
+    id: number | undefined;
+    title: string;
+    description?: string;
+    selected: boolean;
+    type: 'task' | 'habit';
+}
 
-export default function PromptableTodos() {
+// SwitchButton extracted from CustomBooleanSwitchRow
+function SwitchButton({ value, onToggle }: { value: boolean; onToggle: (v: boolean) => void }) {
+    const anim = useRef(new Animated.Value(value ? 1 : 0)).current;
+    const pressScale = useRef(new Animated.Value(1)).current;
+
+    useEffect(() => {
+        Animated.timing(anim, { toValue: value ? 1 : 0, duration: 200, useNativeDriver: false }).start();
+    }, [value]);
+
+    const onPressIn = () => {
+        onToggle(!value);
+        Animated.spring(pressScale, { toValue: 0.9, speed: 30, bounciness: 0, useNativeDriver: false }).start();
+    };
+    const onPressOut = () => {
+        Animated.spring(pressScale, { toValue: 1, speed: 20, bounciness: 0, useNativeDriver: false }).start();
+    };
+
+    const translateX = anim.interpolate({ inputRange: [0, 1], outputRange: [2, 28] });
+    const backgroundColor = anim.interpolate({ inputRange: [0, 1], outputRange: ['#f3e6dd', '#D4B8A8'] });
+
+    return (
+        <Pressable onPressIn={onPressIn} onPressOut={onPressOut}>
+            <Animated.View style={[styles.switchOuter, { backgroundColor }]}>
+                <Animated.View style={[styles.switchThumb, { transform: [{ translateX }, { scale: pressScale }] }]} />
+            </Animated.View>
+        </Pressable>
+    );
+}
+
+export default function CreateWeekplanPage() {
+    const router = useRouter();
     const [tasks, setTasks] = useState<Task[]>([]);
     const [habits, setHabits] = useState<Habit[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
-    const [prompt, setPrompt] = useState<string>('Ich will nur zwischen 8 und 18 Uhr arbeiten');
+    const [prompt, setPrompt] = useState<string>('');
 
-
-    useEffect(() => {
-        fetchAll();
-    }, []);
-
-    const goToCalendar = () => {
-        router.push({
-            pathname: '/calendar',
-            params: { refresh: '1', userPromt: prompt }
-        })
-    }
+    useEffect(() => { fetchAll(); }, []);
 
     async function fetchAll() {
         setLoading(true);
         try {
             const [t, h] = await Promise.all([readTask(), readHabit()]);
-            // sortiere nach dueDate
             t.sort((a, b) => new Date(a.dueDate || '').getTime() - new Date(b.dueDate || '').getTime());
             setTasks(t);
             setHabits(h);
         } catch (e) {
             console.error('Fetch Fehler:', e);
-        } finally {
-            setLoading(false);
-        }
+        } finally { setLoading(false); }
     }
 
     async function togglePlanable(id: number | undefined, table: 'task' | 'habit', value: boolean) {
         if (!id) return;
         try {
-            await supabase
-                .from('todos')
-                .update({isPlanableByAI: value})
-                .eq('todoId', id);
-
-            // lokal updaten
-            if (table === 'task') {
-                setTasks(prev => prev.map(x => (x.todoId === id ? {...x, isPlanableByAI: value} : x)));
-            } else {
-                setHabits(prev => prev.map(x => (x.todoId === id ? {...x, isPlanableByAI: value} : x)));
-            }
-        } catch (e) {
-            console.error('Toggle Fehler:', e);
-        }
+            await supabase.from('todos').update({ isPlanableByAI: value }).eq('todoId', id);
+            if (table === 'task') setTasks(prev => prev.map(x => x.todoId === id ? { ...x, isPlanableByAI: value } : x));
+            else setHabits(prev => prev.map(x => x.todoId === id ? { ...x, isPlanableByAI: value } : x));
+        } catch (e) { console.error('Toggle Fehler:', e); }
     }
 
-    function renderTodo({item}: { item: Task }) {
-        return (
-            <View style={styles.row}>
-                <View style={styles.texts}>
-                    <Text style={styles.title}>📝 {item.title}</Text>
-                    {item.description && <Text style={styles.desc}>{item.description}</Text>}
-                    <Text style={styles.meta}>Fällig: {new Date(item.dueDate || '').toLocaleString()}</Text>
-                </View>
-                <Switch
-                    value={item.isPlanableByAI}
-                    onValueChange={v => togglePlanable(item.todoId, 'task', v)}
-                />
-            </View>
-        );
+    function goToCalendar() {
+        router.push({ pathname: '/calendar', params: { refresh: '1', prompt } });
     }
 
-    function renderHabit({item}: { item: Habit }) {
-        return (
-            <View style={styles.row}>
-                <View style={styles.texts}>
-                    <Text style={styles.title}>✅ {item.title}</Text>
-                    {item.description && <Text style={styles.desc}>{item.description}</Text>}
-                    <Text style={styles.meta}>Fällig: {new Date(item.dueDate).toLocaleString()}</Text>
-                </View>
-                <Switch
-                    value={item.isPlanableByAI}
-                    onValueChange={v => togglePlanable(item.todoId, 'habit', v)}
-                />
-            </View>
-        );
-    }
+    if (loading) return <ActivityIndicator style={{ marginTop: 50 }} />;
 
-    if (loading) {
-        return <ActivityIndicator style={{marginTop: 50}}/>;
-    }
+    const items: Item[] = [
+        ...tasks.map(t => ({ id: t.todoId, title: t.title, description: t.description, selected: t.isPlanableByAI, type: 'task' })),
+        ...habits.map(h => ({ id: h.todoId, title: h.title, description: h.description, selected: h.isPlanableByAI, type: 'habit' })),
+    ];
 
     return (
-        <View style={styles.container}>
-            <TextInput
-                style={styles.input}
-                placeholder="Dein Prompt für die KI..."
-                value={prompt}
-                onChangeText={setPrompt}
-            />
-            <Text style={styles.header}>Tasks zur Planung</Text>
-            <FlatList
-                data={tasks}
-                keyExtractor={t => String(t.todoId)}
-                renderItem={renderTodo}
-                ListEmptyComponent={<Text style={styles.empty}>Keine Tasks.</Text>}
-            />
+        <CustomImageBackground imageUrl="bgLong">
+            <BackButton />
+            <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
+                <Text style={styles.header}>Wochenplan erstellen</Text>
 
-            <Text style={[styles.header, {marginTop: 24}]}>Habits zur Planung</Text>
-            <FlatList
-                data={habits}
-                keyExtractor={h => String(h.todoId)}
-                renderItem={renderHabit}
-                ListEmptyComponent={<Text style={styles.empty}>Keine Habits.</Text>}
-            />
+                <CustomInputfield
+                    placeholder="Was ist dir wichtig, für deinen Wochenplan?"
+                    style={styles.input}
+                    value={prompt}
+                    onChangeText={setPrompt}
+                    multiline
+                />
 
-            <Button
-                title={"Wochenplan Erstellen"}
-                onPress={goToCalendar}
-            />
-        </View>
+                {items.map(item => (
+                    <View
+                        key={String(item.id)}
+                        style={[
+                            styles.taskItem,
+                            item.type === 'habit' ? styles.habitItem : styles.taskItemBase,
+                        ]}
+                    >
+                        <View style={styles.taskText}>
+                            <Text style={styles.taskTitle}>{item.title}</Text>
+                            {item.description ? <Text style={styles.taskDescription}>{item.description}</Text> : null}
+                        </View>
+                        <View style={styles.switchContainer}>
+                            <SwitchButton value={item.selected} onToggle={val => togglePlanable(item.id, item.type, val)} />
+                            <Text style={styles.switchLabel}>KI einbeziehen</Text>
+                        </View>
+                    </View>
+                ))}
+            </ScrollView>
+
+            {/* Floating Action Button */}
+            <View style={styles.fabContainer}>
+                <ConfirmButton onPress={goToCalendar} />
+            </View>
+        </CustomImageBackground>
     );
 }
 
 const styles = StyleSheet.create({
-    input: {
-        borderWidth: 1,
-        borderColor: '#ccc',
-        borderRadius: 6,
-        paddingHorizontal: 12,
-        paddingVertical: 8,
-        marginBottom: 16,
-    },
-    container: {flex: 1, padding: 16},
-    header: {fontSize: 18, fontWeight: '600', marginBottom: 8},
-    row: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 8,
-        borderBottomWidth: 1,
-        borderColor: '#eee',
-    },
-    texts: {flex: 1, marginRight: 8},
-    title: {fontSize: 16},
-    desc: {fontSize: 13, color: '#666'},
-    meta: {fontSize: 12, color: '#999', marginTop: 4},
-    empty: {textAlign: 'center', color: '#888', padding: 16},
+    scroll: { flex: 1 },
+    container: { padding: 24, paddingTop: 80, paddingBottom: 120, alignItems: 'stretch' },
+    header: { fontSize: 32, fontWeight: 'bold', textAlign: 'center', color: '#111c2d', marginBottom: 24 },
+    input: { minHeight: 100, textAlignVertical: 'top' },
+    // base for both
+    taskItem: { flexDirection: 'row', alignItems: 'center', borderWidth: 3, borderColor: '#111c2d', borderRadius: 16, padding: 16, marginBottom: 16 },
+    taskItemBase: { backgroundColor: '#ecdfd8' },
+    habitItem: { backgroundColor: '#d8ecdf' },
+    taskText: { flex: 1 },
+    taskTitle: { fontSize: 18, fontWeight: 'bold', color: '#111c2d', marginBottom: 4 },
+    taskDescription: { fontSize: 14, color: '#111c2d' },
+    switchContainer: { alignItems: 'center' },
+    switchOuter: { width: 60, height: 34, borderRadius: 60, borderWidth: 3, borderColor: '#111c2d', backgroundColor: '#ecdfd8', padding: 4, justifyContent: 'center' },
+    switchThumb: { width: 24, height: 24, borderRadius: 24, backgroundColor: '#b58763', borderWidth: 3, borderColor: '#000', position: 'absolute' },
+    switchLabel: { fontSize: 10, color: '#111c2d', marginTop: 4 },
+    // Floating Action Button container
+    fabContainer: {
+        position: 'absolute',
+        bottom: 16,
+        left: 0,
+        right: 0,
+        alignItems: 'center'
+    }
 });

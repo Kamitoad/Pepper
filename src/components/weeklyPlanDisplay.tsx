@@ -1,73 +1,209 @@
+
 import React from 'react';
-import {ScrollView, View, Text, StyleSheet, Button} from 'react-native';
-import {saveWeeklyPlan} from "../services/weekplanner";
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Icon } from 'react-native-paper';
 
-type DayPlan = {
+export type DayPlan = {
     title: string;
-    start: string;    // ISO-String oder bereits "HH:mm"
-    duration: string; // z.B. "30min" oder "1h"
+    type: 'habit' | 'task' | 'google';
+    start: string; // ISO-Datum (oder RFC-3339) der Start-Zeit
+    duration: string;
+    todoId?: number;
 };
 
-type WeeklyPlan = Record<string, DayPlan[]>;
+type Props = { plan: Record<string, DayPlan[]> };
 
-type Props = {
-    plan: WeeklyPlan;
+
+const parseGermanDate = (d: string) => {
+    const [day, month, year] = d.split('.').map(Number);
+    return new Date(year, month - 1, day);
 };
-
 
 export default function WeeklyPlanDisplay({ plan }: Props) {
-    const sortedKeys = Object.keys(plan).sort((a, b) => {
-        const [da, ma, ya] = a.split('.').map(Number);
-        const [db, mb, yb] = b.split('.').map(Number);
-        return new Date(ya, ma - 1, da).getTime() - new Date(yb, mb - 1, db).getTime();
-    });
+    /**
+     * Sort keys once so the render order is deterministic.
+     */
+    const sortedDates = Object.keys(plan).sort(
+        (a, b) => parseGermanDate(a).getTime() - parseGermanDate(b).getTime(),
+    );
 
     return (
-        <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.container}>
             <Text style={styles.header}>Geplanter Wochenplan (KI)</Text>
 
-            {sortedKeys.map(dateKey => (
-                <View key={dateKey} style={styles.dayContainer}>
-                    <Text style={styles.dayTitle}>{dateKey}</Text>
+            {sortedDates.map(dateKey => {
+                const dateObj = parseGermanDate(dateKey);
+                const weekday = dateObj.toLocaleDateString('de-DE', { weekday: 'long' });
+                const prettyDate = `${weekday}, ${dateKey}`;
 
-                    {plan[dateKey]?.length ? (
-                        // ← Hier sortieren wir innerhalb des Tages nach start-Zeit:
-                        [...plan[dateKey]]
-                            .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
-                            .map((item, idx) => {
-                                let timeLabel = item.start;
-                                if (item.start.includes('T')) {
-                                    const dt = new Date(item.start);
-                                    timeLabel = dt.toLocaleTimeString(undefined, {
-                                        hour: '2-digit',
-                                        minute: '2-digit',
-                                    });
-                                }
-                                return (
-                                    <View key={idx} style={styles.item}>
-                                        <Text style={styles.itemTitle}>{item.title}</Text>
-                                        <Text style={styles.itemDetail}>
-                                            {timeLabel} • {item.duration}
-                                        </Text>
-                                    </View>
-                                );
-                            })
-                    ) : (
-                        <Text style={styles.noItems}>Keine geplanten Einträge</Text>
-                    )}
-                </View>
-            ))}
-        </ScrollView>
+                const dayEvents = plan[dateKey] ?? [];
+                const orderedEvents = dayEvents
+                    .slice()
+                    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+
+                return (
+                    <View key={dateKey} style={styles.dayWrapper}>
+                        <View style={styles.dayCard}>
+                            <Text style={styles.dayHeader}>{prettyDate}</Text>
+
+                            {orderedEvents.length > 0 ? (
+                                orderedEvents.map((event, idx) => (
+                                    <PlanCard key={idx} event={event} />
+                                ))
+                            ) : (
+                                <Text style={styles.noItems}>Keine geplanten Einträge</Text>
+                            )}
+                        </View>
+                    </View>
+                );
+            })}
+        </View>
     );
 }
 
+function PlanCard({ event }: { event: DayPlan }) {
+    let iconName: string;
+    let cardBackground: string;
+
+    switch (event.type) {
+        case 'habit':
+            iconName = 'repeat';
+            cardBackground = COLORS.habitBackground;
+            break;
+        case 'google':
+            iconName = 'calendar';
+            cardBackground = COLORS.taskBackground;
+            break;
+        default: // task
+            iconName = 'check-circle-outline';
+            cardBackground = COLORS.taskBackground;
+    }
+
+    const start = new Date(event.start);
+    const timeLabel = start.toLocaleTimeString('de-DE', {
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+
+    return (
+        <TouchableOpacity
+            style={[styles.cardBase, { backgroundColor: cardBackground }]}
+            activeOpacity={0.7}
+        >
+            <View style={styles.iconWrapper}>
+                <Icon source={iconName} size={28} color={COLORS.accent} />
+            </View>
+
+            <View style={styles.body}>
+                <Text style={styles.cardTitle}>{event.title}</Text>
+
+                <View style={styles.metaRow}>
+
+                    <View style={styles.metaGroup}>
+                        <Icon source="clock-outline" size={16} color={COLORS.secondary} />
+                        <Text style={styles.timeLabel}>{timeLabel}</Text>
+                    </View>
+
+
+                    <View style={styles.metaGroup}>
+                        <Icon source="timer-outline" size={16} color={COLORS.secondary} />
+                        <Text style={styles.durationLabel}>{event.duration}</Text>
+                    </View>
+                </View>
+            </View>
+        </TouchableOpacity>
+    );
+}
+
+
+const COLORS = {
+    primary: '#111c2d',
+    secondary: '#111c2d',
+    accent: '#b58763',
+    taskBackground: '#ecdfd8',
+    habitBackground: '#d8ecdf',
+    dayBackground: '#f3e6dd',
+    border: '#111c2d',
+};
+
+// -----------------------------------------------------------------------------
+// Styles
+// -----------------------------------------------------------------------------
 const styles = StyleSheet.create({
-    container:     { padding: 16 },
-    header:        { fontSize: 20, fontWeight: 'bold', marginBottom: 24, textAlign: 'center' },
-    dayContainer: { marginBottom: 20 },
-    dayTitle:     { fontSize: 18, fontWeight: '600', marginBottom: 6, color: '#444' },
-    item:         { backgroundColor: '#eef6ff', padding: 10, borderRadius: 6, marginBottom: 6 },
-    itemTitle:    { fontSize: 16, fontWeight: '500' },
-    itemDetail:   { fontSize: 13, color: '#666' },
-    noItems:      { color: '#aaa', fontStyle: 'italic' },
+    container: {
+        alignItems: 'stretch',
+    },
+    header: {
+        fontSize: 32,
+        fontWeight: 'bold',
+        marginBottom: 24,
+        textAlign: 'center',
+        color: COLORS.primary,
+    },
+    dayWrapper: {
+        marginBottom: 24,
+        alignSelf: 'stretch',
+    },
+    /**
+     * Tag-Container: enthält Datum + alle Events
+     */
+    dayCard: {
+        alignSelf: 'stretch',
+        backgroundColor: COLORS.dayBackground,
+        borderRadius: 16,
+        borderWidth: 3,
+        borderColor: COLORS.border,
+        padding: 16,
+    },
+    dayHeader: {
+        fontSize: 20,
+        fontWeight: '600',
+        marginBottom: 12,
+        color: COLORS.primary,
+    },
+    noItems: {
+        fontStyle: 'italic',
+        color: '#aaa',
+    },
+    cardBase: {
+        alignSelf: 'stretch', // ➜ Card volle Breite
+        flexDirection: 'row',
+        alignItems: 'center',
+        padding: 16,
+        marginBottom: 12,
+        borderRadius: 16,
+        borderWidth: 3,
+        borderColor: COLORS.border,
+    },
+    iconWrapper: {
+        marginRight: 12,
+    },
+    body: {
+        flex: 1,
+    },
+    cardTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+        marginBottom: 6,
+        color: COLORS.primary,
+    },
+    metaRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    metaGroup: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    timeLabel: {
+        fontSize: 14,
+        color: COLORS.secondary,
+        marginLeft: 4,
+    },
+    durationLabel: {
+        fontSize: 14,
+        color: COLORS.secondary,
+        marginLeft: 4,
+    },
 });
