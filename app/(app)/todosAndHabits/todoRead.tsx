@@ -19,7 +19,7 @@ import TodoTask from "../../../src/components/TodoTasks";
 import SecondaryButton from "../../../src/components/SecondaryButton";
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 
-// Mapping für Priorität zum Vergleich
+// Mapping for priority
 const priorityMap: Record<string, number> = {
     easy: 1,
     medium: 2,
@@ -60,7 +60,6 @@ export default function TodoRead() {
         fetchTodos();
     }, []);
 
-    // Sortier-Flags umschalten
     function sortTodoPrio() {
         setPrioSort(true);
         setDueDateSort(false);
@@ -72,7 +71,7 @@ export default function TodoRead() {
         setDueDateASC(prev => !prev);
     }
 
-    // Filter und Sortierung frontend-seitig
+    // filter and sorting in the frondend
     const displayedTodos = todos
         .filter(todo =>
             todo.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -80,12 +79,12 @@ export default function TodoRead() {
         )
         .sort((a, b) => {
             if (prioSort) {
-                // nach Priorität sortieren
+                // priority sorting
                 const diff = priorityMap[a.priority] - priorityMap[b.priority];
                 return prioASC ? diff : -diff;
             }
             if (dueDateSort) {
-                // nach dueDate sortieren, null-Werte ans Ende
+                // dueDate sorting
                 const da = a.dueDate ? new Date(a.dueDate).getTime() : 0;
                 const db = b.dueDate ? new Date(b.dueDate).getTime() : 0;
                 const diff = da - db;

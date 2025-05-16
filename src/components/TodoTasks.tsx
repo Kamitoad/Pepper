@@ -27,14 +27,14 @@ export default function TodoTasks({taskData}) {
     const pressedTask = async (task: Task) => {
         const newStatus = !task.isDone;
 
-        // Optimistisches UI-Update
+        // optimistic UI-Update
         setTodos(prev =>
             prev.map(t =>
                 t.todoId === task.todoId ? { ...t, isDone: newStatus } : t
             )
         );
 
-        // Backend-Call im Hintergrund und Rollback bei Fehler
+        // Backend-Call in background
         try {
             console.log("doneTodo")
             await doneTodo(task.todoId, newStatus);
@@ -61,7 +61,7 @@ export default function TodoTasks({taskData}) {
                     style={styles.button}
                     labelStyle={[
                         item.isDone ? styles.xVisible : styles.xHidden,
-                        { fontSize: 23 }     // hier die gewünschte Schriftgröße
+                        { fontSize: 23 }
                     ]}
                     onPress={() => pressedTask(item)}
                 >
@@ -161,11 +161,11 @@ const styles = StyleSheet.create({
         color: '#111c2d',
     },
     xVisible: {
-        color: '#000',        // Farbe des X
-        fontSize: 32,         // Größe des X
+        color: '#000',
+        fontSize: 32,
         textAlign: 'center',
     },
     xHidden: {
-        color: 'transparent', // unsichtbar, wenn isDone false
+        color: 'transparent',
     },
 });
