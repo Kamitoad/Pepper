@@ -1,10 +1,17 @@
 {
   "expo": {
     "name": "pepper2",
+    "icon": "./src/assets/new_logo.png",
     "slug": "pepper2",
     "scheme": "pepper2",
     "android": {
       "package": "com.leonfs0412.pepper"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "splash": {
+      "image": "./src/assets/new_logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#111c2d"
     },
     "plugins": [
       [
