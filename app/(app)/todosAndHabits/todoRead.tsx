@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {
     View,
     StyleSheet,
@@ -28,9 +28,15 @@ const priorityMap: Record<string, number> = {
 };
 
 export default function TodoRead() {
-    const readTaskBool: boolean = true; // true = show tasks, false = show habits
     const [activeTab, setActiveTab] = useState<'aufgabe' | 'habit'>('aufgabe');
-    const [todos, setTodos] = useState<Task[]>([]);
+
+    const [tasks, setTasks] = useState<Task[]>([]);
+    const [habits, setHabits] = useState<Task[]>([]);
+    const [loadedTabs, setLoadedTabs] = useState<{ aufgabe: boolean; habit: boolean }>({
+        aufgabe: false,
+        habit: false,
+    });
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -49,9 +55,19 @@ export default function TodoRead() {
 
     useEffect(() => {
         const fetchTodos = async () => {
+            if (loadedTabs[activeTab]) return; // Skip wenn schon geladen
+
+            setLoading(true);
             try {
-                const data = readTaskBool ? await readTask() : await readHabit();
-                setTodos(data as Task[]);
+                if (activeTab === 'aufgabe') {
+                    const data = await readTask();
+                    setTasks(data);
+                } else {
+                    const data = await readHabit();
+                    setHabits(data);
+                }
+                setLoadedTabs(prev => ({ ...prev, [activeTab]: true }));
+                setError(null);
             } catch (err: any) {
                 setError(err.message);
             } finally {
@@ -59,7 +75,7 @@ export default function TodoRead() {
             }
         };
         fetchTodos();
-    }, []);
+    }, [activeTab]);
 
     function sortTodoPrio() {
         setPrioSort(true);
@@ -73,8 +89,10 @@ export default function TodoRead() {
     }
 
     // filter and sorting in the frondend
-    const displayedTodos = todos
-        .filter(todo =>
+    const displayedTodos = useMemo(() => {
+        const base = activeTab === 'aufgabe' ? tasks : habits;
+
+        return base        .filter(todo =>
             todo.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
             todo.description.toLowerCase().includes(searchQuery.toLowerCase())
         )
@@ -93,37 +111,39 @@ export default function TodoRead() {
             }
             return 0;
         });
+    }, [activeTab, tasks, habits, searchQuery, prioSort, prioASC, dueDateSort, dueDateASC]);
 
-    if (loading) {
-        return (
-            <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
-                <View style={styles.smallContainer}>
-                    <ActivityIndicator size="large" />
-                </View>
-            </ImageBackground>
-        );
-    }
+    /*
+        if (loading) {
+            return (
+                <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
+                    <View style={styles.smallContainer}>
+                        <ActivityIndicator size="large" />
+                    </View>
+                </ImageBackground>
+            );
+        }
 
-    if (error) {
-        return (
-            <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
-                <View style={styles.smallContainer}>
-                    <Text style={styles.error}>Fehler: {error}</Text>
-                </View>
-            </ImageBackground>
-        );
-    }
+        if (error) {
+            return (
+                <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
+                    <View style={styles.smallContainer}>
+                        <Text style={styles.error}>Fehler: {error}</Text>
+                    </View>
+                </ImageBackground>
+            );
+        }
 
-    if (displayedTodos.length === 0) {
-        return (
-            <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
-                <View style={styles.smallContainer}>
-                    <Text>Keine anstehenden Aufgaben!</Text>
-                </View>
-            </ImageBackground>
-        );
-    }
-
+        if (displayedTodos.length === 0) {
+            return (
+                <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
+                    <View style={styles.smallContainer}>
+                        <Text>Keine anstehenden Aufgaben!</Text>
+                    </View>
+                </ImageBackground>
+            );
+        }
+    */
     return (
       <CustomImageBackground imageUrl="bgLong" darken={activeTab === 'habit'}>
             <ScrollView>
@@ -174,13 +194,24 @@ export default function TodoRead() {
                         </View>
                     </View>
 
-                    <View style={{ flex: 1, marginTop: 10 }}>
-                        <TodoTask taskData={displayedTodos} />
+                    <View style={{ flex: 1, marginTop: 10, minHeight: 100 }}>
+                        {loading ? (
+                          <ActivityIndicator size="large" />
+                        ) : error ? (
+                          <Text style={styles.error}>Fehler: {error}</Text>
+                        ) : !loadedTabs[activeTab] ? (
+                          null
+                        ) : displayedTodos.length === 0 ? (
+                          <Text style={{ textAlign: 'center', marginTop: 20 }}>
+                              Keine {activeTab === 'habit' ? 'Gewohnheiten' : 'Aufgaben'} gefunden.
+                          </Text>
+                        ) : (
+                          <TodoTask taskData={displayedTodos} />
+                        )}
                     </View>
-
-                    <NewTaskButton onPress={toAddTask} />
                 </View>
             </ScrollView>
+          <NewTaskButton onPress={toAddTask} />
       </CustomImageBackground>
     );
 }
