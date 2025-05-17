@@ -43,7 +43,7 @@ export default function TodoRead() {
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [prioSort, setPrioSort] = useState<boolean>(false);
     const [prioASC, setPrioASC] = useState<boolean>(true);
-    const [dueDateSort, setDueDateSort] = useState<boolean>(false);
+    const [dueDateSort, setDueDateSort] = useState<boolean>(true);
     const [dueDateASC, setDueDateASC] = useState<boolean>(true);
 
     const toAddTask = () => {
