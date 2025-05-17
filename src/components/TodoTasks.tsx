@@ -18,6 +18,7 @@ interface Props {
 export default function TodoTasks({ taskData, onToggle }: Props) {
     const [todos, setTodos] = useState<Task[]>([]);
     const [editToDoId, setEditToDoId] = useState<number | null>(null);
+    const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
 
     useEffect(() => {
         setTodos(taskData);
@@ -26,6 +27,35 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
     LogBox.ignoreLogs([
         'VirtualizedLists should never be nested',
     ]);
+
+    const priorityMap: Record<string, string> = {
+        easy: 'Niedrig',
+        medium: 'Mittel',
+        high: 'Hoch',
+    };
+
+    const repeatMap: Record<string, string> = {
+        none: '',
+        daily: 'Täglich',
+        weekly: 'Wöchentlich',
+        monthly: 'Monatlich',
+    };
+
+    const getPriorityIcon = (priority: string) => {
+        switch (priority) {
+            case 'easy':
+                return 'signal-cellular-1';
+            case 'medium':
+                return 'signal-cellular-2';
+            case 'high':
+                return 'signal-cellular-3';
+            default:
+                return 'signal';
+        }
+    };
+
+    const mapPriority = (priority: string) => priorityMap[priority] ?? priority;
+    const mapRepeat = (repeatType: string) => repeatMap[repeatType] ?? repeatType;
 
     const pressedTask = async (task: Task) => {
         const newStatus = !task.isDone;
@@ -45,6 +75,18 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
         router.push({pathname: './todoForm', params: {todoId: String(todoId)}});
     };
 
+    const toggleExpanded = (id: number) => {
+        setExpandedItems(prev => {
+            const newSet = new Set(prev);
+            if (newSet.has(id)) {
+                newSet.delete(id);
+            } else {
+                newSet.add(id);
+            }
+            return newSet;
+        });
+    };
+
     const renderItem = ({item}: { item: Task }) => (
         <TouchableOpacity onLongPress={() => holdTask(item.todoId)}>
             <View style={[styles.card, item.isDone && styles.cardDone]}>
@@ -62,12 +104,36 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
             </View>
 
                 <View style={styles.cardBody}>
-                    <Text style={styles.title}>{item.title}</Text>
-                    {item.description && <Text style={styles.description}>{item.description}</Text>}
+                    <TouchableOpacity onPress={() => toggleExpanded(item.todoId)}>
+                        <Text
+                          style={styles.title}
+                          numberOfLines={expandedItems.has(item.todoId) ? undefined : 2}
+                          ellipsizeMode="tail"
+                        >
+                            {item.title}
+                        </Text>
+
+                        {item.description && (
+                          <>
+                              <Text
+                                style={styles.description}
+                                numberOfLines={expandedItems.has(item.todoId) ? undefined : 4}
+                                ellipsizeMode="tail"
+                              >
+                                  {item.description}
+                              </Text>
+                          </>
+                        )}
+                    </TouchableOpacity>
+
+                    <Text style={styles.meta}>
+                        <Icon source={getPriorityIcon(item.priority)} size={18} />
+                        Priorität: {mapPriority(item.priority)}
+                    </Text>
 
                     {item.dueDate && (
                         <Text style={styles.meta}>
-                            <Icon source="calendar-month" size={24}/>
+                            <Icon source="calendar-month" size={18}/>
                             {new Date(item.dueDate).toLocaleString('de-DE', {
                                 day: '2-digit',
                                 month: '2-digit',
@@ -78,13 +144,12 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
                         </Text>
                     )}
 
-                    <Text style={styles.meta}>Priorität: {item.priority}</Text>
-
                     {item.repeatType !== 'none' && (
-                        <Text style={styles.meta}>
-                            Wiederholung: {item.repeatType}
-                            {item.interval ? ` (alle ${item.interval} Tage)` : ''}
-                        </Text>
+                      <Text style={styles.meta}>
+                          <Icon source="repeat" size={18} />
+                          Wiederholung: {mapRepeat(item.repeatType)}
+                          {item.interval ? ` (alle ${item.interval} Tage)` : ''}
+                      </Text>
                     )}
                 </View>
             </View>
@@ -132,12 +197,15 @@ const styles = StyleSheet.create({
         color: 'transparent',
         backgroundColor: '#b58763',
     },
-    cardBody: {},
+    cardBody: {
+        flex: 1,
+        paddingRight: 8,
+    },
     cardDone: {
         backgroundColor: '#d4b8a8',
     },
     title: {
-        fontSize: 24,
+        fontSize: 20,
         fontFamily: 'serif',
         fontWeight: 'bold',
         marginBottom: 4,
@@ -146,6 +214,8 @@ const styles = StyleSheet.create({
         fontSize: 14,
         marginBottom: 8,
         color: '#444',
+        overflow: 'hidden',   // für Sicherheit
+
     },
     meta: {
         fontSize: 12,

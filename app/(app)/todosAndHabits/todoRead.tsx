@@ -183,11 +183,6 @@ export default function TodoRead() {
                         </View>
                     </View>
 
-                    <View style={{ flex: 1, marginTop: 20}}>
-                      <View style={styles.divider} />
-                    </View>
-
-
                     <View style={{ flex: 1, minHeight: 100 }}>
                         {loading ? (
                           <ActivityIndicator size="large" />
@@ -202,17 +197,25 @@ export default function TodoRead() {
                         ) : (
                           <>
                               {openTodos.length > 0 && (
-                                <TodoTask taskData={openTodos} onToggle={handleToggleStatus} />
+                                <>
+                                    <View style={{ marginBottom: 18, marginTop: 24 }}>
+                                        <View style={styles.divider} />
+                                        <Text style={textStyles.heading2}>
+                                            Offene {labels[activeTab].plural}
+                                        </Text>
+                                    </View>
+                                    <TodoTask taskData={openTodos} onToggle={handleToggleStatus} />
+                                </>
                               )}
 
                               {doneTodos.length > 0 && (
                                 <>
-                                  <View style={[{ marginBottom: 18, marginTop: 24 }]}>
-                                    <View style={styles.divider} />
-                                    <Text style={textStyles.heading2}>
-                                      Erledigte {labels[activeTab].plural}
-                                    </Text>
-                                  </View>
+                                    <View style={{ marginBottom: 18, marginTop: 24 }}>
+                                        <View style={styles.divider} />
+                                        <Text style={textStyles.heading2}>
+                                            Erledigte {labels[activeTab].plural}
+                                        </Text>
+                                    </View>
                                     <TodoTask taskData={doneTodos} onToggle={handleToggleStatus} />
                                 </>
                               )}
