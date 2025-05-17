@@ -18,6 +18,7 @@ import {router} from "expo-router";
 import TodoTask from "../../../src/components/TodoTasks";
 import SecondaryButton from "../../../src/components/SecondaryButton";
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
+import CustomImageBackground from "../../../src/components/CustomImageBackground";
 
 // Mapping for priority
 const priorityMap: Record<string, number> = {
@@ -124,7 +125,7 @@ export default function TodoRead() {
     }
 
     return (
-        <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
+      <CustomImageBackground imageUrl="bgLong" darken={activeTab === 'habit'}>
             <ScrollView>
                 <View style={styles.container}>
                     <View>
@@ -133,7 +134,7 @@ export default function TodoRead() {
                     </View>
 
                     <View style={styles.tabswitch}>
-                        <TabSwitch active={activeTab} onChange={setActiveTab} />
+                        <TabSwitch active={activeTab} onChange={setActiveTab} plural />
                     </View>
 
                     {/* Suchfeld */}
@@ -180,7 +181,7 @@ export default function TodoRead() {
                     <NewTaskButton onPress={toAddTask} />
                 </View>
             </ScrollView>
-        </ImageBackground>
+      </CustomImageBackground>
     );
 }
 

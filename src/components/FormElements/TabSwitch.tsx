@@ -4,13 +4,20 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 interface Props {
   active: 'aufgabe' | 'habit';
   onChange: (tab: 'aufgabe' | 'habit') => void;
+  plural?: boolean;
 }
 
-export default function TabSwitch({ active, onChange }: Readonly<Props>) {
+export default function TabSwitch({ active, onChange, plural = false }: Readonly<Props>) {
   return (
     <View style={styles.container}>
       {['aufgabe', 'habit'].map((tab) => {
         const isActive = active === tab;
+
+        const label =
+          tab === 'aufgabe'
+            ? plural ? 'Aufgaben' : 'Aufgabe'
+            : plural ? 'Habits' : 'Habit';
+
         return (
           <TouchableOpacity
             key={tab}
@@ -18,7 +25,7 @@ export default function TabSwitch({ active, onChange }: Readonly<Props>) {
             onPress={() => onChange(tab as 'aufgabe' | 'habit')}
           >
             <Text style={[styles.label, isActive && styles.activeLabel]}>
-              {tab === 'aufgabe' ? 'Aufgabe' : 'Habit'}
+              {label}
             </Text>
             <View style={[styles.underline, !isActive && styles.invisible]} />
           </TouchableOpacity>
