@@ -2,17 +2,20 @@ import React, {useEffect, useState} from 'react';
 import {
     View,
     StyleSheet,
-    FlatList, Dimensions, TouchableOpacity, TouchableHighlight, Touchable,
+    FlatList, Dimensions, TouchableOpacity,
 } from 'react-native';
 import {Text, Button, Icon, TouchableRipple} from 'react-native-paper';
 import {Task} from '../models/Task';
-import {textStyles} from "../styles/fontStyles";
 import {router} from "expo-router";
 import {LogBox} from "react-native";
 import {doneTodo} from "../services/Todos";
-import { IconButton } from 'react-native-paper';
 
-export default function TodoTasks({taskData}) {
+interface Props {
+    taskData: Task[];
+    onToggle?: (todoId: number, newStatus: boolean) => void;
+}
+
+export default function TodoTasks({ taskData, onToggle }: Props) {
     const [todos, setTodos] = useState<Task[]>([]);
     const [editToDoId, setEditToDoId] = useState<number | null>(null);
 
@@ -27,24 +30,13 @@ export default function TodoTasks({taskData}) {
     const pressedTask = async (task: Task) => {
         const newStatus = !task.isDone;
 
-        // optimistic UI-Update
-        setTodos(prev =>
-            prev.map(t =>
-                t.todoId === task.todoId ? { ...t, isDone: newStatus } : t
-            )
-        );
+        onToggle?.(task.todoId, newStatus);
 
-        // Backend-Call in background
         try {
-            console.log("doneTodo")
             await doneTodo(task.todoId, newStatus);
         } catch (err) {
             console.error('Fehler beim toggeln:', err);
-            setTodos(prev =>
-                prev.map(t =>
-                    t.todoId === task.todoId ? { ...t, isDone: task.isDone } : t
-                )
-            );
+            onToggle?.(task.todoId, task.isDone);
         }
     };
 
@@ -55,7 +47,7 @@ export default function TodoTasks({taskData}) {
 
     const renderItem = ({item}: { item: Task }) => (
         <TouchableOpacity onLongPress={() => holdTask(item.todoId)}>
-            <View style={styles.card}>
+            <View style={[styles.card, item.isDone && styles.cardDone]}>
                 <View style={styles.cardButton}>
                 <Button
                     style={styles.button}
@@ -116,7 +108,6 @@ const styles = StyleSheet.create({
         width: Dimensions.get('window').width,
     },
     list: {
-        padding: 24,
     },
     card: {
         backgroundColor: '#ecdfd8',
@@ -142,6 +133,9 @@ const styles = StyleSheet.create({
         backgroundColor: '#b58763',
     },
     cardBody: {},
+    cardDone: {
+        backgroundColor: '#d4b8a8',
+    },
     title: {
         fontSize: 24,
         fontFamily: 'serif',

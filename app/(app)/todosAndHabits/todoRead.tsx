@@ -53,9 +53,20 @@ export default function TodoRead() {
         });
     }
 
+    const handleToggleStatus = (todoId: number, newStatus: boolean) => {
+        const updateList = (list: Task[]) =>
+          list.map(t => t.todoId === todoId ? { ...t, isDone: newStatus } : t);
+
+        if (activeTab === 'aufgabe') {
+            setTasks(prev => updateList(prev));
+        } else {
+            setHabits(prev => updateList(prev));
+        }
+    };
+
     useEffect(() => {
         const fetchTodos = async () => {
-            if (loadedTabs[activeTab]) return; // Skip wenn schon geladen
+            if (loadedTabs[activeTab]) return;
 
             setLoading(true);
             try {
@@ -113,40 +124,19 @@ export default function TodoRead() {
         });
     }, [activeTab, tasks, habits, searchQuery, prioSort, prioASC, dueDateSort, dueDateASC]);
 
-    /*
-        if (loading) {
-            return (
-                <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
-                    <View style={styles.smallContainer}>
-                        <ActivityIndicator size="large" />
-                    </View>
-                </ImageBackground>
-            );
-        }
+    const openTodos = displayedTodos.filter(todo => !todo.isDone);
+    const doneTodos = displayedTodos.filter(todo => todo.isDone);
 
-        if (error) {
-            return (
-                <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
-                    <View style={styles.smallContainer}>
-                        <Text style={styles.error}>Fehler: {error}</Text>
-                    </View>
-                </ImageBackground>
-            );
-        }
+    const labels = {
+        aufgabe: { singular: 'Aufgabe', plural: 'Aufgaben' },
+        habit: { singular: 'Habit', plural: 'Habits' },
+    };
 
-        if (displayedTodos.length === 0) {
-            return (
-                <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
-                    <View style={styles.smallContainer}>
-                        <Text>Keine anstehenden Aufgaben!</Text>
-                    </View>
-                </ImageBackground>
-            );
-        }
-    */
     return (
       <CustomImageBackground imageUrl="bgLong" darken={activeTab === 'habit'}>
-            <ScrollView>
+          <BackButton />
+
+          <ScrollView contentContainerStyle={styles.scrollContainer}>
                 <View style={styles.container}>
                     <View>
                         <BackButton />
@@ -206,7 +196,23 @@ export default function TodoRead() {
                               Keine {activeTab === 'habit' ? 'Gewohnheiten' : 'Aufgaben'} gefunden.
                           </Text>
                         ) : (
-                          <TodoTask taskData={displayedTodos} />
+                          <>
+                              {openTodos.length > 0 && (
+                                <TodoTask taskData={openTodos} onToggle={handleToggleStatus} />
+                              )}
+
+                              {doneTodos.length > 0 && (
+                                <>
+                                  <View style={[{ marginBottom: 18, marginTop: 24 }]}>
+                                    <View style={styles.divider} />
+                                    <Text style={textStyles.heading2}>
+                                      Erledigte {labels[activeTab].plural}
+                                    </Text>
+                                  </View>
+                                    <TodoTask taskData={doneTodos} onToggle={handleToggleStatus} />
+                                </>
+                              )}
+                          </>
                         )}
                     </View>
                 </View>
