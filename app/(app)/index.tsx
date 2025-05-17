@@ -14,6 +14,11 @@ export default function Index() {
     const sendToProfile = () => {
         router.push("/profile");
     }
+
+    const sendToTodoRead = () => {
+        router.push("/todosAndHabits/todoRead");
+    }
+
     const sendToWeekplanner = () => {
         router.navigate('/calendar'); // Expo Router Syntax
     };
@@ -27,21 +32,8 @@ export default function Index() {
                 <Text variant="headlineLarge" style={textStyles.signetFront}>Pep</Text>
                 <Text variant="headlineLarge" style={textStyles.signetBack}>Per</Text>
             </View>
-            {
-                <View style={{ gap: 10, marginTop: 20 }}>
-                    <Button
-                      title="Task Create"
-                      onPress={() => router.push({ pathname: '/todosAndHabits/todoForm', params: { type: 'aufgabe' } })}
-                    />
-                    <Button
-                      title="Habit Create"
-                      onPress={() => router.push({ pathname: '/todosAndHabits/todoForm', params: { type: 'habit' } })}
-                    />
-                    <Button title="To-Do Read" onPress={() => router.push('/todosAndHabits/todoRead')} />
-                </View>
-            }
             <View style={styles.container}>
-                <DashboardIcon imageUrl="todo" onPress={sendToProfile} />
+                <DashboardIcon imageUrl="todo" onPress={sendToTodoRead} />
                 <DashboardIcon imageUrl="calender" onPress={sendToWeekplanner} />
                 <DashboardIcon imageUrl="apple" onPress={sendToProfile} />
                 <DashboardIcon imageUrl="controller" onPress={sendToProfile} />
