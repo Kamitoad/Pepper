@@ -292,7 +292,7 @@ export default function todoForm() {
 
                     {activeTab === 'aufgabe' && (
                       <>
-                          <Text style={habitCreateStyles.label}>Priorität:</Text>
+                          <Text style={textStyles.label}>Priorität:</Text>
                           <OptionPickerButtonGroup
                             options={priorityOptions.map(o => o.label)}
                             selected={priorityOptions.find(o => o.value === priority)?.label}

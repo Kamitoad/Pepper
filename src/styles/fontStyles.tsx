@@ -40,6 +40,14 @@ export const textStyles = StyleSheet.create({
         marginBottom: 10,
         color: '#3c4d55',
     },
+    heading2: {
+        fontFamily: 'serif',
+        alignSelf: 'center',
+        fontSize:scaleFont(24),
+        lineHeight: scaleFont(29),
+        fontWeight: 'bold',
+        color: '#111c2d',
+    },
     primaryButtonFont: {
         fontSize: scaleFont(18),
         fontFamily: 'serif',
@@ -57,6 +65,11 @@ export const textStyles = StyleSheet.create({
         fontSize: scaleFont(15),
         fontWeight: 'bold',
         color: '#111c2d',
+    },
+    label: {
+        fontSize: 16,
+        fontWeight: '700',
+        color: '#000',
     },
     highlightedText: {
         textDecorationLine: 'underline',

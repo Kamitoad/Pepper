@@ -139,7 +139,6 @@ export default function TodoRead() {
           <ScrollView contentContainerStyle={styles.scrollContainer}>
                 <View style={styles.container}>
                     <View>
-                        <BackButton />
                         <Text variant="headlineLarge" style={textStyles.title}>Todos</Text>
                     </View>
 
@@ -147,16 +146,16 @@ export default function TodoRead() {
                         <TabSwitch active={activeTab} onChange={setActiveTab} plural />
                     </View>
 
-                    {/* Suchfeld */}
-                    <View style={styles.searchContainer}>
+                    <Text style={textStyles.label}>Sortieren:</Text>
+
+                    <View>
                         <CustomInputfield
-                            placeholder="Titel oder Beschreibung"
+                            placeholder="Suche Titel oder Beschreibung"
                             value={searchQuery}
                             onChangeText={setSearchQuery}
                         />
                     </View>
 
-                    {/* Sortier-Buttons */}
                     <View style={styles.sortRow}>
                         <View style={styles.sortButtonWrapper}>
                             <SecondaryButton
@@ -175,8 +174,8 @@ export default function TodoRead() {
                                 onPress={sortTodoDueDate}
                                 title={
                                     dueDateSort
-                                        ? `Due Date ${dueDateASC ? '▲' : '▼'}`
-                                        : 'Due Date'
+                                        ? `Fälligkeit ${dueDateASC ? '▲' : '▼'}`
+                                        : 'Fälligkeit'
                                 }
                                 paddingX={0}
                                 color={dueDateSort ? '#b58763' : '#ecdfd8'}
@@ -184,7 +183,12 @@ export default function TodoRead() {
                         </View>
                     </View>
 
-                    <View style={{ flex: 1, marginTop: 10, minHeight: 100 }}>
+                    <View style={{ flex: 1, marginTop: 20}}>
+                      <View style={styles.divider} />
+                    </View>
+
+
+                    <View style={{ flex: 1, minHeight: 100 }}>
                         {loading ? (
                           <ActivityIndicator size="large" />
                         ) : error ? (
@@ -238,6 +242,7 @@ const styles = StyleSheet.create({
         flex: 1,
         marginVertical: Dimensions.get('window').height / 38,
         width: Dimensions.get('window').width,
+        paddingHorizontal: 32,
     },
     tabswitch: {
         marginTop: Dimensions.get('window').height / 40,
@@ -246,20 +251,24 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         width: Dimensions.get('window').width / 1.2,
     },
-    searchContainer: {
-        paddingHorizontal: 20,
-        marginTop: 10,
+    divider: {
+        height: 2,
+        backgroundColor: '#111c2d',
+        marginHorizontal: 20,
+        marginBottom: 16,
     },
     sortRow: {
         flexDirection: 'row',
-        paddingHorizontal: 20,
+        marginTop: -10,
     },
     sortButtonWrapper: {
         flex: 1,
-        marginHorizontal: 4,
     },
     error: {
         color: 'red',
         fontSize: 16,
+    },
+    scrollContainer: {
+        paddingBottom: 80,
     },
 });
