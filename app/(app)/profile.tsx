@@ -241,11 +241,16 @@ export default function Profile() {
                     }
                 </View>
             </View>
-            <View style={styles.deleteLater}>
-                <SecondaryButton title="Logout" color="#b58763" onPress={handleLogout}/>
-                <SecondaryButton title="Questionaire ändern" onPress={handleReset}/>
-            </View>
-        </ImageBackground>
+              <SecondaryButton
+                title="Questionaire ändern"
+                onPress={handleReset}
+              />
+              <SecondaryButton
+                title="Logout"
+                color="#b58763"
+                onPress={handleLogout}
+                style={{ marginTop: 100 }}
+              />
           </View>
       </CustomImageBackground>
     );
