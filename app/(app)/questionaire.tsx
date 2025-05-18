@@ -129,7 +129,7 @@ export default function Questionnaire() {
                              style={styles.infoBackground}>
                 <View style={styles.container}>
                     <Text style={styles.error}>Fehler: {errorMsg}</Text>
-                    <SecondaryButton title="Erneut versuchen" onPress={submitAll} />
+                    <SecondaryButton title="Erneut versuchen" onPress={submitAll}/>
                 </View>
             </ImageBackground>
         );
@@ -179,8 +179,12 @@ export default function Questionnaire() {
                         />
                     )}
 
-                    <View style={styles.buttons}>
-                        <SecondaryButton title="Zurück" onPress={handleBack} disabled={currentIndex === 0}/>
+                    <View style={styles.buttons}>{
+                        currentIndex !== 0 ?
+                            <SecondaryButton title="Zurück" onPress={handleBack} disabled={currentIndex === 0}/>
+                            :
+                            <Text style={styles.invisButton}>_</Text>
+                    }
                         <SecondaryButton title="Weiter" onPress={handleNext} disabled={!answers[q.id]}/>
                     </View>
 
@@ -232,7 +236,12 @@ const styles = StyleSheet.create({
         textAlign: 'center',
         marginTop: 12,
     },
+    invisButton: {
+        color: 'transparent',
+        paddingHorizontal: 60,
+    },
     buttons: {
+        marginTop: 10,
         flexDirection: 'row',
         justifyContent: 'space-around',
         gap: Dimensions.get('window').width / 8, //maybe delete
