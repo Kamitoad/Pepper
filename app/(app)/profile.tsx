@@ -21,6 +21,7 @@ import CustomImageBackground from '../../src/components/CustomImageBackground';
 import BackButton from "../../src/components/Navigation/BackButton";
 
 
+
 export default function Profile() {
     const [avatarUrl, setAvatarUrl] = useState(null);
     const [profileName, setProfileName] = useState<string | null>(null);
@@ -207,11 +208,10 @@ export default function Profile() {
                 <View style={styles.avatarSection}>
                     <TouchableOpacity onPress={pickImage} disabled={loading}>
                         <View style={styles.imageContainer}>
-                            {avatarUrl ? (
-                                <Image source={{uri: avatarUrl}} style={styles.avatar}/>
-                            ) : (
-                                <Text style={styles.avatarText}>No profile picture selected</Text>
-                            )}
+                            <Image
+                              source={avatarUrl ? { uri: avatarUrl } : require('../../src/assets/pbPlaceholder.png')}
+                              style={styles.avatar}
+                            />
 
                             {loading && (
                                 <ActivityIndicator size="small" color="#b58763" style={{marginTop: 10}}/>

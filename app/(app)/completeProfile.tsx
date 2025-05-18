@@ -141,11 +141,10 @@ export default function CompleteProfile() {
                 <Text variant="headlineSmall" style={textStyles.subtitle}>mit Google</Text>
                 <View style={styles.avatarSection}>
                     <View style={styles.imageContainer}>
-                        {avatarUrl ? (
-                            <Image source={{uri: avatarUrl}} style={styles.avatar}/>
-                        ) : (
-                            <Text style={styles.avatarText}>No profile picture selected</Text>
-                        )}
+                        <Image
+                          source={avatarUrl ? { uri: avatarUrl } : require('../../src/assets/pbPlaceholder.png')}
+                          style={styles.avatar}
+                        />
                     </View>
                     <View style={styles.buttonArea}>
                         <SecondaryButton title="Profilbild ändern" onPress={pickImage}/>
