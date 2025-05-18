@@ -1,6 +1,6 @@
 // app/calendar.tsx
 import React, {useCallback, useState, useEffect} from 'react';
-import {View, Text, ScrollView, ActivityIndicator, StyleSheet} from 'react-native';
+import {View, Text, ScrollView, ActivityIndicator, StyleSheet, TouchableOpacity, BackHandler, Platform} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useRouter, useLocalSearchParams, useFocusEffect} from 'expo-router';
 
@@ -24,6 +24,7 @@ import {
     saveThreadId
 } from '../../../src/services/weekplanner';
 import type {unifiedEvent} from '../../../src/models/unifiedEvent';
+import {Icon} from "react-native-paper";
 
 export default function CalendarPage() {
     const router = useRouter();
@@ -60,6 +61,22 @@ export default function CalendarPage() {
                 fetchCalendarAndGenerate(prompt || '');
             }
         }, [refresh, accessToken])
+    );
+
+    useFocusEffect(
+      useCallback(() => {
+          const onBackPress = () => {
+              if (editMode) {
+                  setEditMode(false);
+                  return true;
+              }
+              return false;
+          };
+
+          const sub = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+
+          return () => sub.remove();
+      }, [editMode])
     );
 
     // fetch Google calendars, events, tasks/habits, then generate plan
@@ -179,7 +196,7 @@ export default function CalendarPage() {
     }
 
     function onCreateNew() {
-        router.replace({ pathname: '/createWeekplan', params: { refresh: '1', prompt } });
+        router.push({ pathname: '/createWeekplan', params: { refresh: '1', prompt } });
     }
 
     if (loading) {
@@ -192,7 +209,12 @@ export default function CalendarPage() {
 
     return (
         <CustomImageBackground imageUrl="bg">
-            <BackButton />
+            {!editMode ? (
+                <BackButton />
+              ) : (
+                <BackButton onPress={() => setEditMode(false)} />
+            )}
+
             <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
                 {editMode ? (
                     <View style={!editResult && styles.editCenter}>
@@ -252,5 +274,11 @@ const styles = StyleSheet.create({
         right: 0,
         flexDirection: 'row',
         justifyContent: 'space-around'
-    }
+    },
+    button: {
+        position: 'absolute',
+        top: 20,
+        left: 10,
+        zIndex: 1000,
+    },
 });
