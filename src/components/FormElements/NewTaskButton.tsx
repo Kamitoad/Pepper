@@ -53,11 +53,12 @@ const styles = StyleSheet.create({
     wrapper: {
         width: SIZE + 6,
         height: SIZE + 6,
-        position: 'relative',
+        position: 'absolute',
+        bottom: 30,
+        right: 30,
         alignItems: 'center',
         justifyContent: 'center',
-        marginTop: 7,
-        alignSelf: 'center',
+        zIndex: 100,
     },
     shadow: {
         position: 'absolute',

@@ -57,9 +57,15 @@ export default function Login() {
                             }}/>}
                     />
                 </View>
-                <PrimaryButton title={"Los!"} onPress={() => console.log("skibidi")}/>
-                <SecondaryButton title={"Noch kein Account?"} onPress={() => console.log("swag")}/>
-                <GoogleAuth/>
+                <View style={{ marginBottom: 12 }}>
+                    <PrimaryButton title="Los!" onPress={() => console.log("skibidi")} />
+                </View>
+
+                <View style={{ marginBottom: 12 }}>
+                    <SecondaryButton title="Noch kein Account?" onPress={() => console.log("swag")} />
+                </View>
+
+                <GoogleAuth />
             </View>
         </ImageBackground>
     );

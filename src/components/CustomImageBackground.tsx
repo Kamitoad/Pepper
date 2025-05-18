@@ -15,7 +15,7 @@ export default function CustomImageBackground({children, imageUrl, darken = fals
   useEffect(() => {
     Animated.timing(overlayOpacity, {
       toValue: darken ? 1 : 0,
-      duration: 300, // Dauer des Übergangs in Millisekunden
+      duration: 300, // Duration of Fade in ms
       useNativeDriver: true,
     }).start();
   }, [darken]);

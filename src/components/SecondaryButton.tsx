@@ -58,7 +58,6 @@ export default function SecondaryButton({title = 'Hello', color = "#ecdfd8", onP
                         disabled={disabled}
                         labelStyle={textStyles.secondaryButtonFont}
                         style={{
-                            marginTop: 25,
                             alignSelf: 'center',
                             borderRadius: 22,
                             borderColor: '#111c2d',

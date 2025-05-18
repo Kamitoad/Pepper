@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import {
     View,
     StyleSheet,
@@ -18,6 +18,7 @@ import {router} from "expo-router";
 import TodoTask from "../../../src/components/TodoTasks";
 import SecondaryButton from "../../../src/components/SecondaryButton";
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
+import CustomImageBackground from "../../../src/components/CustomImageBackground";
 
 // Mapping for priority
 const priorityMap: Record<string, number> = {
@@ -27,16 +28,22 @@ const priorityMap: Record<string, number> = {
 };
 
 export default function TodoRead() {
-    const readTaskBool: boolean = true; // true = show tasks, false = show habits
     const [activeTab, setActiveTab] = useState<'aufgabe' | 'habit'>('aufgabe');
-    const [todos, setTodos] = useState<Task[]>([]);
+
+    const [tasks, setTasks] = useState<Task[]>([]);
+    const [habits, setHabits] = useState<Task[]>([]);
+    const [loadedTabs, setLoadedTabs] = useState<{ aufgabe: boolean; habit: boolean }>({
+        aufgabe: false,
+        habit: false,
+    });
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [prioSort, setPrioSort] = useState<boolean>(false);
     const [prioASC, setPrioASC] = useState<boolean>(true);
-    const [dueDateSort, setDueDateSort] = useState<boolean>(false);
+    const [dueDateSort, setDueDateSort] = useState<boolean>(true);
     const [dueDateASC, setDueDateASC] = useState<boolean>(true);
 
     const toAddTask = () => {
@@ -46,11 +53,32 @@ export default function TodoRead() {
         });
     }
 
+    const handleToggleStatus = (todoId: number, newStatus: boolean) => {
+        const updateList = (list: Task[]) =>
+          list.map(t => t.todoId === todoId ? { ...t, isDone: newStatus } : t);
+
+        if (activeTab === 'aufgabe') {
+            setTasks(prev => updateList(prev));
+        } else {
+            setHabits(prev => updateList(prev));
+        }
+    };
+
     useEffect(() => {
         const fetchTodos = async () => {
+            if (loadedTabs[activeTab]) return;
+
+            setLoading(true);
             try {
-                const data = readTaskBool ? await readTask() : await readHabit();
-                setTodos(data as Task[]);
+                if (activeTab === 'aufgabe') {
+                    const data = await readTask();
+                    setTasks(data);
+                } else {
+                    const data = await readHabit();
+                    setHabits(data);
+                }
+                setLoadedTabs(prev => ({ ...prev, [activeTab]: true }));
+                setError(null);
             } catch (err: any) {
                 setError(err.message);
             } finally {
@@ -58,7 +86,7 @@ export default function TodoRead() {
             }
         };
         fetchTodos();
-    }, []);
+    }, [activeTab]);
 
     function sortTodoPrio() {
         setPrioSort(true);
@@ -72,8 +100,10 @@ export default function TodoRead() {
     }
 
     // filter and sorting in the frondend
-    const displayedTodos = todos
-        .filter(todo =>
+    const displayedTodos = useMemo(() => {
+        const base = activeTab === 'aufgabe' ? tasks : habits;
+
+        return base        .filter(todo =>
             todo.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
             todo.description.toLowerCase().includes(searchQuery.toLowerCase())
         )
@@ -92,60 +122,40 @@ export default function TodoRead() {
             }
             return 0;
         });
+    }, [activeTab, tasks, habits, searchQuery, prioSort, prioASC, dueDateSort, dueDateASC]);
 
-    if (loading) {
-        return (
-            <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
-                <View style={styles.smallContainer}>
-                    <ActivityIndicator size="large" />
-                </View>
-            </ImageBackground>
-        );
-    }
+    const openTodos = displayedTodos.filter(todo => !todo.isDone);
+    const doneTodos = displayedTodos.filter(todo => todo.isDone);
 
-    if (error) {
-        return (
-            <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
-                <View style={styles.smallContainer}>
-                    <Text style={styles.error}>Fehler: {error}</Text>
-                </View>
-            </ImageBackground>
-        );
-    }
-
-    if (displayedTodos.length === 0) {
-        return (
-            <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
-                <View style={styles.smallContainer}>
-                    <Text>Keine anstehenden Aufgaben!</Text>
-                </View>
-            </ImageBackground>
-        );
-    }
+    const labels = {
+        aufgabe: { singular: 'Aufgabe', plural: 'Aufgaben' },
+        habit: { singular: 'Habit', plural: 'Habits' },
+    };
 
     return (
-        <ImageBackground source={require('../../../src/assets/bg.png')} style={styles.background}>
-            <ScrollView>
+      <CustomImageBackground imageUrl="bgLong" darken={activeTab === 'habit'}>
+          <BackButton />
+
+          <ScrollView contentContainerStyle={styles.scrollContainer}>
                 <View style={styles.container}>
                     <View>
-                        <BackButton />
                         <Text variant="headlineLarge" style={textStyles.title}>Todos</Text>
                     </View>
 
                     <View style={styles.tabswitch}>
-                        <TabSwitch active={activeTab} onChange={setActiveTab} />
+                        <TabSwitch active={activeTab} onChange={setActiveTab} plural />
                     </View>
 
-                    {/* Suchfeld */}
-                    <View style={styles.searchContainer}>
+                    <Text style={textStyles.label}>Sortieren:</Text>
+
+                    <View>
                         <CustomInputfield
-                            placeholder="Titel oder Beschreibung"
+                            placeholder="Suche Titel oder Beschreibung"
                             value={searchQuery}
                             onChangeText={setSearchQuery}
                         />
                     </View>
 
-                    {/* Sortier-Buttons */}
                     <View style={styles.sortRow}>
                         <View style={styles.sortButtonWrapper}>
                             <SecondaryButton
@@ -164,8 +174,8 @@ export default function TodoRead() {
                                 onPress={sortTodoDueDate}
                                 title={
                                     dueDateSort
-                                        ? `Due Date ${dueDateASC ? '▲' : '▼'}`
-                                        : 'Due Date'
+                                        ? `Fälligkeit ${dueDateASC ? '▲' : '▼'}`
+                                        : 'Fälligkeit'
                                 }
                                 paddingX={0}
                                 color={dueDateSort ? '#b58763' : '#ecdfd8'}
@@ -173,14 +183,49 @@ export default function TodoRead() {
                         </View>
                     </View>
 
-                    <View style={{ flex: 1, marginTop: 10 }}>
-                        <TodoTask taskData={displayedTodos} />
-                    </View>
+                    <View style={{ flex: 1, minHeight: 100 }}>
+                        {loading ? (
+                          <ActivityIndicator size="large" />
+                        ) : error ? (
+                          <Text style={styles.error}>Fehler: {error}</Text>
+                        ) : !loadedTabs[activeTab] ? (
+                          null
+                        ) : displayedTodos.length === 0 ? (
+                          <Text style={{ textAlign: 'center', marginTop: 20 }}>
+                              Keine {activeTab === 'habit' ? 'Gewohnheiten' : 'Aufgaben'} gefunden.
+                          </Text>
+                        ) : (
+                          <>
+                              {openTodos.length > 0 && (
+                                <>
+                                    <View style={{ marginBottom: 18, marginTop: 24 }}>
+                                        <View style={styles.divider} />
+                                        <Text style={textStyles.heading2}>
+                                            Offene {labels[activeTab].plural}
+                                        </Text>
+                                    </View>
+                                    <TodoTask taskData={openTodos} onToggle={handleToggleStatus} />
+                                </>
+                              )}
 
-                    <NewTaskButton onPress={toAddTask} />
+                              {doneTodos.length > 0 && (
+                                <>
+                                    <View style={{ marginBottom: 18, marginTop: 24 }}>
+                                        <View style={styles.divider} />
+                                        <Text style={textStyles.heading2}>
+                                            Erledigte {labels[activeTab].plural}
+                                        </Text>
+                                    </View>
+                                    <TodoTask taskData={doneTodos} onToggle={handleToggleStatus} />
+                                </>
+                              )}
+                          </>
+                        )}
+                    </View>
                 </View>
             </ScrollView>
-        </ImageBackground>
+          <NewTaskButton onPress={toAddTask} />
+      </CustomImageBackground>
     );
 }
 
@@ -200,6 +245,7 @@ const styles = StyleSheet.create({
         flex: 1,
         marginVertical: Dimensions.get('window').height / 38,
         width: Dimensions.get('window').width,
+        paddingHorizontal: 32,
     },
     tabswitch: {
         marginTop: Dimensions.get('window').height / 40,
@@ -208,20 +254,24 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         width: Dimensions.get('window').width / 1.2,
     },
-    searchContainer: {
-        paddingHorizontal: 20,
-        marginTop: 10,
+    divider: {
+        height: 2,
+        backgroundColor: '#111c2d',
+        marginHorizontal: 20,
+        marginBottom: 16,
     },
     sortRow: {
         flexDirection: 'row',
-        paddingHorizontal: 20,
+        marginTop: -10,
     },
     sortButtonWrapper: {
         flex: 1,
-        marginHorizontal: 4,
     },
     error: {
         color: 'red',
         fontSize: 16,
+    },
+    scrollContainer: {
+        paddingBottom: 80,
     },
 });
