@@ -195,16 +195,21 @@ export default function CalendarPage() {
             <BackButton />
             <ScrollView style={styles.scroll} contentContainerStyle={styles.container}>
                 {editMode ? (
-                    <View style={styles.editCenter}>
+                    <View style={!editResult && styles.editCenter}>
+                        {editResult && <WeeklyPlanDisplay plan={editResult} />}
                         <Text style={styles.editLabel}>Was möchtest du ändern?</Text>
                         <CustomInputfield
-                            placeholder="Änderungs-Prompt"
-                            value={editPrompt}
-                            onChangeText={setEditPrompt}
-                            multiline
-                            style={styles.editInput}
+                          placeholder="Änderungs-Prompt"
+                          value={editPrompt}
+                          onChangeText={setEditPrompt}
+                          multiline
+                          style={styles.editInput}
                         />
-                        {editResult && <WeeklyPlanDisplay plan={editResult} />}
+                        {editResult &&
+                          <View style={{ marginBottom: 60 }}>
+                              <SecondaryButton  title="Bearbeiten" onPress={onStartEdit} />
+                          </View>
+                        }
                         <ConfirmButton onPress={editResult ? onSaveEdit : onStartEdit} />
                     </View>
                 ) : (
@@ -237,7 +242,7 @@ const styles = StyleSheet.create({
     center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     editCenter: { paddingTop: 100 },
     editLabel: { fontSize: 20, fontWeight: '600', color: '#111c2d', marginBottom: 16, textAlign: 'center' },
-    editInput: { minHeight: 100, marginBottom: 24, textAlignVertical: 'top' },
+    editInput: { minHeight: 100, textAlignVertical: 'top' },
     infoText: { textAlign: 'center', color: '#888', marginVertical: 16 },
     error: { color: 'red', textAlign: 'center', marginTop: 16 },
     fabContainer: {
