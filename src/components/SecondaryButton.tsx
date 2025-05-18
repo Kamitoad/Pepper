@@ -1,12 +1,27 @@
-import React, {useRef} from 'react';
-import {Animated, StyleSheet} from 'react-native';
-import {Button} from 'react-native-paper';
-import {textStyles} from "../styles/fontStyles";
+import React, { useRef } from 'react';
+import { Animated, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { Button } from 'react-native-paper';
+import { textStyles } from "../styles/fontStyles";
 
-let paddingHorizontal: number;
-export default function SecondaryButton({title = 'Hello', color = "#ecdfd8", onPress, paddingX = 0, disabled = false}) {
+interface SecondaryButtonProps {
+    title?: string;
+    color?: string;
+    onPress: () => void;
+    paddingX?: number;
+    disabled?: boolean;
+    style?: StyleProp<ViewStyle>;
+}
+
+export default function SecondaryButton(
+  {
+      title = 'Hello',
+      color = "#ecdfd8",
+      onPress,
+      paddingX = 0,
+      disabled = false,
+      style,
+  }: SecondaryButtonProps) {
     const scale = useRef(new Animated.Value(1)).current;
-    paddingHorizontal = paddingX;
 
     const onPressIn = () => {
         Animated.spring(scale, {
@@ -27,53 +42,30 @@ export default function SecondaryButton({title = 'Hello', color = "#ecdfd8", onP
     };
 
     return (
-        <Animated.View style={{transform: [{scale}]}}>
-            {
-                title === '<' ?
-                    <Button
-                        mode="contained"
-                        disabled={disabled}
-                        labelStyle={{
-                            fontSize: 64,
-                            lineHeight: 68,
-                            color: '#111c2d',
-                            fontWeight: 'bold',
-                            fontFamily: 'Roboto',
-                        }}
-                        style={{
-                            alignSelf: 'center',
-                            borderStyle: 'solid',
-                            backgroundColor: 'transparent',
-                            paddingVertical: 6,
-                            paddingHorizontal: paddingHorizontal,
-                        }}
-                        onPressIn={onPressIn}
-                        onPressOut={onPressOut}
-                    >
-                        {title}
-                    </Button>
-                    :
-                    <Button
-                        mode="contained"
-                        disabled={disabled}
-                        labelStyle={textStyles.secondaryButtonFont}
-                        style={{
-                            alignSelf: 'center',
-                            borderRadius: 22,
-                            borderColor: '#111c2d',
-                            borderWidth: 3.5,
-                            borderBottomWidth: 10,
-                            borderStyle: 'solid',
-                            backgroundColor: color,
-                            paddingVertical: 6,
-                            paddingHorizontal: paddingHorizontal,
-                        }}
-                        onPressIn={onPressIn}
-                        onPressOut={onPressOut}
-                    >
-                        {title}
-                    </Button>
-            }
-        </Animated.View>
+      <Animated.View style={{ transform: [{ scale }] }}>
+          <Button
+            mode="contained"
+            disabled={disabled}
+            labelStyle={textStyles.secondaryButtonFont}
+            style={[
+                {
+                    alignSelf: 'center',
+                    borderRadius: 22,
+                    borderColor: '#111c2d',
+                    borderWidth: 3.5,
+                    borderBottomWidth: 10,
+                    borderStyle: 'solid',
+                    backgroundColor: color,
+                    paddingVertical: 6,
+                    paddingHorizontal: paddingX,
+                },
+                style,
+            ]}
+            onPressIn={onPressIn}
+            onPressOut={onPressOut}
+          >
+              {title}
+          </Button>
+      </Animated.View>
     );
 }
