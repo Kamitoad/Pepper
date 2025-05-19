@@ -15,6 +15,7 @@ export default function Login() {
                 <Text variant="headlineMedium" style={textStyles.title}>Login</Text>
                 <View style={styles.inputs}>
                     <TextInput
+                        disabled
                         value=""
                         style={styles.input}
                         mode="outlined"
@@ -27,15 +28,17 @@ export default function Login() {
                             icon="email"
                             color="#111c2d"
                             size={58}
+                            disabled
                             style={{
                                 backgroundColor: "#b58763",
                                 borderStyle: 'solid',
                                 borderWidth: 4,
-                                borderColor: "#111c2d",
+                                borderColor: "#999999",
                                 borderRadius: 20,
                             }}/>}
                     />
                     <TextInput
+                        disabled
                         value=""
                         style={styles.input}
                         mode="outlined"
@@ -45,6 +48,7 @@ export default function Login() {
                         activeOutlineColor='#617782'
                         outlineStyle={styles.inputOutline}
                         left={<TextInput.Icon
+                            disabled
                             icon="lock"
                             color="#111c2d"
                             size={58}
@@ -52,17 +56,17 @@ export default function Login() {
                                 backgroundColor: "#b58763",
                                 borderStyle: 'solid',
                                 borderWidth: 4,
-                                borderColor: "#111c2d",
+                                borderColor: "#999999",
                                 borderRadius: 20,
                             }}/>}
                     />
                 </View>
                 <View style={{ marginBottom: 12 }}>
-                    <PrimaryButton title="Los!" onPress={() => console.log("skibidi")} />
+                    <PrimaryButton title="Los!" onPress={() => console.log("skibidi")} disabled />
                 </View>
 
                 <View style={{ marginBottom: 12 }}>
-                    <SecondaryButton title="Noch kein Account?" onPress={() => console.log("swag")} />
+                    <SecondaryButton title="Noch kein Account?" onPress={() => console.log("swag")} disabled />
                 </View>
 
                 <GoogleAuth />
