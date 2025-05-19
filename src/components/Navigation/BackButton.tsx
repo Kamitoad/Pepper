@@ -1,25 +1,28 @@
 import React from 'react';
-import {TouchableOpacity, StyleSheet} from 'react-native';
-import {useRouter} from 'expo-router';
-import {Icon} from "react-native-paper";
+import { TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Icon } from 'react-native-paper';
+
+interface Props {
+  onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+  iconSize?: number;
+}
 
 export default function BackButton(
   {
+    onPress,
     style = {},
-    iconSize = 40,
-  }: {
-    style?: object;
-    iconSize?: number;
-    imageSource?: any;
-  }) {
+    iconSize = 60
+  }: Props) {
   const router = useRouter();
 
   return (
     <TouchableOpacity
-      onPress={() => router.back()}
+      onPress={onPress ?? (() => router.back())}
       style={[styles.button, style]}
     >
-      <Icon source="arrow-left" size={60} color="#000" />
+      <Icon source="arrow-left" size={iconSize} color="#000" />
     </TouchableOpacity>
   );
 }
