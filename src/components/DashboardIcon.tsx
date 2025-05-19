@@ -2,7 +2,7 @@ import React, {useEffect, useRef} from 'react';
 import {Animated, Image, StyleSheet} from 'react-native';
 import {Button} from 'react-native-paper';
 
-export default function DashboardIcon({imageUrl, onPress}) {
+export default function DashboardIcon({imageUrl, onPress, disabled = false}) {
     const scale = useRef(new Animated.Value(1)).current;
     const images = {
         todo: require('../assets/todo.png'),
@@ -36,8 +36,11 @@ export default function DashboardIcon({imageUrl, onPress}) {
             <Button
                 mode="contained"
                 onPress={() => console.log('Logging in')}
-                style={styles.dashboardIcon}
-                onPressIn={onPressIn}
+                disabled={disabled}
+                style={[
+                    styles.dashboardIcon,
+                    disabled && styles.disabledButton
+                ]}                onPressIn={onPressIn}
                 onPressOut={onPressOut}
             >
                 <Image source={image}></Image>
@@ -56,5 +59,8 @@ const styles = StyleSheet.create({
         borderStyle: 'solid',
         borderColor: '#111c2d',
         borderWidth: 5,
+    },
+    disabledButton: {
+        backgroundColor: '#a0a0a0'
     },
 });

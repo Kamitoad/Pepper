@@ -35,8 +35,8 @@ export default function Index() {
             <View style={styles.container}>
                 <DashboardIcon imageUrl="todo" onPress={sendToTodoRead} />
                 <DashboardIcon imageUrl="calender" onPress={sendToWeekplanner} />
-                <DashboardIcon imageUrl="apple" onPress={sendToProfile} />
-                <DashboardIcon imageUrl="controller" onPress={sendToProfile} />
+                <DashboardIcon imageUrl="apple" onPress={sendToProfile} disabled />
+                <DashboardIcon imageUrl="controller" onPress={sendToProfile} disabled />
             </View>
             <View style={styles.profileButton}>
                 <SecondaryButton title="Profil" onPress={sendToProfile}/>
