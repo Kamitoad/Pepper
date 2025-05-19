@@ -1,0 +1,17 @@
+import {todoType, repeatType} from './todoTypes'
+
+export interface Habit {
+    todoId?: number;
+    title: string;
+    description?: string;
+    type: todoType;
+    dueDate: string;
+    isDone: boolean;
+    isPlanableByAI: boolean;
+    profileId: string;
+    repeatType: repeatType;
+    duration: number,
+    interval?: number;
+    startDate?: string;
+    endDate?: string;
+}

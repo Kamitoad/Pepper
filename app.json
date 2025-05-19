@@ -1,4 +1,38 @@
 {
-  "name": "ip2_fimmen_hofman_moustafa_sauer",
-  "slug": "ip2_fimmen_hofman_moustafa_sauer"
+  "expo": {
+    "name": "pepper2",
+    "icon": "./src/assets/new_logo.png",
+    "slug": "pepper2",
+    "scheme": "pepper2",
+    "android": {
+      "package": "com.leonfs0412.pepper"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "splash": {
+      "image": "./src/assets/new_logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#111c2d"
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25"
+          }
+        }
+      ],
+      [
+        "@react-native-google-signin/google-signin"
+      ],
+   "@react-native-community/datetimepicker",
+
+      "expo-router"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c5d5504c-f602-4c4a-acff-4e6f8fedd4d5"
+      }
+    }
+  }
 }
