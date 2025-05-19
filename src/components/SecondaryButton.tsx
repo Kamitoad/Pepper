@@ -43,29 +43,39 @@ export default function SecondaryButton(
 
     return (
       <Animated.View style={{ transform: [{ scale }] }}>
-          <Button
-            mode="contained"
-            disabled={disabled}
-            labelStyle={textStyles.secondaryButtonFont}
-            style={[
-                {
-                    alignSelf: 'center',
-                    borderRadius: 22,
-                    borderColor: '#111c2d',
-                    borderWidth: 3.5,
-                    borderBottomWidth: 10,
-                    borderStyle: 'solid',
-                    backgroundColor: color,
-                    paddingVertical: 6,
-                    paddingHorizontal: paddingX,
-                },
-                style,
-            ]}
-            onPressIn={onPressIn}
-            onPressOut={onPressOut}
-          >
-              {title}
-          </Button>
+        <Button
+          mode="contained"
+          disabled={disabled}
+          labelStyle={[
+            textStyles.secondaryButtonFont,
+            disabled && { color: '#7a7a7a' } // Textfarbe ausgrauen
+          ]}
+          style={[
+            styles.button,
+            {
+              backgroundColor: disabled ? '#c0c0c0' : color,
+              borderColor: disabled ? '#a0a0a0' : '#111c2d',
+              paddingHorizontal: paddingX,
+            },
+            style,
+          ]}
+          onPressIn={onPressIn}
+          onPressOut={onPressOut}
+        >
+          {title}
+        </Button>
       </Animated.View>
     );
 }
+
+const styles = StyleSheet.create({
+  button: {
+    alignSelf: 'center',
+    borderRadius: 22,
+    borderColor: '#111c2d',
+    borderWidth: 3.5,
+    borderBottomWidth: 10,
+    borderStyle: 'solid',
+    paddingVertical: 6,
+  },
+});

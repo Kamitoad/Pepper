@@ -23,7 +23,7 @@ export default function AnimatedPrimaryButton({ title, onPress, disabled = false
             ])
         );
 
-        pulse.start();
+        !disabled && pulse.start();
         return () => pulse.stop();
     }, [pulseScale]);
 
@@ -50,11 +50,18 @@ export default function AnimatedPrimaryButton({ title, onPress, disabled = false
     return (
         <Animated.View style={{ transform: [{ scale: combinedScale }] }}>
             <Button
-                mode="contained"
-                onPressIn={onPressIn}
-                onPressOut={onPressOut}
-                labelStyle={textStyles.primaryButtonFont}
-                style={styles.primaryButton}
+              disabled={disabled}
+              mode="contained"
+              onPressIn={onPressIn}
+              onPressOut={onPressOut}
+              labelStyle={[
+                  textStyles.primaryButtonFont,
+                  disabled && { color: '#7a7a7a' } // ausgegrauter Text
+              ]}
+              style={[
+                  styles.primaryButton,
+                  disabled && styles.disabledButton
+              ]}
             >
                 {title}
             </Button>
@@ -74,5 +81,9 @@ const styles = StyleSheet.create({
         borderColor: '#111c2d',
         backgroundColor: '#617782',
         paddingVertical: 16,
+    },
+    disabledButton: {
+        backgroundColor: '#a0a0a0',
+        borderColor: '#999999',
     },
 });
