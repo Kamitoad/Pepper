@@ -16,6 +16,7 @@ import {Question} from "../../src/models/question";
 import {textStyles, bigHighlightedText} from "../../src/styles/fontStyles";
 import SecondaryButton from "../../src/components/SecondaryButton";
 import SelectButton from "../../src/components/SelectButton";
+import CustomInputfield from "../../src/components/FormElements/CustomInputfield";
 
 
 export default function Questionnaire() {
@@ -169,14 +170,15 @@ export default function Questionnaire() {
                                 }}/>
                         ))
                     ) : (
-                        <TextInput
-                            style={styles.input}
-                            value={currentAnswer}
-                            placeholder="Deine Antwort"
-                            onChangeText={text =>
-                                setAnswers(prev => ({...prev, [q.id]: text}))
-                            }
-                        />
+                      <CustomInputfield
+                        placeholder="Deine Antwort"
+                        value={currentAnswer}
+                        onChangeText={text =>
+                          setAnswers(prev => ({...prev, [q.id]: text}))
+                        }                        multiline
+                        numberOfLines={4}
+                        style={{minHeight: 100, textAlignVertical: 'top'}}
+                      />
                     )}
 
                     <View style={styles.buttons}>{
@@ -252,6 +254,8 @@ const styles = StyleSheet.create({
         borderColor: '#111c2d',
         backgroundColor: '#ecdfd8',
         borderRadius: 30,
+        borderTopLeftRadius: 30,
+        borderTopRightRadius: 30,
         fontWeight: 'bold',
         fontFamily: 'serif',
         padding: 20,
