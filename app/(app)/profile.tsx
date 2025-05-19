@@ -17,6 +17,9 @@ import {supabase} from "../../src/utils/supabase";
 import React, {useEffect, useState} from "react";
 import * as ImagePicker from "expo-image-picker";
 import * as FileSystem from 'expo-file-system';
+import CustomImageBackground from '../../src/components/CustomImageBackground';
+import BackButton from "../../src/components/Navigation/BackButton";
+
 
 
 export default function Profile() {
@@ -194,24 +197,21 @@ export default function Profile() {
     };
 
     return (
-        <ImageBackground
-            source={require('../../src/assets/profile_bg_long.png')}
-            style={styles.background}
-        >
-            <View style={styles.header}>
-                <SecondaryButton title="<" onPress={router.back}/>
-                <Text variant="headlineMedium" style={textStyles.title}>Profile</Text>
+      <CustomImageBackground imageUrl="bgLong">
+
+          <BackButton />
+          <View style={styles.container}>
+                <Text variant="headlineLarge"
+                      style={textStyles.title}>Profil</Text>
                 <Text variant="headlineLarge" style={styles.invisText}>_</Text>
-            </View>
             <View style={styles.userDetails}>
                 <View style={styles.avatarSection}>
                     <TouchableOpacity onPress={pickImage} disabled={loading}>
                         <View style={styles.imageContainer}>
-                            {avatarUrl ? (
-                                <Image source={{uri: avatarUrl}} style={styles.avatar}/>
-                            ) : (
-                                <Text style={styles.avatarText}>No profile picture selected</Text>
-                            )}
+                            <Image
+                              source={avatarUrl ? { uri: avatarUrl } : require('../../src/assets/pbPlaceholder.png')}
+                              style={styles.avatar}
+                            />
 
                             {loading && (
                                 <ActivityIndicator size="small" color="#b58763" style={{marginTop: 10}}/>
@@ -241,11 +241,18 @@ export default function Profile() {
                     }
                 </View>
             </View>
-            <View style={styles.deleteLater}>
-                <SecondaryButton title="Logout" color="#b58763" onPress={handleLogout}/>
-                <SecondaryButton title="Questionaire ändern" onPress={handleReset}/>
-            </View>
-        </ImageBackground>
+              <SecondaryButton
+                title="Questionaire ändern"
+                onPress={handleReset}
+              />
+              <SecondaryButton
+                title="Logout"
+                color="#b58763"
+                onPress={handleLogout}
+                style={{ marginTop: 100 }}
+              />
+          </View>
+      </CustomImageBackground>
     );
 }
 
@@ -338,5 +345,9 @@ const styles = StyleSheet.create({
         alignItems: 'flex-end',
         justifyContent: 'space-between',
         gap: 20,
+    },
+    container: {
+        flex: 1,
+        paddingHorizontal: 32,
     },
 });
