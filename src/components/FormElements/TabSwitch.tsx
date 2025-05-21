@@ -7,16 +7,24 @@ interface Props {
   plural?: boolean;
 }
 
-export default function TabSwitch({ active, onChange, plural = false }: Readonly<Props>) {
+export default function TabSwitch({
+  active,
+  onChange,
+  plural = false,
+}: Readonly<Props>) {
   return (
     <View style={styles.container}>
-      {['aufgabe', 'habit'].map((tab) => {
+      {['aufgabe', 'habit'].map(tab => {
         const isActive = active === tab;
 
         const label =
           tab === 'aufgabe'
-            ? plural ? 'Aufgaben' : 'Aufgabe'
-            : plural ? 'Habits' : 'Habit';
+            ? plural
+              ? 'Aufgaben'
+              : 'Aufgabe'
+            : plural
+              ? 'Habits'
+              : 'Habit';
 
         return (
           <TouchableOpacity

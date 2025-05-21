@@ -1,11 +1,16 @@
 const { defineConfig } = require('eslint/config');
-const expoConfig = require('eslint-config-expo/flat');
-const eslintPluginPrettierRecommended = require('eslint-plugin-prettier/recommended');
+const expo = require('eslint-config-expo/flat');
+const prettier = require('eslint-plugin-prettier/recommended');
 
 module.exports = defineConfig([
-  expoConfig,
-  eslintPluginPrettierRecommended,
+  expo,
+  prettier,
   {
-    ignores: ['dist/*', '.expo/*', 'node_modules/*'],
+    ignores: ['dist/', './expo'],
+    rules: {
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      'react/react-in-jsx-scope': 'off',
+      'prettier/prettier': 'warn',
+    },
   },
 ]);

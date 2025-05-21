@@ -1,5 +1,5 @@
 import React from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 interface Props {
   options: string[];
@@ -7,17 +7,18 @@ interface Props {
   onSelect?: (value: string) => void;
 }
 
-export default function OptionPickerButtonGroup({options, selected, onSelect}: Readonly<Props>) {
+export default function OptionPickerButtonGroup({
+  options,
+  selected,
+  onSelect,
+}: Readonly<Props>) {
   return (
     <View style={styles.group}>
-      {options.map((option) => (
+      {options.map(option => (
         <TouchableOpacity
           key={option}
           onPress={() => onSelect(option)}
-          style={[
-            styles.button,
-            selected === option && styles.buttonActive,
-          ]}
+          style={[styles.button, selected === option && styles.buttonActive]}
         >
           <Text style={selected === option ? styles.textActive : styles.text}>
             {option.charAt(0).toUpperCase() + option.slice(1)}

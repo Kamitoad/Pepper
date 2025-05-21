@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import {Animated, Pressable, StyleSheet, Text, View} from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface Props {
   label: string;
@@ -7,7 +7,11 @@ interface Props {
   onToggle: (val: boolean) => void;
 }
 
-export default function CustomBooleanSwitchRow({ label, value, onToggle }: Readonly<Props>) {
+export default function CustomBooleanSwitchRow({
+  label,
+  value,
+  onToggle,
+}: Readonly<Props>) {
   const anim = useRef(new Animated.Value(value ? 1 : 0)).current;
   const pressScale = useRef(new Animated.Value(1)).current;
 
@@ -57,10 +61,7 @@ export default function CustomBooleanSwitchRow({ label, value, onToggle }: Reado
             style={[
               styles.switchThumb,
               {
-                transform: [
-                  { translateX },
-                  { scale: pressScale },
-                ],
+                transform: [{ translateX }, { scale: pressScale }],
               },
             ]}
           />
