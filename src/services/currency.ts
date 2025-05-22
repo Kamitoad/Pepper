@@ -31,7 +31,6 @@ function getDueDateFactor(dueDateString: string): number {
     return 0;
   }
 
-  // Datum ohne Uhrzeit
   const today = new Date();
   const todayDate = new Date(
     today.getFullYear(),

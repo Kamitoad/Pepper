@@ -66,8 +66,6 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
 
     try {
       await doneTodo(task.todoId, newStatus);
-
-      console.log(await addTodoCurrency(task));
     } catch (err) {
       console.error('Fehler beim toggeln:', err);
       onToggle?.(task.todoId, task.isDone);
@@ -75,7 +73,6 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
   };
 
   const holdTask = (todoId: any) => {
-    console.log('i was hold uwu');
     router.push({ pathname: './todoForm', params: { todoId: String(todoId) } });
   };
 
