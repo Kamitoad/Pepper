@@ -57,20 +57,24 @@ export async function addTodoCurrency(task: Task): Promise<Task> {
     throw new Error('Nicht authentifiziert');
   }
 
+  // calculates the needed factors for the currency
   const prioFactor: number = getPriorityFactor(task.priority);
   const durationFactor: number = getDurationFactor(task.duration);
   const dueDateFactor: number = getDueDateFactor(task.dueDate);
 
+  // adds and rounds the factors together
   const factor: number = Number(
     (prioFactor + durationFactor + dueDateFactor).toFixed(2),
   );
 
   let addCurrencyAmount: number = Math.round(100 * factor);
 
+  // if the task was done and is now not done, the currency gets substracted
   if (task.isDone) {
     addCurrencyAmount = addCurrencyAmount * -1;
   }
 
+  // checks if the user already has a row, for this type of currency
   const { data, error } = await supabase
     .from('userCurrency')
     .select('*')
@@ -86,6 +90,7 @@ export async function addTodoCurrency(task: Task): Promise<Task> {
   }
 
   if (data === undefined || data.length === 0) {
+    // if user does not have the row in the database
     const { data, error } = await supabase.from('userCurrency').insert({
       profileId: user.id,
       currencyId: 1,
@@ -97,6 +102,7 @@ export async function addTodoCurrency(task: Task): Promise<Task> {
       return;
     }
   } else {
+    // user has the row in the database, amount gets added to currentamount
     const { data, error } = await supabase
       .from('userCurrency')
       .update({
