@@ -9,8 +9,6 @@ function getDurationFactor(durationMinutes: number): number {
 }
 
 function getPriorityFactor(priority): number {
-  console.log('priority' + priority);
-
   switch (priority) {
     case 'easy':
       return 1;
@@ -63,12 +61,15 @@ export async function addTodoCurrency(task: Task): Promise<Task> {
   const durationFactor: number = getDurationFactor(task.duration);
   const dueDateFactor: number = getDueDateFactor(task.dueDate);
 
-  const factor: number = prioFactor + durationFactor + dueDateFactor;
+  const factor: number = Number(
+    (prioFactor + durationFactor + dueDateFactor).toFixed(2),
+  );
 
-  const addCurrencyAmount: number = 100 * factor;
+  let addCurrencyAmount: number = Math.round(100 * factor);
 
-  console.log('factor' + factor);
-  console.log('currencyAmount' + addCurrencyAmount);
+  if (task.isDone) {
+    addCurrencyAmount = addCurrencyAmount * -1;
+  }
 
   const { data, error } = await supabase
     .from('userCurrency')
@@ -78,9 +79,13 @@ export async function addTodoCurrency(task: Task): Promise<Task> {
 
   if (error) throw error;
 
-  const currAmount: number = data[0].amount;
+  let currAmount: number = 0;
 
-  if (data === undefined) {
+  if (data !== undefined && data !== null && data.length > 0) {
+    currAmount = data[0].amount;
+  }
+
+  if (data === undefined || data.length === 0) {
     const { data, error } = await supabase.from('userCurrency').insert({
       profileId: user.id,
       currencyId: 1,
@@ -92,8 +97,6 @@ export async function addTodoCurrency(task: Task): Promise<Task> {
       return;
     }
   } else {
-    console.log(currAmount);
-
     const { data, error } = await supabase
       .from('userCurrency')
       .update({
