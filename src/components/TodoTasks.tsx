@@ -66,6 +66,7 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
 
     try {
       await doneTodo(task.todoId, newStatus);
+      await addTodoCurrency(task);
     } catch (err) {
       console.error('Fehler beim toggeln:', err);
       onToggle?.(task.todoId, task.isDone);
