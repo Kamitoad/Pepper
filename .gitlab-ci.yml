@@ -10,10 +10,11 @@ test_app:
   script:
     - echo "[Test] Installing dependencies"
     - npm ci
-    - echo "[Test] ESLint placeholder"
+    - npm run lint
     # später: npm run lint
     - echo "[Test] TypeScript check"
     - echo "[Test] Unit tests placeholder"
+    - npm run test
   artifacts:
     when: always
     paths:
