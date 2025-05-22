@@ -12,6 +12,8 @@ import { Task } from '../models/Task';
 import { router } from 'expo-router';
 
 import { doneTodo } from '../services/Todos';
+import { addTodoCurrency } from '../services/currency';
+
 
 interface Props {
   taskData: Task[];
@@ -65,6 +67,9 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
 
     try {
       await doneTodo(task.todoId, newStatus);
+
+      console.log(await addTodoCurrency(task));
+
     } catch (err) {
       console.error('Fehler beim toggeln:', err);
       onToggle?.(task.todoId, task.isDone);
