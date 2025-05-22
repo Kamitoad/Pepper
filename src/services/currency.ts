@@ -22,7 +22,7 @@ function getPriorityFactor(priority): number {
       return 2;
       break;
     default:
-      return 0; // Fallback
+      return 1; // Fallback
   }
 }
 
@@ -80,7 +80,7 @@ export async function addTodoCurrency(task: Task): Promise<Task> {
 
   const currAmount: number = data[0].amount;
 
-  if (data == undefined) {
+  if (data === undefined) {
     const { data, error } = await supabase.from('userCurrency').insert({
       profileId: user.id,
       currencyId: 1,
