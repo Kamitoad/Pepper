@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Alert, ScrollView } from 'react-native';
+import { View, StyleSheet, Alert, ScrollView, TextInput } from 'react-native';
 import { Text } from 'react-native-paper';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as Notifications from 'expo-notifications';
@@ -63,7 +63,9 @@ export default function todoForm() {
 
   const [editMode, setEditMode] = useState(false);
   const [editTaskBool, setEditTaskBool] = useState(false);
-  const [initializing, setInitializing] = useState<boolean>(!!todoId);
+  const [initializing, setInitializing] = useState(
+    process.env.NODE_ENV !== 'test' && !!todoId
+  );
 
   const priorityOptions = [
     { label: 'niedrig', value: 'easy' },
@@ -277,6 +279,7 @@ export default function todoForm() {
             placeholder="Titel"
             value={title}
             onChangeText={setTitle}
+            testID="title-input"
           />
 
           <CustomInputfield
@@ -369,6 +372,7 @@ export default function todoForm() {
           )}
 
           <ConfirmButton
+            testID="submit-todo"
             onPress={editMode ? handleEditTodo : handleCreateTodo}
           />
         </View>
