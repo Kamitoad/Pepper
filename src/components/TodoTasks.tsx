@@ -72,7 +72,6 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
   };
 
   const holdTask = (todoId: any) => {
-    console.log('i was hold uwu');
     router.push({ pathname: './todoForm', params: { todoId: String(todoId) } });
   };
 

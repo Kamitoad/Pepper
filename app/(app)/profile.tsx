@@ -253,7 +253,7 @@ export default function Profile() {
             )}
           </View>
         </View>
-        <SecondaryButton title="Questionaire ändern" onPress={handleReset} />
+        <SecondaryButton title="Kennenlernbogen ändern" onPress={handleReset} />
         <SecondaryButton
           title="Logout"
           color="#b58763"
