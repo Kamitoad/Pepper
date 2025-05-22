@@ -19,6 +19,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system';
 import CustomImageBackground from '../../src/components/CustomImageBackground';
 import BackButton from '../../src/components/Navigation/BackButton';
+import CurrencyDisplay from '../../src/components/CurrencyDisplay';
 
 export default function Profile() {
   const [avatarUrl, setAvatarUrl] = useState(null);
@@ -229,6 +230,7 @@ export default function Profile() {
             <Text variant="bodyMedium" style={styles.email}>
               {session?.user?.email}
             </Text>
+
             {!isEditingName ? (
               <Text
                 onPress={() => {
@@ -251,6 +253,8 @@ export default function Profile() {
                 onBlur={handleNameChange}
               />
             )}
+            <CurrencyDisplay currencyId={1} />
+
           </View>
         </View>
         <SecondaryButton title="Questionaire ändern" onPress={handleReset} />

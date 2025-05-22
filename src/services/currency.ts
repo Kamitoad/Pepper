@@ -118,3 +118,24 @@ export async function addTodoCurrency(task: Task): Promise<Task> {
 
   return data[0];
 }
+
+export async function getCurrency(currencyType: number) {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    throw new Error('Nicht authentifiziert');
+  }
+
+  const { data, error } = await supabase
+    .from('userCurrency')
+    .select('*')
+    .eq('profileId', user.id)
+    .eq('currencyId', currencyType);
+
+  if (error) throw error;
+
+  return data[0].amount;
+}
