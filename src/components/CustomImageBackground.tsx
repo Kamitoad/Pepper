@@ -1,7 +1,17 @@
-import React, {useEffect, useRef} from 'react';
-import {Animated, Dimensions, ImageBackground, StyleSheet, View} from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import {
+  Animated,
+  Dimensions,
+  ImageBackground,
+  StyleSheet,
+  View,
+} from 'react-native';
 
-export default function CustomImageBackground({children, imageUrl, darken = false}) {
+export default function CustomImageBackground({
+  children,
+  imageUrl,
+  darken = false,
+}) {
   const scale = useRef(new Animated.Value(1)).current;
   const overlayOpacity = useRef(new Animated.Value(darken ? 1 : 0)).current;
 
@@ -21,16 +31,14 @@ export default function CustomImageBackground({children, imageUrl, darken = fals
   }, [darken]);
 
   return (
-    <Animated.View style={{transform: [{scale}], flex: 1}}>
+    <Animated.View style={{ transform: [{ scale }], flex: 1 }}>
       <ImageBackground
         source={image}
         resizeMode="cover"
         style={styles.background}
       >
-        <Animated.View style={[styles.overlay, {opacity: overlayOpacity}]}/>
-        <View style={styles.content}>
-          {children}
-        </View>
+        <Animated.View style={[styles.overlay, { opacity: overlayOpacity }]} />
+        <View style={styles.content}>{children}</View>
       </ImageBackground>
     </Animated.View>
   );

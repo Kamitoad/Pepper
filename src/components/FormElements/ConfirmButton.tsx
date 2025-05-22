@@ -15,7 +15,7 @@ export default function ConfirmButton({ onPress }: Readonly<Props>) {
   const scale = useRef(new Animated.Value(1)).current;
 
   const onPressIn = () =>
-      Animated.spring(scale, { toValue: 0.9, useNativeDriver: true }).start();
+    Animated.spring(scale, { toValue: 0.9, useNativeDriver: true }).start();
 
   const onPressOut = () => {
     Animated.spring(scale, {
@@ -28,35 +28,32 @@ export default function ConfirmButton({ onPress }: Readonly<Props>) {
   };
 
   return (
-      <Animated.View
-          style={[
-            styles.wrapper,
-            { transform: [{ scale }, { rotate: '45deg' }] },
-          ]}
-      >
-        {/* beide Schatten-Layer */}
-        <View
-            style={[
-              styles.shadow,
-              { backgroundColor: '#111c2d', top: 8, left: 7.5, borderRadius: 13 },
-            ]}
-        />
-        <View
-            style={[
-              styles.shadow,
-              { backgroundColor: '#b58763', top: 5, left: 4.5, borderRadius: 11.5 },
-            ]}
-        />
+    <Animated.View
+      style={[styles.wrapper, { transform: [{ scale }, { rotate: '45deg' }] }]}
+    >
+      {/* beide Schatten-Layer */}
+      <View
+        style={[
+          styles.shadow,
+          { backgroundColor: '#111c2d', top: 8, left: 7.5, borderRadius: 13 },
+        ]}
+      />
+      <View
+        style={[
+          styles.shadow,
+          { backgroundColor: '#b58763', top: 5, left: 4.5, borderRadius: 11.5 },
+        ]}
+      />
 
-        {/* eigentlicher Button */}
-        <TouchableWithoutFeedback onPressIn={onPressIn} onPressOut={onPressOut}>
-          <View style={styles.button}>
-            <View style={styles.iconWrapper}>
-              <Icon source="check" size={48} color="#111c2d" />
-            </View>
+      {/* eigentlicher Button */}
+      <TouchableWithoutFeedback onPressIn={onPressIn} onPressOut={onPressOut}>
+        <View style={styles.button}>
+          <View style={styles.iconWrapper}>
+            <Icon source="check" size={48} color="#111c2d" />
           </View>
-        </TouchableWithoutFeedback>
-      </Animated.View>
+        </View>
+      </TouchableWithoutFeedback>
+    </Animated.View>
   );
 }
 

@@ -1,5 +1,10 @@
 import React from 'react';
-import { TouchableOpacity, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import {
+  TouchableOpacity,
+  StyleSheet,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { Icon } from 'react-native-paper';
 
@@ -9,12 +14,11 @@ interface Props {
   iconSize?: number;
 }
 
-export default function BackButton(
-  {
-    onPress,
-    style = {},
-    iconSize = 60
-  }: Props) {
+export default function BackButton({
+  onPress,
+  style = {},
+  iconSize = 60,
+}: Props) {
   const router = useRouter();
 
   return (
