@@ -6,7 +6,6 @@ import { StatusBar } from 'expo-status-bar';
 import { enableScreens } from 'react-native-screens';
 import { View } from 'react-native';
 
-
 enableScreens();
 
 export default function RootLayout() {
@@ -14,7 +13,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AuthProvider>
         <SafeAreaProvider>
-          <StatusBar style="light" backgroundColor="black" translucent={false} />
+          <StatusBar
+            style="light"
+            backgroundColor="black"
+            translucent={false}
+          />
           <View style={{ flex: 1, backgroundColor: 'black' }}>
             <Slot />
           </View>

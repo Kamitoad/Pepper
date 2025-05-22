@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Platform,
   Text,
@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import {IconButton, Icon} from 'react-native-paper';
+import { IconButton, Icon } from 'react-native-paper';
 
 interface Props {
   label?: string;
@@ -15,12 +15,11 @@ interface Props {
   onChange: (selected: Date | null) => void;
 }
 
-export default function DatePickerField(
-  {
-    label = 'Fälligkeitsdatum',
-    initialDate = null,
-    onChange,
-  }: Readonly<Props>) {
+export default function DatePickerField({
+  label = 'Fälligkeitsdatum',
+  initialDate = null,
+  onChange,
+}: Readonly<Props>) {
   const [pickerVisible, setPickerVisible] = useState(false);
   const [date, setDate] = useState<Date | null>(initialDate);
 
@@ -50,7 +49,8 @@ export default function DatePickerField(
       >
         <Icon source="calendar-month" size={24} />
         <Text style={styles.label}>
-          {label}{date ? `: ${date.toLocaleDateString()}` : ': Keins'}
+          {label}
+          {date ? `: ${date.toLocaleDateString()}` : ': Keins'}
         </Text>
 
         {date && (

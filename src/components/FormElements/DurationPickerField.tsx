@@ -1,7 +1,13 @@
-import React, {useState} from 'react';
-import {Platform, Text, TouchableOpacity, View, StyleSheet} from 'react-native';
+import React, { useState } from 'react';
+import {
+  Platform,
+  Text,
+  TouchableOpacity,
+  View,
+  StyleSheet,
+} from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import {Icon} from "react-native-paper";
+import { Icon } from 'react-native-paper';
 
 interface Props {
   label?: string;
@@ -10,17 +16,16 @@ interface Props {
   onChange: (hours: number, minutes: number) => void;
 }
 
-export default function DurationPickerField(
-  {
-    label = 'Dauer',
-    initialHours = 0,
-    initialMinutes = 0,
-    onChange,
-  }: Readonly<Props>) {
+export default function DurationPickerField({
+  label = 'Dauer',
+  initialHours = 0,
+  initialMinutes = 0,
+  onChange,
+}: Readonly<Props>) {
   const [pickerVisible, setPickerVisible] = useState(false);
 
   const [time, setTime] = useState(
-    new Date(0, 0, 0, initialHours, initialMinutes)
+    new Date(0, 0, 0, initialHours, initialMinutes),
   );
 
   const handleChange = (_event: any, selectedDate?: Date) => {
@@ -33,7 +38,10 @@ export default function DurationPickerField(
 
   return (
     <>
-      <TouchableOpacity style={styles.wrapper} onPress={() => setPickerVisible(true)}>
+      <TouchableOpacity
+        style={styles.wrapper}
+        onPress={() => setPickerVisible(true)}
+      >
         <Icon source="timer-outline" size={24} />
         <Text style={styles.label}>
           {label}: {String(time.getHours()).padStart(2, '0')}:

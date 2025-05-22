@@ -12,7 +12,6 @@ const AuthContext = createContext<AuthContextType>({ session: null });
 
 // Managing authentification state, wrapped around app (with {children})
 export const AuthProvider = ({ children }) => {
-
   // Store current user session
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   // When mounted on component
@@ -23,9 +22,11 @@ export const AuthProvider = ({ children }) => {
     });
 
     // Check Sign ins and Sign outs (subscribes SupaBase)
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setSession(session);
+      },
+    );
 
     // When unmounted, unsubscribe
     return () => {
@@ -35,9 +36,7 @@ export const AuthProvider = ({ children }) => {
 
   // Provide session value via prop to all children
   return (
-      <AuthContext.Provider value={{ session }}>
-        {children}
-      </AuthContext.Provider>
+    <AuthContext.Provider value={{ session }}>{children}</AuthContext.Provider>
   );
 };
 
