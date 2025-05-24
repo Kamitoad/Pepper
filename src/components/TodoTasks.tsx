@@ -209,11 +209,10 @@ const styles = StyleSheet.create({
     borderWidth: 5,
     padding: 10,
     marginBottom: 16,
-    borderColor: '#000',
+    borderColor: '#111c2d',
   },
   cardSelected: {
     borderColor: '#111c2d',
-    borderWidth: 6,
     backgroundColor: '#617782',
   },
   cardButton: {

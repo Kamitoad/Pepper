@@ -153,10 +153,10 @@ export default function TodoRead() {
     useCallback(() => {
       const onBackPress = () => {
         if (selectionMode) {
-          cancelSelection(); // Auswahl abbrechen
-          return true; // verhindert, dass Android „zurück“ geht
+          cancelSelection();
+          return true;
         }
-        return false; // erlaubt Standardverhalten
+        return false;
       };
 
       const sub = BackHandler.addEventListener(
@@ -164,7 +164,7 @@ export default function TodoRead() {
         onBackPress,
       );
 
-      return () => sub.remove(); // Aufräumen beim Verlassen des Screens
+      return () => sub.remove();
     }, [selectionMode]),
   );
 
@@ -183,14 +183,14 @@ export default function TodoRead() {
 
   return (
     <CustomImageBackground imageUrl="bgLong" darken={activeTab === 'habit'}>
-      {!selectionMode && <BackButton />}
-      {selectionMode && (
-        <TodoActionBar
-          selectedCount={selectedTodos.size}
-          selectedIds={Array.from(selectedTodos)}
-          onCancel={cancelSelection}
-        />
-      )}
+      <TodoActionBar
+        visible={selectionMode}
+        selectedCount={selectedTodos.size}
+        selectedIds={Array.from(selectedTodos)}
+        onCancel={cancelSelection}
+      />
+
+      <BackButton disabled={selectionMode} />
 
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.container}>

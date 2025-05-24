@@ -13,6 +13,7 @@ interface Props {
   style?: StyleProp<ViewStyle>;
   iconSize?: number;
   arrowColor?: string;
+  disabled?: boolean;
 }
 
 export default function BackButton({
@@ -20,6 +21,7 @@ export default function BackButton({
   style = {},
   iconSize = 60,
   arrowColor = '#000',
+  disabled = false,
 }: Props) {
   const router = useRouter();
 
@@ -27,6 +29,7 @@ export default function BackButton({
     <TouchableOpacity
       onPress={onPress ?? (() => router.back())}
       style={[styles.button, style]}
+      disabled={disabled}
     >
       <Icon source="arrow-left" size={iconSize} color={arrowColor} />
     </TouchableOpacity>
