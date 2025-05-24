@@ -12,12 +12,14 @@ interface Props {
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   iconSize?: number;
+  arrowColor?: string;
 }
 
 export default function BackButton({
   onPress,
   style = {},
   iconSize = 60,
+  arrowColor = '#000',
 }: Props) {
   const router = useRouter();
 
@@ -26,7 +28,7 @@ export default function BackButton({
       onPress={onPress ?? (() => router.back())}
       style={[styles.button, style]}
     >
-      <Icon source="arrow-left" size={iconSize} color="#000" />
+      <Icon source="arrow-left" size={iconSize} color={arrowColor} />
     </TouchableOpacity>
   );
 }
