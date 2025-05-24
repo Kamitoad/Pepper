@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -6,6 +6,7 @@ import {
   ImageBackground,
   Dimensions,
   ScrollView,
+  BackHandler,
 } from 'react-native';
 import { Text } from 'react-native-paper';
 import { readTask, readHabit } from '../../../src/services/Todos';
@@ -14,11 +15,12 @@ import TabSwitch from '../../../src/components/FormElements/TabSwitch';
 import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
 import { textStyles } from '../../../src/styles/fontStyles';
 import BackButton from '../../../src/components/Navigation/BackButton';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import TodoTask from '../../../src/components/TodoTasks';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
+import TodoActionBar from '../../../src/components/MultiSelectBar';
 
 // Mapping for priority
 const priorityMap: Record<string, number> = {
@@ -42,6 +44,9 @@ export default function TodoRead() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedTodos, setSelectedTodos] = useState<Set<number>>(new Set());
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [prioSort, setPrioSort] = useState<boolean>(false);
@@ -91,6 +96,12 @@ export default function TodoRead() {
     fetchTodos();
   }, [activeTab]);
 
+  useEffect(() => {
+    if (selectionMode && selectedTodos.size === 0) {
+      setSelectionMode(false);
+    }
+  }, [selectedTodos]);
+
   function sortTodoPrio() {
     setPrioSort(true);
     setDueDateSort(false);
@@ -138,6 +149,30 @@ export default function TodoRead() {
     dueDateASC,
   ]);
 
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        if (selectionMode) {
+          cancelSelection(); // Auswahl abbrechen
+          return true; // verhindert, dass Android „zurück“ geht
+        }
+        return false; // erlaubt Standardverhalten
+      };
+
+      const sub = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress,
+      );
+
+      return () => sub.remove(); // Aufräumen beim Verlassen des Screens
+    }, [selectionMode]),
+  );
+
+  function cancelSelection() {
+    setSelectionMode(false);
+    setSelectedTodos(new Set());
+  }
+
   const openTodos = displayedTodos.filter(todo => !todo.isDone);
   const doneTodos = displayedTodos.filter(todo => todo.isDone);
 
@@ -148,7 +183,14 @@ export default function TodoRead() {
 
   return (
     <CustomImageBackground imageUrl="bgLong" darken={activeTab === 'habit'}>
-      <BackButton />
+      {!selectionMode && <BackButton />}
+      {selectionMode && (
+        <TodoActionBar
+          selectedCount={selectedTodos.size}
+          selectedIds={Array.from(selectedTodos)}
+          onCancel={cancelSelection}
+        />
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.container}>
@@ -220,6 +262,19 @@ export default function TodoRead() {
                     <TodoTask
                       taskData={openTodos}
                       onToggle={handleToggleStatus}
+                      onLongSelect={id => {
+                        setSelectionMode(true);
+                        setSelectedTodos(new Set([id]));
+                      }}
+                      selectionMode={selectionMode}
+                      selectedTodos={selectedTodos}
+                      toggleSelection={id => {
+                        setSelectedTodos(prev => {
+                          const newSet = new Set(prev);
+                          newSet.has(id) ? newSet.delete(id) : newSet.add(id);
+                          return newSet;
+                        });
+                      }}
                     />
                   </>
                 )}
@@ -235,6 +290,19 @@ export default function TodoRead() {
                     <TodoTask
                       taskData={doneTodos}
                       onToggle={handleToggleStatus}
+                      onLongSelect={id => {
+                        setSelectionMode(true);
+                        setSelectedTodos(new Set([id]));
+                      }}
+                      selectionMode={selectionMode}
+                      selectedTodos={selectedTodos}
+                      toggleSelection={id => {
+                        setSelectedTodos(prev => {
+                          const newSet = new Set(prev);
+                          newSet.has(id) ? newSet.delete(id) : newSet.add(id);
+                          return newSet;
+                        });
+                      }}
                     />
                   </>
                 )}
