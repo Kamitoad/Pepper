@@ -174,7 +174,7 @@ export default function Questionnaire() {
       >
         <View style={styles.header}>
           <Text variant="headlineLarge" style={textStyles.subtitle}>
-            Questionaire
+            Kennenlernbogen
           </Text>
         </View>
         <View style={styles.container}>

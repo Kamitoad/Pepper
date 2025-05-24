@@ -33,7 +33,7 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
   const priorityMap: Record<string, string> = {
     easy: 'Niedrig',
     medium: 'Mittel',
-    high: 'Hoch',
+    hard: 'Hoch',
   };
 
   const repeatMap: Record<string, string> = {
