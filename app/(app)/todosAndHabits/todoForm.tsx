@@ -26,6 +26,7 @@ import TabSwitch from '../../../src/components/FormElements/TabSwitch';
 import BackButton from '../../../src/components/Navigation/BackButton';
 import { Task } from '../../../src/models/Task';
 import { Habit } from '../../../src/models/Habit';
+import {supabase} from "../../../src/utils/supabase";
 
 export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
 
@@ -70,6 +71,7 @@ export default function todoForm() {
     { label: 'mittel', value: 'medium' },
     { label: 'hoch', value: 'hard' },
   ] as const;
+
 
   useEffect(() => {
     setRepeatType(activeTab === 'aufgabe' ? 'none' : 'daily');

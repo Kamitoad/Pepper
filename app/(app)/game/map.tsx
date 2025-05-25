@@ -7,102 +7,109 @@ import {
     Dimensions,
     StyleSheet,
     ActivityIndicator,
-    Button,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { FAB } from 'react-native-paper';
 import { supabase } from '../../../src/utils/supabase';
 import { Tower } from '../../../src/models/Tower';
+import ContextualFab from "../../../src/components/Navigation/ContextualFab";
 
 export default function MapScreen() {
-    console.log('[MapScreen] Render start');
     const [towers, setTowers] = useState<Tower[]>([]);
     const [loading, setLoading] = useState(true);
     const router = useRouter();
 
     useEffect(() => {
-        console.log('[MapScreen] useEffect mounted');
         (async () => {
-            console.log('[MapScreen] fetching towers…');
             const { data, error } = await supabase
                 .from<Tower>('towers')
                 .select('*')
                 .order('created_at', { ascending: true });
-
             if (error) {
-                console.error('[MapScreen] Supabase-Fehler:', error);
+                console.error('MapScreen Supabase error:', error);
             } else {
-                console.log('[MapScreen] towers loaded:', data);
                 setTowers(data);
             }
             setLoading(false);
         })();
     }, []);
 
-    // Debug-UI: zeigt immer an, dass wir hier sind
     if (loading) {
         return (
             <View style={styles.center}>
                 <ActivityIndicator size="large" />
-                <Text>Loading towers…</Text>
+                <Text>Lade Map…</Text>
             </View>
         );
     }
 
-    return (
-        <View style={styles.container}>
-            {/* Debug-Kopfzeile */}
-            <View style={styles.debugHeader}>
-                <Text style={styles.debugText}>🗺️ MapScreen</Text>
-                <Text style={styles.debugText}>Towers count: {towers.length}</Text>
-                <Button title="Zurück" onPress={() => router.back()} />
-            </View>
+    const { width, height } = Dimensions.get('window');
 
-            {towers.length === 0 ? (
-                <View style={styles.center}>
-                    <Text>Keine Towers gefunden.</Text>
-                </View>
-            ) : (
-                towers.map((t) => {
-                    const { width, height } = Dimensions.get('window');
-                    return (
-                        <TouchableOpacity
-                            key={t.id}
-                            style={[
-                                styles.pin,
-                                {
-                                    left: (t.pos_x / 100) * width,
-                                    top: (t.pos_y / 100) * height,
-                                },
-                            ]}
-                            onPress={() => {
-                                console.log(`[MapScreen] navigate to tower ${t.id}`);
-                                router.push(`/game/${t.id}`);
-                            }}
-                        >
-                            <Text style={styles.pinText}>{t.name}</Text>
-                        </TouchableOpacity>
-                    );
-                })
-            )}
+    const emojiForType = (type: string) => {
+        switch (type) {
+            case 'todoTower':
+                return '🗼';
+            case 'nutritionTower':
+                return '🥗';
+            case 'mentalHealthTower':
+                return '🧠';
+            default:
+                return '❓';
+        }
+    };
+
+    return (
+        <View style={styles.screen}>
+            {towers.map((t) => (
+                <TouchableOpacity
+                    key={t.id}
+                    style={[
+                        styles.pin,
+                        {
+                            left: (t.pos_x / 100) * width - 24,
+                            top: (t.pos_y / 100) * height - 24,
+                        },
+                    ]}
+                    onPress={() => router.push(`/game/${t.id}?from=map&towerType=${t.type}`)}
+                >
+                    <Text style={styles.emoji}>{emojiForType(t.type)}</Text>
+                    <Text style={styles.pinText}>{t.name}</Text>
+                </TouchableOpacity>
+            ))}
+           <ContextualFab/>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#eef' },
-    center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    debugHeader: {
-        padding: 10,
-        backgroundColor: '#fff',
-        borderBottomColor: '#aaa',
-        borderBottomWidth: 1,
+    screen: {
+        flex: 1,
+        backgroundColor: '#def',
     },
-    debugText: { fontSize: 14, fontWeight: 'bold' },
+    center: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
     pin: {
         position: 'absolute',
-        padding: 8,
-        backgroundColor: '#48f',
-        borderRadius: 16,
+        alignItems: 'center',
+        width: 48,
     },
-    pinText: { color: 'white', fontSize: 12 },
+    emoji: {
+        fontSize: 32,
+        textAlign: 'center',
+    },
+    pinText: {
+        fontSize: 12,
+        color: '#004',
+        textAlign: 'center',
+        marginTop: 2,
+    },
+    fab: {
+        position: 'absolute',
+        bottom: 16,
+        right: 16,
+        backgroundColor: '#48f',
+    },
 });
