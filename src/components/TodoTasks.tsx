@@ -12,6 +12,7 @@ import { Task } from '../models/Task';
 import { router } from 'expo-router';
 
 import { doneTodo } from '../services/Todos';
+import { addTodoCurrency } from '../services/currency';
 
 interface Props {
   taskData: Task[];
@@ -32,7 +33,7 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
   const priorityMap: Record<string, string> = {
     easy: 'Niedrig',
     medium: 'Mittel',
-    high: 'Hoch',
+    hard: 'Hoch',
   };
 
   const repeatMap: Record<string, string> = {
@@ -64,7 +65,9 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
     onToggle?.(task.todoId, newStatus);
 
     try {
+      await addTodoCurrency(task);
       await doneTodo(task.todoId, newStatus);
+      await addTodoCurrency(task);
     } catch (err) {
       console.error('Fehler beim toggeln:', err);
       onToggle?.(task.todoId, task.isDone);
@@ -72,7 +75,6 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
   };
 
   const holdTask = (todoId: any) => {
-    console.log('i was hold uwu');
     router.push({ pathname: './todoForm', params: { todoId: String(todoId) } });
   };
 
