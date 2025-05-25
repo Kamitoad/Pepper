@@ -8,20 +8,21 @@ import {
 } from 'react-native';
 import { Text, Icon } from 'react-native-paper';
 import { router } from 'expo-router';
+import ContextBarButton from './ContextBarButton';
 
 interface Props {
+  visible: boolean;
   selectedCount: number;
   selectedIds: number[];
-  onDelete: () => void;
-  onCancel: () => void;
-  visible: boolean;
+  onDelete?: () => void;
+  onCancel?: () => void;
   style?: ViewStyle;
 }
 
-export default function TodoActionBar({
+export default function ContextBarMultiSelect({
   selectedCount,
   selectedIds,
-  onDelete,
+  onDelete = () => {},
   onCancel,
   visible,
   style,
@@ -50,23 +51,24 @@ export default function TodoActionBar({
       <TouchableOpacity onPress={onCancel}>
         <Icon source="close" color="white" size={40} />
       </TouchableOpacity>
+
       <Text style={styles.counter}>{selectedCount} Ausgewählt</Text>
       {selectedCount === 1 && (
-        <TouchableOpacity
+        <ContextBarButton
           onPress={() =>
             router.push({
               pathname: './todoForm',
               params: { todoId: String(selectedIds[0]) },
             })
           }
-          style={[{ marginRight: 20 }]}
-        >
-          <Icon source="pencil" color="white" size={30} />
-        </TouchableOpacity>
+          icon="pencil"
+          iconColor="black"
+        />
       )}
-      <TouchableOpacity onPress={onDelete}>
-        <Icon source="trash-can" color="white" size={30} />
-      </TouchableOpacity>
+      <ContextBarButton
+        icon="trash-can"
+        iconColor="black"
+      />
     </Animated.View>
   );
 }
@@ -82,7 +84,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 20,
-    borderBottomColor: 'white',
+    borderBottomColor: '#111c2d',
     borderBottomWidth: 3,
   },
 

@@ -20,7 +20,7 @@ import TodoTask from '../../../src/components/TodoTasks';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
-import TodoActionBar from '../../../src/components/MultiSelectBar';
+import ContextBarMultiSelect from '../../../src/components/ContextBarMultiSelect';
 
 // Mapping for priority
 const priorityMap: Record<string, number> = {
@@ -183,7 +183,7 @@ export default function TodoRead() {
 
   return (
     <CustomImageBackground imageUrl="bgLong" darken={activeTab === 'habit'}>
-      <TodoActionBar
+      <ContextBarMultiSelect
         visible={selectionMode}
         selectedCount={selectedTodos.size}
         selectedIds={Array.from(selectedTodos)}
