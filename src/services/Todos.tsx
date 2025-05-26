@@ -202,3 +202,27 @@ export async function getSingleTodo(todoId: string): Promise<Task> {
   if (error) throw error;
   return data[0];
 }
+
+export async function deleteTodo(todoId: string): Promise<void> {
+  const { error } = await supabase
+    .from('todos')
+    .delete()
+    .eq('todoId', todoId);
+
+  if (error) {
+    console.error('Fehler beim Löschen des Tasks:', error);
+    throw error;
+  }
+}
+
+export async function deleteTodos(todoIds: number[]): Promise<void> {
+  const { error } = await supabase
+    .from('todos')
+    .delete()
+    .in('todoId', todoIds);
+
+  if (error) {
+    console.error('Fehler beim Löschen der Tasks:', error);
+    throw error;
+  }
+}
