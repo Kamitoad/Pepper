@@ -75,7 +75,7 @@ export async function addTodoCurrency(task: Task): Promise<Task> {
 
   // checks if the user already has a row, for this type of currency
   const { data, error } = await supabase
-    .from('userCurrency')
+    .from('user_Currency')
     .select('*')
     .eq('profileId', user.id)
     .eq('currencyId', 1);
@@ -90,7 +90,7 @@ export async function addTodoCurrency(task: Task): Promise<Task> {
 
   if (data === undefined || data.length === 0) {
     // if user does not have the row in the database
-    const { data, error } = await supabase.from('userCurrency').insert({
+    const { data, error } = await supabase.from('user_Currency').insert({
       profileId: user.id,
       currencyId: 1,
       amount: addCurrencyAmount,
@@ -103,7 +103,7 @@ export async function addTodoCurrency(task: Task): Promise<Task> {
   } else {
     // user has the row in the database, amount gets added to currentamount
     const { data, error } = await supabase
-      .from('userCurrency')
+      .from('user_Currency')
       .update({
         amount: addCurrencyAmount + currAmount,
       })
@@ -130,7 +130,7 @@ export async function getCurrency(currencyType: number) {
   }
 
   const { data, error } = await supabase
-    .from('userCurrency')
+    .from('user_Currency')
     .select('*')
     .eq('profileId', user.id)
     .eq('currencyId', currencyType);

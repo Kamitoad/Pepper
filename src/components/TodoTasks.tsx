@@ -13,6 +13,7 @@ import { router } from 'expo-router';
 
 import { doneTodo } from '../services/Todos';
 import { addTodoCurrency } from '../services/currency';
+import { addTaskStatistic } from '../services/statistic';
 
 interface Props {
   taskData: Task[];
@@ -75,10 +76,27 @@ export default function TodoTasks({
 
     onToggle?.(task.todoId, newStatus);
 
+    let priority: number = 0;
+    switch (task.priority) {
+      case 'easy':
+        priority = 0;
+        break;
+      case 'medium':
+        priority = 1;
+        break;
+      case 'hard':
+        priority = 2;
+        break;
+    }
+
+    if (task.type === 'habit') {
+      priority = 3;
+    }
+
     try {
-      await addTodoCurrency(task);
       await doneTodo(task.todoId, newStatus);
       await addTodoCurrency(task);
+      await addTaskStatistic(priority, task.isDone);
     } catch (err) {
       console.error('Fehler beim toggeln:', err);
       onToggle?.(task.todoId, task.isDone);
