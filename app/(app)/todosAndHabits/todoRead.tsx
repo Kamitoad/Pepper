@@ -7,6 +7,7 @@ import {
   Dimensions,
   ScrollView,
   BackHandler,
+  LayoutAnimation,
 } from 'react-native';
 import { Text } from 'react-native-paper';
 import { readTask, readHabit } from '../../../src/services/Todos';
@@ -173,6 +174,30 @@ export default function TodoRead() {
     setSelectedTodos(new Set());
   }
 
+  function handleSoftDelete(ids: number[]) {
+    const fadeOutIds = new Set(ids);
+    cancelSelection();
+
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+
+    setTasks(prev =>
+      prev.map(task =>
+        fadeOutIds.has(task.todoId) ? { ...task, fadingOut: true } : task,
+      ),
+    );
+    setHabits(prev =>
+      prev.map(habit =>
+        fadeOutIds.has(habit.todoId) ? { ...habit, fadingOut: true } : habit,
+      ),
+    );
+
+    setTimeout(() => {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setTasks(prev => prev.filter(task => !fadeOutIds.has(task.todoId)));
+      setHabits(prev => prev.filter(habit => !fadeOutIds.has(habit.todoId)));
+    }, 300);
+  }
+
   const openTodos = displayedTodos.filter(todo => !todo.isDone);
   const doneTodos = displayedTodos.filter(todo => todo.isDone);
 
@@ -188,6 +213,7 @@ export default function TodoRead() {
         selectedCount={selectedTodos.size}
         selectedIds={Array.from(selectedTodos)}
         onCancel={cancelSelection}
+        onDelete={() => handleSoftDelete(Array.from(selectedTodos))}
       />
 
       <BackButton disabled={selectionMode} />
