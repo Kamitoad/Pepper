@@ -146,16 +146,8 @@ export async function deletePlanFromGoogleCalendar(): Promise<void> {
     // get Calendar access token
     const accessToken = await getCalendarAccessToken();
 
-    // define time window
-    const now = new Date().toISOString();
-    const weekAhead = new Date();
-    weekAhead.setDate(new Date().getDate() + 7);
-    const timeMax = weekAhead.toISOString();
-
     // build query params
     const params = new URLSearchParams({
-        timeMin: now,
-        timeMax,
         singleEvents: 'true',
         privateExtendedProperty: 'app=myAppTasksHabits',
     });

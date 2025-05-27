@@ -135,7 +135,7 @@ export default function CalendarPage() {
   function confirmDelete() {
     Alert.alert(
         'Confirm Delete',
-        'Are you sure you want to delete all tasks and habits created by this app from Google Calendar for the next week?',
+        'Are you sure you want to delete all tasks and habits created by this app from Google Calendar?',
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'OK', onPress: handleDeleteFromGoogleCalendar },

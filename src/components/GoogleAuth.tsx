@@ -85,6 +85,7 @@ export async function refreshAccessToken(): Promise<string> {
 }
 
 export async function getCalendarAccessToken(): Promise<string> {
+  await refreshAccessToken();
   let accessTokens = await AsyncStorage.getItem('google_access_token');
 
   if (!accessTokens) {
