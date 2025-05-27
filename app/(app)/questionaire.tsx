@@ -13,7 +13,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/services/Auth';
 import { supabase } from '../../src/utils/supabase';
 import { submitQuestionnaire } from '../../src/services/questionaire';
-import { RawQuestion, Question } from '../../src/models/question';
+import { RawQuestion, Question } from '../../src/models/Question';
 import { textStyles, bigHighlightedText } from '../../src/styles/fontStyles';
 import SecondaryButton from '../../src/components/SecondaryButton';
 import SelectButton from '../../src/components/SelectButton';
