@@ -93,7 +93,7 @@ export default function Questionnaire() {
       const { error: updateError } = await supabase
         .from('profiles')
         .update({ questionnaire_completed: true })
-        .eq('profileId', session.user.id);
+        .eq('profile_id', session.user.id);
       if (updateError) throw updateError;
       setPhase('success');
     } catch (err: any) {
