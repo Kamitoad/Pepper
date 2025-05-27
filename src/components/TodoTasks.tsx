@@ -76,9 +76,9 @@ export default function TodoTasks({
     onToggle?.(task.todoId, newStatus);
 
     try {
-      await addTodoCurrency(task);
+      // await addTodoCurrency(task);
       await doneTodo(task.todoId, newStatus);
-      await addTodoCurrency(task);
+      // await addTodoCurrency(task);
     } catch (err) {
       console.error('Fehler beim toggeln:', err);
       onToggle?.(task.todoId, task.isDone);

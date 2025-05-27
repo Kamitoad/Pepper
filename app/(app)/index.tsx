@@ -29,6 +29,10 @@ export default function Index() {
     router.navigate('/calendar'); // Expo Router Syntax
   };
 
+  const sendToGameMap = () => {
+    router.push('/game/map');
+  };
+
   return (
     <ImageBackground
       source={require('../../src/assets/bgLong.png')}
@@ -46,7 +50,7 @@ export default function Index() {
         <DashboardIcon imageUrl="todo" onPress={sendToTodoRead} />
         <DashboardIcon imageUrl="calender" onPress={sendToWeekplanner} />
         <DashboardIcon imageUrl="apple" onPress={sendToProfile} disabled />
-        <DashboardIcon imageUrl="controller" onPress={sendToProfile} disabled />
+        <DashboardIcon imageUrl="controller" onPress={sendToGameMap} />
       </View>
       <View style={styles.profileButton}>
         <SecondaryButton title="Profil" onPress={sendToProfile} />

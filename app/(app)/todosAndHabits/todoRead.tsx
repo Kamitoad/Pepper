@@ -9,18 +9,20 @@ import {
   BackHandler,
 } from 'react-native';
 import { Text } from 'react-native-paper';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { readTask, readHabit } from '../../../src/services/Todos';
 import { Task } from '../../../src/models/Task';
 import TabSwitch from '../../../src/components/FormElements/TabSwitch';
 import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
+import TowerFab from '../../../src/components/Navigation/toweFab';
 import { textStyles } from '../../../src/styles/fontStyles';
 import BackButton from '../../../src/components/Navigation/BackButton';
-import { router, useFocusEffect } from 'expo-router';
 import TodoTask from '../../../src/components/TodoTasks';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
 import ContextBarMultiSelect from '../../../src/components/ContextBarMultiSelect';
+import { supabase } from '../../../src/utils/supabase';
 
 // Mapping for priority
 const priorityMap: Record<string, number> = {
@@ -30,6 +32,23 @@ const priorityMap: Record<string, number> = {
 };
 
 export default function TodoRead() {
+  const router = useRouter();
+
+  // Hardware-Back → Dashboard
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        router.push('/');
+        return true;
+      };
+      const sub = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress,
+      );
+      return () => sub.remove();
+    }, [router]),
+  );
+
   const [activeTab, setActiveTab] = useState<'aufgabe' | 'habit'>('aufgabe');
 
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -54,36 +73,52 @@ export default function TodoRead() {
   const [dueDateSort, setDueDateSort] = useState<boolean>(true);
   const [dueDateASC, setDueDateASC] = useState<boolean>(true);
 
-  const toAddTask = () => {
-    router.push({
-      pathname: './todoForm',
-      params: { activeTabParam: activeTab },
-    });
-  };
-
+  // Toggle done-status
   const handleToggleStatus = (todoId: number, newStatus: boolean) => {
     const updateList = (list: Task[]) =>
       list.map(t => (t.todoId === todoId ? { ...t, isDone: newStatus } : t));
+    if (activeTab === 'aufgabe') setTasks(prev => updateList(prev));
+    else setHabits(prev => updateList(prev));
+  };
 
-    if (activeTab === 'aufgabe') {
-      setTasks(prev => updateList(prev));
-    } else {
-      setHabits(prev => updateList(prev));
+  // Tower-ID für direct jump
+  const [todoTowerId, setTodoTowerId] = useState<string | null>(null);
+  useEffect(() => {
+    (async () => {
+      const { data, error } = await supabase
+        .from('towers')
+        .select('id')
+        .eq('type', 'todoTower')
+        .single();
+      if (!error && data) setTodoTowerId(data.id);
+    })();
+  }, []);
+
+  // Navigate to Tower
+  const goToTower = () => {
+    if (todoTowerId) {
+      router.push(
+        `/game/${todoTowerId}` +
+          `?from=module&towerType=todoTower&moduleRoute=/todosAndHabits/todoRead`,
+      );
     }
   };
 
+  // Navigate to add-task form
+  const toAddTask = () => {
+    router.push(`/todosAndHabits/todoForm?activeTabParam=${activeTab}`);
+  };
+
+  // Fetch tasks/habits once per tab
   useEffect(() => {
     const fetchTodos = async () => {
       if (loadedTabs[activeTab]) return;
-
       setLoading(true);
       try {
         if (activeTab === 'aufgabe') {
-          const data = await readTask();
-          setTasks(data);
+          setTasks(await readTask());
         } else {
-          const data = await readHabit();
-          setHabits(data);
+          setHabits(await readHabit());
         }
         setLoadedTabs(prev => ({ ...prev, [activeTab]: true }));
         setError(null);
@@ -116,21 +151,18 @@ export default function TodoRead() {
   // filter and sorting in the frondend
   const displayedTodos = useMemo(() => {
     const base = activeTab === 'aufgabe' ? tasks : habits;
-
     return base
       .filter(
-        todo =>
-          todo.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          todo.description.toLowerCase().includes(searchQuery.toLowerCase()),
+        t =>
+          t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          t.description.toLowerCase().includes(searchQuery.toLowerCase()),
       )
       .sort((a, b) => {
         if (prioSort) {
-          // priority sorting
           const diff = priorityMap[a.priority] - priorityMap[b.priority];
           return prioASC ? diff : -diff;
         }
         if (dueDateSort) {
-          // dueDate sorting
           const da = a.dueDate ? new Date(a.dueDate).getTime() : 0;
           const db = b.dueDate ? new Date(b.dueDate).getTime() : 0;
           const diff = da - db;
@@ -173,8 +205,8 @@ export default function TodoRead() {
     setSelectedTodos(new Set());
   }
 
-  const openTodos = displayedTodos.filter(todo => !todo.isDone);
-  const doneTodos = displayedTodos.filter(todo => todo.isDone);
+  const openTodos = displayedTodos.filter(t => !t.isDone);
+  const doneTodos = displayedTodos.filter(t => t.isDone);
 
   const labels = {
     aufgabe: { singular: 'Aufgabe', plural: 'Aufgaben' },
@@ -190,7 +222,7 @@ export default function TodoRead() {
         onCancel={cancelSelection}
       />
 
-      <BackButton disabled={selectionMode} />
+      <BackButton onPress={() => router.push('/')} disabled={selectionMode} />
 
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.container}>
@@ -246,8 +278,7 @@ export default function TodoRead() {
               <Text style={styles.error}>Fehler: {error}</Text>
             ) : !loadedTabs[activeTab] ? null : displayedTodos.length === 0 ? (
               <Text style={{ textAlign: 'center', marginTop: 20 }}>
-                Keine {activeTab === 'habit' ? 'Gewohnheiten' : 'Aufgaben'}{' '}
-                gefunden.
+                Keine {labels[activeTab].plural} gefunden.
               </Text>
             ) : (
               <>
@@ -311,22 +342,18 @@ export default function TodoRead() {
           </View>
         </View>
       </ScrollView>
+      {/* Tower-Jump Button oberhalb des NewTaskButton */}
+      {todoTowerId && (
+        <TowerFab onPress={goToTower} style={{ bottom: 120, right: 30 }} />
+      )}
       <NewTaskButton onPress={toAddTask} />
     </CustomImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
-    width: Dimensions.get('window').width,
-    height: Dimensions.get('window').height,
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    resizeMode: 'cover',
-  },
-  smallContainer: {
-    marginTop: Dimensions.get('window').height / 2,
+  scrollContainer: {
+    paddingBottom: 100, // Platz für beide Buttons
   },
   container: {
     flex: 1,
@@ -357,8 +384,5 @@ const styles = StyleSheet.create({
   error: {
     color: 'red',
     fontSize: 16,
-  },
-  scrollContainer: {
-    paddingBottom: 80,
   },
 });
