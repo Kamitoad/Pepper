@@ -281,6 +281,6 @@ const styles = StyleSheet.create({
   },
   list: {},
   fadingOut: {
-    opacity: 0.3, 
+    opacity: 0.3,
   },
 });
