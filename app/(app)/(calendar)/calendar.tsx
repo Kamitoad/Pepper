@@ -18,7 +18,7 @@ import BackButton from '../../../src/components/Navigation/BackButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
-import WeeklyPlanDisplay from '../../../src/components/weeklyPlanDisplay';
+import WeeklyPlanDisplay from '../../../src/components/WeeklyPlanDisplay';
 
 import {
   getFurthestDueDate,
