@@ -7,9 +7,9 @@ import {
   Dimensions,
   ScrollView,
   BackHandler,
+  LayoutAnimation,
 } from 'react-native';
 import { Text } from 'react-native-paper';
-import { useRouter, useFocusEffect } from 'expo-router';
 import { readTask, readHabit } from '../../../src/services/Todos';
 import { Task } from '../../../src/models/Task';
 import TabSwitch from '../../../src/components/FormElements/TabSwitch';
@@ -17,6 +17,7 @@ import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
 import TowerFab from '../../../src/components/Navigation/toweFab';
 import { textStyles } from '../../../src/styles/fontStyles';
 import BackButton from '../../../src/components/Navigation/BackButton';
+import { useRouter, useFocusEffect } from 'expo-router';
 import TodoTask from '../../../src/components/TodoTasks';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
@@ -205,8 +206,32 @@ export default function TodoRead() {
     setSelectedTodos(new Set());
   }
 
-  const openTodos = displayedTodos.filter(t => !t.isDone);
-  const doneTodos = displayedTodos.filter(t => t.isDone);
+  function handleSoftDelete(ids: number[]) {
+    const fadeOutIds = new Set(ids);
+    cancelSelection();
+
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+
+    setTasks(prev =>
+      prev.map(task =>
+        fadeOutIds.has(task.todoId) ? { ...task, fadingOut: true } : task,
+      ),
+    );
+    setHabits(prev =>
+      prev.map(habit =>
+        fadeOutIds.has(habit.todoId) ? { ...habit, fadingOut: true } : habit,
+      ),
+    );
+
+    setTimeout(() => {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setTasks(prev => prev.filter(task => !fadeOutIds.has(task.todoId)));
+      setHabits(prev => prev.filter(habit => !fadeOutIds.has(habit.todoId)));
+    }, 300);
+  }
+
+  const openTodos = displayedTodos.filter(todo => !todo.isDone);
+  const doneTodos = displayedTodos.filter(todo => todo.isDone);
 
   const labels = {
     aufgabe: { singular: 'Aufgabe', plural: 'Aufgaben' },
@@ -220,6 +245,7 @@ export default function TodoRead() {
         selectedCount={selectedTodos.size}
         selectedIds={Array.from(selectedTodos)}
         onCancel={cancelSelection}
+        onDelete={() => handleSoftDelete(Array.from(selectedTodos))}
       />
 
       <BackButton onPress={() => router.push('/')} disabled={selectionMode} />

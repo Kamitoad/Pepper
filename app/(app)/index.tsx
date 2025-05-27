@@ -22,7 +22,7 @@ export default function Index() {
   };
 
   const sendToTodoRead = () => {
-    router.push('/todoRead');
+    router.push('/todosAndHabits/todoRead');
   };
 
   const sendToWeekplanner = () => {
