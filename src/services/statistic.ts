@@ -40,7 +40,7 @@ export async function addTaskStatistic(
   const { error } = await supabase
     .from('todo_statistic')
     .update(updateObj)
-    .eq('profileId', user.id);
+    .eq('profile_id', user.id);
 
   if (error) {
     console.error('Update fehlgeschlagen:', error);
@@ -60,7 +60,7 @@ export async function getAllStatistic(): Promise<number[]> {
   const { data, error } = await supabase
     .from('todo_statistic')
     .select('tasks_easy, tasks_medium, tasks_hard, habits')
-    .eq('profileId', user.id)
+    .eq('profile_id', user.id)
     .single();
 
   if (error) {

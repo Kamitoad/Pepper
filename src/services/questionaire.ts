@@ -50,7 +50,7 @@ export async function submitQuestionnaire(
   const { error } = await supabase
     .from('profiles')
     .update({ question_responses: assistantReply })
-    .eq('profileId', userId);
+    .eq('profile_id', userId);
 
   if (error) throw error;
 }
