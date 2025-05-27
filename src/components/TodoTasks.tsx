@@ -174,10 +174,16 @@ export default function TodoTasks({
             </Text>
           )}
 
-          <Text style={styles.meta}>
-            <Icon source={getPriorityIcon(item.priority)} size={18} />
-            Priorität: {mapPriority(item.priority)}
-          </Text>
+          {item.type === 'task' && (
+            <Text style={styles.meta}>
+              <Icon source={getPriorityIcon(item.priority)} size={18} />
+              Priorität: {mapPriority(item.priority)}
+            </Text>
+          )}
+
+          {item.duration > 0 && (
+            <Text style={styles.meta}>Dauer: {item.duration} Minuten</Text>
+          )}
 
           {item.dueDate && (
             <Text style={styles.meta}>
@@ -275,6 +281,6 @@ const styles = StyleSheet.create({
   },
   list: {},
   fadingOut: {
-    opacity: 0.3, // Optional, z.B. leichtes Ausblenden
+    opacity: 0.3, 
   },
 });
