@@ -3,16 +3,21 @@ import {
   View,
   StyleSheet,
   FlatList,
-  Dimensions,
   TouchableOpacity,
   LogBox,
+  Platform,
+  UIManager,
+  LayoutAnimation,
 } from 'react-native';
-import { Text, Button, Icon, TouchableRipple } from 'react-native-paper';
+import { Text, Button, Icon } from 'react-native-paper';
 import { Task } from '../models/Task';
 import { router } from 'expo-router';
 
 import { doneTodo } from '../services/Todos';
 import { addTodoCurrency } from '../services/currency';
+import { addTaskStatistic } from '../services/statistic';
+
+type TaskWithFade = Task & { fadingOut?: boolean };
 
 interface Props {
   taskData: Task[];
@@ -31,7 +36,7 @@ export default function TodoTasks({
   selectedTodos,
   toggleSelection,
 }: Props) {
-  const [todos, setTodos] = useState<Task[]>([]);
+  const [todos, setTodos] = useState<TaskWithFade[]>([]);
   const [editToDoId, setEditToDoId] = useState<number | null>(null);
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
 
@@ -75,10 +80,27 @@ export default function TodoTasks({
 
     onToggle?.(task.todoId, newStatus);
 
+    let priority: number = 0;
+    switch (task.priority) {
+      case 'easy':
+        priority = 0;
+        break;
+      case 'medium':
+        priority = 1;
+        break;
+      case 'hard':
+        priority = 2;
+        break;
+    }
+
+    if (task.type === 'habit') {
+      priority = 3;
+    }
+
     try {
-      await addTodoCurrency(task);
       await doneTodo(task.todoId, newStatus);
       await addTodoCurrency(task);
+      await addTaskStatistic(priority, task.isDone);
     } catch (err) {
       console.error('Fehler beim toggeln:', err);
       onToggle?.(task.todoId, task.isDone);
@@ -101,7 +123,19 @@ export default function TodoTasks({
     });
   };
 
-  const renderItem = ({ item }: { item: Task }) => (
+  if (
+    Platform.OS === 'android' &&
+    UIManager.setLayoutAnimationEnabledExperimental
+  ) {
+    UIManager.setLayoutAnimationEnabledExperimental(true);
+  }
+
+  useEffect(() => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setTodos(taskData);
+  }, [taskData]);
+
+  const renderItem = ({ item }: { item: TaskWithFade }) => (
     <TouchableOpacity
       onLongPress={() => {
         if (selectionMode) {
@@ -123,6 +157,7 @@ export default function TodoTasks({
           styles.card,
           item.isDone && styles.cardDone,
           selectedTodos?.has(item.todoId) && styles.cardSelected,
+          item.fadingOut && styles.fadingOut,
         ]}
       >
         <View style={styles.cardButton}>
