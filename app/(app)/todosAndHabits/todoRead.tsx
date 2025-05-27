@@ -17,7 +17,6 @@ import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
 import TowerFab from "../../../src/components/Navigation/toweFab";
 import { textStyles } from '../../../src/styles/fontStyles';
 import BackButton from '../../../src/components/Navigation/BackButton';
-import { router, useFocusEffect } from 'expo-router';
 import TodoTask from '../../../src/components/TodoTasks';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
@@ -92,12 +91,11 @@ export default function TodoRead() {
     })();
   }, []);
 
-    if (activeTab === 'aufgabe') {
-      setTasks(prev => updateList(prev));
-    } else {
-      setHabits(prev => updateList(prev));
-    }
-  };
+    //if (activeTab === 'aufgabe') {
+    //  setTasks(prev => updateList(prev));
+    //} else {
+    //  setHabits(prev => updateList(prev));
+    //};
 
 // Navigate to Tower
 const goToTower = () => {
