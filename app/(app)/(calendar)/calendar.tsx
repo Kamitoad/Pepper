@@ -8,7 +8,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   BackHandler,
-  Platform,
+  Platform, Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -33,8 +33,10 @@ import {
   saveThreadId,
 } from '../../../src/services/weekplanner';
 import type { unifiedEvent } from '../../../src/models/unifiedEvent';
-import { Icon } from 'react-native-paper';
+import {Button, Icon} from 'react-native-paper';
 import { refreshAccessToken } from '../../../src/components/GoogleAuth';
+import {pushPlanToGoogleCalendar} from '../../../src/services/GoogleCalendarUtils'
+import {deletePlanFromGoogleCalendar} from '../../../src/services/GoogleCalendarUtils'
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -96,6 +98,69 @@ export default function CalendarPage() {
       return () => sub.remove();
     }, [editMode]),
   );
+  /**
+   * Handler to delete only the app-created tasks & habits
+   * from Google Calendar (now…+1 Woche).
+   */
+  async function handleDeleteFromGoogleCalendar(): Promise<void> {
+    try {
+      setLoading(true);
+      await deletePlanFromGoogleCalendar();
+      Alert.alert(
+          'Deleted',
+          'All app-created tasks and habits have been removed from Google Calendar.',
+      );
+    } catch (error) {
+      console.error('Google Calendar Delete Error:', error);
+      Alert.alert(
+          'Error',
+          'Failed to delete events from Google Calendar. Please try again.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function confirmPush() {
+    Alert.alert(
+        'Confirm Push',
+        'Are you sure you want to push your tasks and habits to Google Calendar? This will overwrite events from this app for the next week.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'OK', onPress: handlePushToGoogleCalendar },
+        ],
+    );
+  }
+
+  function confirmDelete() {
+    Alert.alert(
+        'Confirm Delete',
+        'Are you sure you want to delete all tasks and habits created by this app from Google Calendar for the next week?',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'OK', onPress: handleDeleteFromGoogleCalendar },
+        ],
+    );
+  }
+
+  async function handlePushToGoogleCalendar(): Promise<void> {
+    try {
+      setLoading(true);
+      await pushPlanToGoogleCalendar();
+      Alert.alert(
+          'Success',
+          'Your tasks and habits have been added to Google Calendar.',
+      );
+    } catch (error) {
+      console.error('Google Calendar Push Error:', error);
+      Alert.alert(
+          'Error',
+          'Failed to push events to Google Calendar. Please try again.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
 
   // fetch Google calendars, events, tasks/habits, then generate plan
   async function fetchCalendarAndGenerate(promptStr: string) {
@@ -277,7 +342,19 @@ export default function CalendarPage() {
         ) : (
           <>
             {weeklyPlan ? (
-              <WeeklyPlanDisplay plan={weeklyPlan} />
+                    <View>
+                      {/* new “Push to Google Calendar” button */}
+                      <Button onPress={confirmPush}>
+                        Push to Google Calendar
+                      </Button>
+                      <Button onPress={confirmDelete}>
+                        Delete all Tasks and Habits from Google Calendar
+                      </Button>
+
+
+                      <WeeklyPlanDisplay plan={weeklyPlan} />
+
+                    </View>
             ) : (
               <Text style={styles.infoText}>Kein Wochenplan vorhanden.</Text>
             )}
