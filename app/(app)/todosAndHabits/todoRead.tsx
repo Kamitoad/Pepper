@@ -26,6 +26,12 @@ import CustomImageBackground from '../../../src/components/CustomImageBackground
 import ContextBarMultiSelect from '../../../src/components/ContextBarMultiSelect';
 import { supabase } from '../../../src/utils/supabase';
 import {addTaskStatistic} from "../../../src/services/statistic";
+import {addTodoCurrency} from "../../../src/services/currency";
+import {
+  updateTask,
+  updateHabit,
+} from '../../../src/services/Todos';
+import CurrencyDisplay from '../../../src/components/CurrencyDisplay'
 
 // Mapping for priority
 const priorityMap: Record<string, number> = {
@@ -79,14 +85,40 @@ export default function TodoRead() {
   const [prioASC, setPrioASC] = useState<boolean>(true);
   const [dueDateSort, setDueDateSort] = useState<boolean>(true);
   const [dueDateASC, setDueDateASC] = useState<boolean>(true);
+  const [currencyTrigger, setCurrencyTrigger] = useState<number>(0);
+
+
 
   // Toggle done-status
-  const handleToggleStatus = (todoId: number, newStatus: boolean) => {
-    const updateList = (list: Task[]) =>
-      list.map(t => (t.todoId === todoId ? { ...t, isDone: newStatus } : t));
-    if (activeTab === 'aufgabe') setTasks(prev => updateList(prev));
-    else setHabits(prev => updateList(prev));
+  const handleToggleStatus = async (todoId: number, newStatus: boolean) => {
+    const list = activeTab === 'aufgabe' ? tasks : habits;
+    const oldTask = list.find(t => t.todoId === todoId);
+    if (!oldTask) return;
+
+    const updatedTask: Task = { ...oldTask, isDone: newStatus };
+
+    try {
+      if (activeTab === 'aufgabe') {
+        await updateTask(todoId, {isDone: newStatus});
+        setTasks(prev =>
+            prev.map(t => (t.todoId === todoId ? updatedTask : t)),
+        );
+      } else {
+        await updateHabit(todoId, {isDone: newStatus});
+        setHabits(prev =>
+            prev.map(t => (t.todoId === todoId ? updatedTask : t)),
+        );
+      }
+
+      await addTodoCurrency(updatedTask);
+      setCurrencyTrigger(prev => prev + 1);
+
+      setError(null);
+    } catch (err: any) {
+      setError(err.message || 'Update fehlgeschlagen');
+    }
   };
+
 
   // Tower-ID für direct jump
   const [todoTowerId, setTodoTowerId] = useState<string | null>(null);
@@ -268,6 +300,8 @@ export default function TodoRead() {
             <TabSwitch active={activeTab} onChange={setActiveTab} plural />
           </View>
 
+          <CurrencyDisplay currencyId={1} refreshTrigger={currencyTrigger} />
+
           <Text style={textStyles.label}>Sortieren:</Text>
 
           <View>
@@ -416,8 +450,5 @@ const styles = StyleSheet.create({
   error: {
     color: 'red',
     fontSize: 16,
-  },
-  scrollContainer: {
-    paddingBottom: 80,
   },
 });
