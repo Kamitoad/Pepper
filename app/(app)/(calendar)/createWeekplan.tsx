@@ -7,7 +7,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Animated,
-  Pressable,
+  Pressable, Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
@@ -99,6 +99,25 @@ export default function CreateWeekplanPage() {
     fetchAll();
   }, []);
 
+  async function handlePushToGoogleCalendar(): Promise<void> {
+    try {
+      setLoading(true);
+      await pushPlanToGoogleCalendar();
+      Alert.alert(
+          'Success',
+          'Your tasks and habits have been added to Google Calendar.',
+      );
+    } catch (error) {
+      console.error('Google Calendar Push Error:', error);
+      Alert.alert(
+          'Error',
+          'Failed to push events to Google Calendar. Please try again.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function fetchAll() {
     setLoading(true);
     try {
@@ -176,6 +195,17 @@ export default function CreateWeekplanPage() {
         contentContainerStyle={styles.container}
       >
         <Text style={styles.header}>Wochenplan erstellen</Text>
+
+
+        <View style={styles.fabContainer}>
+          {/* existing “View Calendar” button */}
+          <ConfirmButton onPress={goToCalendar}>View Calendar</ConfirmButton>
+
+          {/* new “Push to Google Calendar” button */}
+          <ConfirmButton onPress={handlePushToGoogleCalendar}>
+            Push to Google Calendar
+          </ConfirmButton>
+        </View>
 
         <CustomInputfield
           placeholder="Was ist dir wichtig, für deinen Wochenplan?"

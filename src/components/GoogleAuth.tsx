@@ -73,6 +73,7 @@ export default function GoogleAuth() {
 }
 
 export async function refreshAccessToken() {
+  console.log("refreshAccessToken");
   const tokens = await GoogleSignin.getTokens();
   const accessToken = tokens.accessToken;
 
