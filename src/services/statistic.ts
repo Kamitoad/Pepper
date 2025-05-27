@@ -7,7 +7,7 @@ export async function addTaskStatistic(
   priority: number,
   isDone: boolean,
 ): Promise<void> {
-  // 0 is priority easy, 1: medium, 2:hard, 4: habits
+  // 0 is priority easy, 1: medium, 2:hard, 3: habits
 
   const {
     data: { user },
