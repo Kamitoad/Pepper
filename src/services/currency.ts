@@ -58,6 +58,7 @@ export async function addTodoCurrency(task: Task): Promise<number> {
       (prioFactor + durationFactor + dueDateFactor).toFixed(2),
   );
   let delta = Math.round(100 * factor);
+  console.log(task.isDone)
   if (!task.isDone) {
     delta = -delta;
   }
