@@ -62,6 +62,7 @@ export default function CalendarPage() {
     useEffect(() => {
         (async () => {
             try {
+                await refreshAccessToken();
                 const token = await AsyncStorage.getItem('google_access_token');
                 if (!token) throw new Error('Bitte zuerst mit Google einloggen.');
                 setAccessToken(token);
@@ -167,7 +168,6 @@ export default function CalendarPage() {
 
     // fetch Google calendars, events, tasks/habits, then generate plan
     async function fetchCalendarAndGenerate(promptStr: string) {
-        await refreshAccessToken();
 
         setLoading(true);
         setError(null);
