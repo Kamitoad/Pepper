@@ -41,7 +41,7 @@ export async function readTask() {
     .from('todos')
     .select('*')
     .eq('type', 'task')
-    .eq('profileId', user.id);
+    .eq('profile_id', user.id);
   if (error) throw error;
   return data || [];
 }
@@ -60,7 +60,7 @@ export async function readHabit() {
     .from('todos')
     .select('*')
     .eq('type', 'habit')
-    .eq('profileId', user.id);
+    .eq('profile_id', user.id);
   if (error) throw error;
   return data || [];
 }
@@ -80,7 +80,7 @@ export async function getFurthestDueDate(): Promise<Date | null> {
     .from('todos')
     .select('dueDate')
     .eq('type', 'task')
-    .eq('profileId', user.id)
+    .eq('profile_id', user.id)
     .order('dueDate', { ascending: false })
     .limit(1)
     .single();

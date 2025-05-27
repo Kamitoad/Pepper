@@ -35,7 +35,7 @@ export default function Profile() {
       const { data, error } = await supabase
         .from('profiles')
         .select('profile_name')
-        .eq('profileId', session.user.id)
+        .eq('profile_id', session.user.id)
         .single();
 
       if (error) console.error(error);
@@ -46,7 +46,7 @@ export default function Profile() {
       const { data, error } = await supabase
         .from('profiles')
         .select('avatarUrl')
-        .eq('profileId', session.user.id)
+        .eq('profile_id', session.user.id)
         .single();
 
       if (error) {
@@ -116,7 +116,7 @@ export default function Profile() {
 
       // Update profile
       const { error } = await supabase.from('profiles').upsert({
-        profileId: session?.user?.id,
+        profile_id: session?.user?.id,
         avatarUrl: imageUrl,
         username: session?.user?.email,
         profile_name: profileName,
@@ -161,7 +161,7 @@ export default function Profile() {
     const { error } = await supabase
       .from('profiles')
       .update({ profile_name: editedName })
-      .eq('profileId', session.user.id);
+      .eq('profile_id', session.user.id);
 
     if (error) console.error(error);
     else {
@@ -181,7 +181,7 @@ export default function Profile() {
     const { error } = await supabase
       .from('profiles')
       .update({ questionnaire_completed: false })
-      .eq('profileId', session.user.id);
+      .eq('profile_id', session.user.id);
     if (error) {
       console.error('Failed to reset questionnaire flag:', error.message);
     } else {

@@ -7,6 +7,7 @@ import {
   Dimensions,
   ScrollView,
   BackHandler,
+  Button,
   LayoutAnimation,
 } from 'react-native';
 import { Text } from 'react-native-paper';
@@ -24,6 +25,7 @@ import CustomInputfield from '../../../src/components/FormElements/CustomInputfi
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
 import ContextBarMultiSelect from '../../../src/components/ContextBarMultiSelect';
 import { supabase } from '../../../src/utils/supabase';
+import {addTaskStatistic} from "../../../src/services/statistic";
 
 // Mapping for priority
 const priorityMap: Record<string, number> = {
@@ -31,6 +33,10 @@ const priorityMap: Record<string, number> = {
   medium: 2,
   hard: 3,
 };
+
+function addStatistic() {
+  addTaskStatistic(3, false);
+}
 
 export default function TodoRead() {
   const router = useRouter();
@@ -410,5 +416,8 @@ const styles = StyleSheet.create({
   error: {
     color: 'red',
     fontSize: 16,
+  },
+  scrollContainer: {
+    paddingBottom: 80,
   },
 });
