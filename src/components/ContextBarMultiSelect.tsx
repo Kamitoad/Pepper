@@ -1,14 +1,15 @@
 import React, { useEffect, useRef } from 'react';
 import {
-  View,
   TouchableOpacity,
   StyleSheet,
   Animated,
   ViewStyle,
+  Alert,
 } from 'react-native';
 import { Text, Icon } from 'react-native-paper';
 import { router } from 'expo-router';
 import ContextBarButton from './ContextBarButton';
+import { deleteTodos } from '../services/Todos';
 
 interface Props {
   visible: boolean;
@@ -26,7 +27,7 @@ export default function ContextBarMultiSelect({
   onCancel,
   visible,
   style,
-}: Props) {
+}: Readonly<Props>) {
   const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export default function ContextBarMultiSelect({
       duration: 200,
       useNativeDriver: true,
     }).start();
-  }, [visible]);
+  }, [opacity, visible]);
 
   return (
     <Animated.View
@@ -66,6 +67,27 @@ export default function ContextBarMultiSelect({
         />
       )}
       <ContextBarButton
+        onPress={() => {
+          Alert.alert(
+            'Löschen bestätigen',
+            'Möchtest du die ausgewählten Todos wirklich löschen?',
+            [
+              {
+                text: 'Abbrechen',
+                style: 'cancel',
+              },
+              {
+                text: 'Löschen',
+                style: 'destructive',
+                onPress: async () => {
+                  await deleteTodos(selectedIds);
+                  onDelete?.(); // wichtig: damit TodoRead reagieren kann
+                },
+              },
+            ],
+            { cancelable: true },
+          );
+        }}
         icon="trash-can"
         iconColor="black"
       />

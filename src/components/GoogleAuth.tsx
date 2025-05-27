@@ -72,6 +72,13 @@ export default function GoogleAuth() {
   );
 }
 
+export async function refreshAccessToken() {
+  const tokens = await GoogleSignin.getTokens();
+  const accessToken = tokens.accessToken;
+
+  await AsyncStorage.setItem('google_access_token', accessToken);
+}
+
 const styles = StyleSheet.create({
   container: {},
 });

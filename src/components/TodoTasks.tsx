@@ -3,17 +3,21 @@ import {
   View,
   StyleSheet,
   FlatList,
-  Dimensions,
   TouchableOpacity,
   LogBox,
+  Platform,
+  UIManager,
+  LayoutAnimation,
 } from 'react-native';
-import { Text, Button, Icon, TouchableRipple } from 'react-native-paper';
+import { Text, Button, Icon } from 'react-native-paper';
 import { Task } from '../models/Task';
 import { router } from 'expo-router';
 
 import { doneTodo } from '../services/Todos';
 import { addTodoCurrency } from '../services/currency';
 import { addTaskStatistic } from '../services/statistic';
+
+type TaskWithFade = Task & { fadingOut?: boolean };
 
 interface Props {
   taskData: Task[];
@@ -32,7 +36,7 @@ export default function TodoTasks({
   selectedTodos,
   toggleSelection,
 }: Props) {
-  const [todos, setTodos] = useState<Task[]>([]);
+  const [todos, setTodos] = useState<TaskWithFade[]>([]);
   const [editToDoId, setEditToDoId] = useState<number | null>(null);
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
 
@@ -119,7 +123,19 @@ export default function TodoTasks({
     });
   };
 
-  const renderItem = ({ item }: { item: Task }) => (
+  if (
+    Platform.OS === 'android' &&
+    UIManager.setLayoutAnimationEnabledExperimental
+  ) {
+    UIManager.setLayoutAnimationEnabledExperimental(true);
+  }
+
+  useEffect(() => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setTodos(taskData);
+  }, [taskData]);
+
+  const renderItem = ({ item }: { item: TaskWithFade }) => (
     <TouchableOpacity
       onLongPress={() => {
         if (selectionMode) {
@@ -141,6 +157,7 @@ export default function TodoTasks({
           styles.card,
           item.isDone && styles.cardDone,
           selectedTodos?.has(item.todoId) && styles.cardSelected,
+          item.fadingOut && styles.fadingOut,
         ]}
       >
         <View style={styles.cardButton}>
@@ -175,10 +192,16 @@ export default function TodoTasks({
             </Text>
           )}
 
-          <Text style={styles.meta}>
-            <Icon source={getPriorityIcon(item.priority)} size={18} />
-            Priorität: {mapPriority(item.priority)}
-          </Text>
+          {item.type === 'task' && (
+            <Text style={styles.meta}>
+              <Icon source={getPriorityIcon(item.priority)} size={18} />
+              Priorität: {mapPriority(item.priority)}
+            </Text>
+          )}
+
+          {item.duration > 0 && (
+            <Text style={styles.meta}>Dauer: {item.duration} Minuten</Text>
+          )}
 
           {item.dueDate && (
             <Text style={styles.meta}>

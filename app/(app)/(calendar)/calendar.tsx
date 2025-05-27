@@ -18,7 +18,7 @@ import BackButton from '../../../src/components/Navigation/BackButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
-import WeeklyPlanDisplay from '../../../src/components/weeklyPlanDisplay';
+import WeeklyPlanDisplay from '../../../src/components/WeeklyPlanDisplay';
 
 import {
   getFurthestDueDate,
@@ -34,6 +34,7 @@ import {
 } from '../../../src/services/weekplanner';
 import type { unifiedEvent } from '../../../src/models/unifiedEvent';
 import { Icon } from 'react-native-paper';
+import { refreshAccessToken } from '../../../src/components/GoogleAuth';
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -98,6 +99,8 @@ export default function CalendarPage() {
 
   // fetch Google calendars, events, tasks/habits, then generate plan
   async function fetchCalendarAndGenerate(promptStr: string) {
+    await refreshAccessToken();
+
     setLoading(true);
     setError(null);
     try {
@@ -202,6 +205,8 @@ export default function CalendarPage() {
   }
 
   async function onStartEdit() {
+    await refreshAccessToken();
+
     setLoading(true);
     setError(null);
     try {
