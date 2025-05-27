@@ -14,7 +14,7 @@ import { readTask, readHabit } from '../../../src/services/Todos';
 import { Task } from '../../../src/models/Task';
 import TabSwitch from '../../../src/components/FormElements/TabSwitch';
 import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
-import TowerFab from "../../../src/components/Navigation/toweFab";
+import TowerFab from '../../../src/components/Navigation/toweFab';
 import { textStyles } from '../../../src/styles/fontStyles';
 import BackButton from '../../../src/components/Navigation/BackButton';
 import TodoTask from '../../../src/components/TodoTasks';
@@ -36,14 +36,17 @@ export default function TodoRead() {
 
   // Hardware-Back → Dashboard
   useFocusEffect(
-      useCallback(() => {
-        const onBackPress = () => {
-          router.push('/');
-          return true;
-        };
-        const sub = BackHandler.addEventListener('hardwareBackPress', onBackPress);
-        return () => sub.remove();
-      }, [router])
+    useCallback(() => {
+      const onBackPress = () => {
+        router.push('/');
+        return true;
+      };
+      const sub = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onBackPress,
+      );
+      return () => sub.remove();
+    }, [router]),
   );
 
   const [activeTab, setActiveTab] = useState<'aufgabe' | 'habit'>('aufgabe');
@@ -73,7 +76,7 @@ export default function TodoRead() {
   // Toggle done-status
   const handleToggleStatus = (todoId: number, newStatus: boolean) => {
     const updateList = (list: Task[]) =>
-        list.map(t => (t.todoId === todoId ? { ...t, isDone: newStatus } : t));
+      list.map(t => (t.todoId === todoId ? { ...t, isDone: newStatus } : t));
     if (activeTab === 'aufgabe') setTasks(prev => updateList(prev));
     else setHabits(prev => updateList(prev));
   };
@@ -83,29 +86,23 @@ export default function TodoRead() {
   useEffect(() => {
     (async () => {
       const { data, error } = await supabase
-          .from<{ id: string }>('towers')
-          .select('id')
-          .eq('type', 'todoTower')
-          .single();
+        .from('towers')
+        .select('id')
+        .eq('type', 'todoTower')
+        .single();
       if (!error && data) setTodoTowerId(data.id);
     })();
   }, []);
 
-    //if (activeTab === 'aufgabe') {
-    //  setTasks(prev => updateList(prev));
-    //} else {
-    //  setHabits(prev => updateList(prev));
-    //};
-
-// Navigate to Tower
-const goToTower = () => {
+  // Navigate to Tower
+  const goToTower = () => {
     if (todoTowerId) {
-        router.push(
-            `/game/${todoTowerId}` +
-            `?from=module&towerType=todoTower&moduleRoute=/todosAndHabits/todoRead`
-        );
+      router.push(
+        `/game/${todoTowerId}` +
+          `?from=module&towerType=todoTower&moduleRoute=/todosAndHabits/todoRead`,
+      );
     }
-};
+  };
 
   // Navigate to add-task form
   const toAddTask = () => {
@@ -155,24 +152,24 @@ const goToTower = () => {
   const displayedTodos = useMemo(() => {
     const base = activeTab === 'aufgabe' ? tasks : habits;
     return base
-        .filter(
-            t =>
-                t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                t.description.toLowerCase().includes(searchQuery.toLowerCase())
-        )
-        .sort((a, b) => {
-          if (prioSort) {
-            const diff = priorityMap[a.priority] - priorityMap[b.priority];
-            return prioASC ? diff : -diff;
-          }
-          if (dueDateSort) {
-            const da = a.dueDate ? new Date(a.dueDate).getTime() : 0;
-            const db = b.dueDate ? new Date(b.dueDate).getTime() : 0;
-            const diff = da - db;
-            return dueDateASC ? diff : -diff;
-          }
-          return 0;
-        });
+      .filter(
+        t =>
+          t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          t.description.toLowerCase().includes(searchQuery.toLowerCase()),
+      )
+      .sort((a, b) => {
+        if (prioSort) {
+          const diff = priorityMap[a.priority] - priorityMap[b.priority];
+          return prioASC ? diff : -diff;
+        }
+        if (dueDateSort) {
+          const da = a.dueDate ? new Date(a.dueDate).getTime() : 0;
+          const db = b.dueDate ? new Date(b.dueDate).getTime() : 0;
+          const diff = da - db;
+          return dueDateASC ? diff : -diff;
+        }
+        return 0;
+      });
   }, [
     activeTab,
     tasks,
@@ -225,10 +222,7 @@ const goToTower = () => {
         onCancel={cancelSelection}
       />
 
-      <BackButton
-          onPress={() => router.push('/')}    
-          disabled={selectionMode}
-      />
+      <BackButton onPress={() => router.push('/')} disabled={selectionMode} />
 
       <ScrollView contentContainerStyle={styles.scrollContainer}>
         <View style={styles.container}>
@@ -284,7 +278,7 @@ const goToTower = () => {
               <Text style={styles.error}>Fehler: {error}</Text>
             ) : !loadedTabs[activeTab] ? null : displayedTodos.length === 0 ? (
               <Text style={{ textAlign: 'center', marginTop: 20 }}>
-                  Keine {labels[activeTab].plural} gefunden.
+                Keine {labels[activeTab].plural} gefunden.
               </Text>
             ) : (
               <>
@@ -296,23 +290,23 @@ const goToTower = () => {
                         Offene {labels[activeTab].plural}
                       </Text>
                     </View>
-                      <TodoTask
-                          taskData={openTodos}
-                          onToggle={handleToggleStatus}
-                          onLongSelect={id => {
-                              setSelectionMode(true);
-                              setSelectedTodos(new Set([id]));
-                          }}
-                          selectionMode={selectionMode}
-                          selectedTodos={selectedTodos}
-                          toggleSelection={id => {
-                              setSelectedTodos(prev => {
-                                  const newSet = new Set(prev);
-                                  newSet.has(id) ? newSet.delete(id) : newSet.add(id);
-                                  return newSet;
-                              });
-                          }}
-                      />
+                    <TodoTask
+                      taskData={openTodos}
+                      onToggle={handleToggleStatus}
+                      onLongSelect={id => {
+                        setSelectionMode(true);
+                        setSelectedTodos(new Set([id]));
+                      }}
+                      selectionMode={selectionMode}
+                      selectedTodos={selectedTodos}
+                      toggleSelection={id => {
+                        setSelectedTodos(prev => {
+                          const newSet = new Set(prev);
+                          newSet.has(id) ? newSet.delete(id) : newSet.add(id);
+                          return newSet;
+                        });
+                      }}
+                    />
                   </>
                 )}
 
@@ -324,23 +318,23 @@ const goToTower = () => {
                         Erledigte {labels[activeTab].plural}
                       </Text>
                     </View>
-                      <TodoTask
-                          taskData={doneTodos}
-                          onToggle={handleToggleStatus}
-                          onLongSelect={id => {
-                              setSelectionMode(true);
-                              setSelectedTodos(new Set([id]));
-                          }}
-                          selectionMode={selectionMode}
-                          selectedTodos={selectedTodos}
-                          toggleSelection={id => {
-                              setSelectedTodos(prev => {
-                                  const newSet = new Set(prev);
-                                  newSet.has(id) ? newSet.delete(id) : newSet.add(id);
-                                  return newSet;
-                              });
-                          }}
-                      />
+                    <TodoTask
+                      taskData={doneTodos}
+                      onToggle={handleToggleStatus}
+                      onLongSelect={id => {
+                        setSelectionMode(true);
+                        setSelectedTodos(new Set([id]));
+                      }}
+                      selectionMode={selectionMode}
+                      selectedTodos={selectedTodos}
+                      toggleSelection={id => {
+                        setSelectedTodos(prev => {
+                          const newSet = new Set(prev);
+                          newSet.has(id) ? newSet.delete(id) : newSet.add(id);
+                          return newSet;
+                        });
+                      }}
+                    />
                   </>
                 )}
               </>
@@ -348,8 +342,10 @@ const goToTower = () => {
           </View>
         </View>
       </ScrollView>
-        {/* Tower-Jump Button oberhalb des NewTaskButton */}
-        {todoTowerId && <TowerFab onPress={goToTower} style={{ bottom: 120, right: 30 }} />}
+      {/* Tower-Jump Button oberhalb des NewTaskButton */}
+      {todoTowerId && (
+        <TowerFab onPress={goToTower} style={{ bottom: 120, right: 30 }} />
+      )}
       <NewTaskButton onPress={toAddTask} />
     </CustomImageBackground>
   );
