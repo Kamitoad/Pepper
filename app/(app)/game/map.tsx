@@ -57,6 +57,19 @@ export default function MapScreen() {
     }
   };
 
+  const currencyIdForType = (type: string): number => {
+    switch (type) {
+      case 'todoTower':
+        return 1;
+      case 'nutritionTower':
+        return 2;
+      case 'mentalHealthTower':
+        return 3;
+      default:
+        return 0;
+    }
+  };
+
   return (
     <View style={styles.screen}>
       <CurrencyDisplayAll />
@@ -70,9 +83,12 @@ export default function MapScreen() {
               top: (t.pos_y / 100) * height - 24,
             },
           ]}
-          onPress={() =>
-            router.push(`/game/${t.id}?from=map&towerType=${t.type}`)
-          }
+          onPress={() => {
+            const currencyId = currencyIdForType(t.type);
+            router.push(
+              `/game/${t.id}?from=map&towerType=${t.type}&currencyId=${currencyId}`,
+            );
+          }}
         >
           <Text style={styles.emoji}>{emojiForType(t.type)}</Text>
           <Text style={styles.pinText}>{t.name}</Text>

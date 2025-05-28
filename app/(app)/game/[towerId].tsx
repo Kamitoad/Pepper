@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, ActivityIndicator, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+} from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { FAB } from 'react-native-paper';
 import { useAuth } from '../../../src/services/Auth';
@@ -13,20 +19,17 @@ import {
   GROUND_HEIGHT,
 } from '../../../src/styles/gameStyles';
 import ContextualFab from '../../../src/components/Navigation/ContextualFab';
+import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
 
 export default function GameScreen() {
   const router = useRouter();
   const { towerId } = useLocalSearchParams<{ towerId: string }>();
+  const { currencyId } = useLocalSearchParams<{ currencyId: string }>();
   const { session } = useAuth();
   const userId = session?.user.id;
 
-
-
   const { tower, floors, loading, error } = useTowerData(towerId, userId);
-    const displayedFloors = React.useMemo(
-        () => [...floors].reverse(),
-        [floors]
-    );
+  const displayedFloors = React.useMemo(() => [...floors].reverse(), [floors]);
 
   if (loading) {
     return (
@@ -47,6 +50,13 @@ export default function GameScreen() {
 
   return (
     <View style={gameStyles.container}>
+      {/* Row for top-right currency display */}
+      <View style={styles.topRow}>
+        <CurrencyDisplay
+          currencyId={Number(currencyId)} // convert from string to number
+          style={{}}
+        />
+      </View>
       <ScrollView
         style={gameStyles.scroll}
         contentContainerStyle={gameStyles.contentContainer}
@@ -79,3 +89,15 @@ export default function GameScreen() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  topRow: {
+    width: '100%', // full width of container
+    flexDirection: 'row', // horizontal layout
+    justifyContent: 'flex-end', // align children to the right
+    padding: 16, // optional padding
+    position: 'absolute', // overlay above ScrollView
+    top: 0, // oben
+    zIndex: 1, // ensure it's on top
+  },
+});
