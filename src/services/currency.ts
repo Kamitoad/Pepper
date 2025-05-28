@@ -67,7 +67,7 @@ export async function addTodoCurrency(task: Task): Promise<number> {
       .from('user_currency')
       .select('amount')
       .eq('profile_id', user.id)
-      .eq('currencyId', 1)
+      .eq('currency_id', 1)
       .single();
   if (fetchError && fetchError.code !== 'PGRST116') {
     throw fetchError;
@@ -78,7 +78,7 @@ export async function addTodoCurrency(task: Task): Promise<number> {
         .from('user_currency')
         .insert({
           profile_id: user.id,
-          currencyId: 1,
+          currency_id: 1,
           amount: delta,
         })
         .select('amount')
@@ -94,7 +94,7 @@ export async function addTodoCurrency(task: Task): Promise<number> {
         .from('user_currency')
         .update({ amount: newAmount })
         .eq('profile_id', user.id)
-        .eq('currencyId', 1)
+        .eq('currency_id', 1)
         .select('amount')
         .single();
     if (updateError) {
@@ -119,7 +119,7 @@ export async function getCurrency(currencyType: number): Promise<number> {
       .from('user_currency')
       .select('amount')
       .eq('profile_id', user.id)
-      .eq('currencyId', currencyType)
+      .eq('currency_id', currencyType)
       .single();
 
   if (error) throw error;
