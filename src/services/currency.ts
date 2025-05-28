@@ -64,7 +64,7 @@ export async function addTodoCurrency(task: Task): Promise<number> {
   }
 
   const { data: existing, error: fetchError } = await supabase
-      .from('user_Currency')
+      .from('user_currency')
       .select('amount')
       .eq('profile_id', user.id)
       .eq('currencyId', 1)
@@ -75,7 +75,7 @@ export async function addTodoCurrency(task: Task): Promise<number> {
 
   if (!existing) {
     const { data: inserted, error: insertError } = await supabase
-        .from('user_Currency')
+        .from('user_currency')
         .insert({
           profile_id: user.id,
           currencyId: 1,
@@ -91,7 +91,7 @@ export async function addTodoCurrency(task: Task): Promise<number> {
   } else {
     const newAmount = existing.amount + delta;
     const { data: updated, error: updateError } = await supabase
-        .from('user_Currency')
+        .from('user_currency')
         .update({ amount: newAmount })
         .eq('profile_id', user.id)
         .eq('currencyId', 1)
@@ -116,7 +116,7 @@ export async function getCurrency(currencyType: number): Promise<number> {
   }
 
   const { data, error } = await supabase
-      .from('user_Currency')
+      .from('user_currency')
       .select('amount')
       .eq('profile_id', user.id)
       .eq('currencyId', currencyType)
