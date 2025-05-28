@@ -110,6 +110,8 @@ export default function TodoRead() {
         );
       }
 
+      await addTodoCurrency(updatedTask);
+
       setCurrencyTrigger(prev => prev + 1);
 
       setError(null);
