@@ -253,8 +253,10 @@ export default function Profile() {
                 onBlur={handleNameChange}
               />
             )}
-            <CurrencyDisplay currencyId={1} />
-
+            <CurrencyDisplay
+              currencyId={1}
+              style={{ alignItems: 'flex-start' }}
+            />
           </View>
         </View>
         <SecondaryButton title="Kennenlernbogen ändern" onPress={handleReset} />
