@@ -18,10 +18,10 @@ interface CurrencyDisplayProps {
 }
 
 export default function CurrencyDisplay({
-                                          currencyId = 1,
-                                          refreshTrigger = 0,
-                                          style,
-                                        }: CurrencyDisplayProps) {
+  currencyId = 1,
+  refreshTrigger = 0,
+  style,
+}: CurrencyDisplayProps) {
   // state for the current displayed amount
   const [amount, setAmount] = useState<number | null>(null);
   // state for the delta to show in the popup
@@ -105,32 +105,32 @@ export default function CurrencyDisplay({
   }
 
   return (
-      <View style={[styles.container, style]}>
-        {/* "+X" popup positioned above the badge */}
-        {delta > 0 && (
-            <Animated.View
-                style={[
-                  styles.popup,
-                  {
-                    transform: [{ translateY: popupY }],
-                    opacity: popupOpacity,
-                  },
-                ]}
-            >
-              <Text style={styles.popupText}>+{delta}</Text>
-            </Animated.View>
-        )}
-
-        {/* currency badge with bounce animation */}
-        <Animated.View style={[styles.field, { transform: [{ scale }] }]}>
-          <Text style={[textStyles.secondaryButtonFont, styles.text]}>₿</Text>
-          <Text
-              style={[textStyles.secondaryButtonFont, styles.text, styles.number]}
-          >
-            {amount}
-          </Text>
+    <View style={[styles.container, style]}>
+      {/* "+X" popup positioned above the badge */}
+      {delta > 0 && (
+        <Animated.View
+          style={[
+            styles.popup,
+            {
+              transform: [{ translateY: popupY }],
+              opacity: popupOpacity,
+            },
+          ]}
+        >
+          <Text style={styles.popupText}>+{delta}</Text>
         </Animated.View>
-      </View>
+      )}
+
+      {/* currency badge with bounce animation */}
+      <Animated.View style={[styles.field, { transform: [{ scale }] }]}>
+        <Text style={[textStyles.secondaryButtonFont, styles.text]}>₿</Text>
+        <Text
+          style={[textStyles.secondaryButtonFont, styles.text, styles.number]}
+        >
+          {amount}
+        </Text>
+      </Animated.View>
+    </View>
   );
 }
 

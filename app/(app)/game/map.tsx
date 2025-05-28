@@ -11,6 +11,7 @@ import { useRouter } from 'expo-router';
 import { supabase } from '../../../src/utils/supabase';
 import { Tower } from '../../../src/models/Tower';
 import ContextualFab from '../../../src/components/Navigation/ContextualFab';
+import CurrencyDisplayAll from '../../../src/components/CurrencyDisplayAll';
 
 export default function MapScreen() {
   const [towers, setTowers] = useState<Tower[]>([]);
@@ -58,6 +59,7 @@ export default function MapScreen() {
 
   return (
     <View style={styles.screen}>
+      <CurrencyDisplayAll />
       {towers.map(t => (
         <TouchableOpacity
           key={t.id}
