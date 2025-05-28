@@ -99,7 +99,6 @@ export default function TodoTasks({
 
     try {
       await doneTodo(task.todoId, newStatus);
-      await addTodoCurrency(task);
       await addTaskStatistic(priority, task.isDone);
     } catch (err) {
       console.error('Fehler beim toggeln:', err);
