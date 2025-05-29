@@ -92,12 +92,12 @@ export default function GameScreen() {
 
 const styles = StyleSheet.create({
   topRow: {
-    width: '100%', // full width of container
-    flexDirection: 'row', // horizontal layout
-    justifyContent: 'flex-end', // align children to the right
-    padding: 16, // optional padding
-    position: 'absolute', // overlay above ScrollView
-    top: 0, // oben
-    zIndex: 1, // ensure it's on top
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    padding: 16,
+    position: 'absolute',
+    top: 0,
+    zIndex: 1,
   },
 });

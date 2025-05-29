@@ -66,7 +66,7 @@ export default function MapScreen() {
       case 'mentalHealthTower':
         return 3;
       default:
-        return 0;
+        return 1;
     }
   };
 
