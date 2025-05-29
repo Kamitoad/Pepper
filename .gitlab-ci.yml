@@ -25,17 +25,17 @@ test_app:
   allow_failure: false
 
 # Optional Type-Check (no failure by errors)
-  type_check_app:
-    stage: test
-    tags:
-      - nodejs
-    script:
-      - echo "[CI] Installing dependencies"
-      - npm ci
+type_check_app:
+  stage: test
+  tags:
+    - nodejs
+  script:
+    - echo "[CI] Installing dependencies"
+    - npm ci
 
-      - echo "[CI] Type-checking"
-      - npm run type-check
-    allow_failure: true
+    - echo "[CI] Type-checking"
+    - npm run type-check
+  allow_failure: true
 
 # 2) Deploy: Expo Publish → nur master
 deploy_app:
