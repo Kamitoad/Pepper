@@ -1,0 +1,4 @@
+# Ignore build artifacts and coverage
+coverage/
+dist/
+node_modules/
