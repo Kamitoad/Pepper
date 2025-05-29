@@ -18,16 +18,16 @@ test_app:
     - npm run type-check
 
     - echo "[CI] Running tests"
-    - npm run test
+    - npm run test:ci
   artifacts:
     when: always
     paths:
-      - coverage/
-      - node_modules/
-    reports:
-      junit: coverage/junit.xml
+    # - coverage/
+    # - coverage/junit.xml
+    expire_in: 1 week
+  allow_failure: false
 
-# 2) Deploy: Expo Publish → nur main
+# 2) Deploy: Expo Publish → nur master
 deploy_app:
   stage: deploy
   tags:
