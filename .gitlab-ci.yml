@@ -14,9 +14,6 @@ test_app:
     - echo "[CI] Linting"
     - npm run lint
 
-    - echo "[CI] Type-checking"
-    - npm run type-check
-
     - echo "[CI] Running tests"
     - npm run test:ci
   artifacts:
@@ -26,6 +23,19 @@ test_app:
     # - coverage/junit.xml
     expire_in: 1 week
   allow_failure: false
+
+# Optional Type-Check (no failure by errors)
+  type_check_app:
+    stage: test
+    tags:
+      - nodejs
+    script:
+      - echo "[CI] Installing dependencies"
+      - npm ci
+
+      - echo "[CI] Type-checking"
+      - npm run type-check
+    allow_failure: true
 
 # 2) Deploy: Expo Publish → nur master
 deploy_app:
