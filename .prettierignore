@@ -1,10 +1,11 @@
 # Ignore build artifacts and coverage
 coverage/
 node_modules/
-app.json/
 
 # Ignore specific files
 app.json
+tsconfig.json
+.gitlab-ci.yml
 
 # Ignore specific file types
 *.md
