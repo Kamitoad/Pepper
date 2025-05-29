@@ -1,6 +1,3 @@
-default:
-  image: node:20
-
 stages:
   - install
   - verify
