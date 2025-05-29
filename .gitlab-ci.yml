@@ -21,6 +21,8 @@ install_dependencies:
 # 1) Main test job (Lint, Tests) + prepares node_modules
 test_app:
   stage: verify
+  tags:
+    - nodejs
   needs:
     - job: install_dependencies
       artifacts: true
@@ -49,21 +51,8 @@ prettier_check:
       artifacts: true
   script:
     - echo "[CI] Checking Prettier formatting"
-
-    # Run Prettier and capture the output and exit code
-    - |
-      OUTPUT=$(npx prettier --check . 2>&1)
-      EXIT_CODE=$?
-      echo "$OUTPUT"
-
-      if [ "$EXIT_CODE" -ne 0 ]; then
-        echo "❌ Prettier formatting errors found"
-        exit 1
-      else
-        echo "✅ Prettier formatting is correct"
-      fi
+    - npm run lint:prettier
   allow_failure: true
-
 
 # 4) Deploy – only on master, runs after test_app
 deploy_app:
