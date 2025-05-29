@@ -7,7 +7,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Animated,
-  Pressable,
+  Pressable, Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
@@ -18,6 +18,7 @@ import { readTask, readHabit } from '../../../src/services/Todos';
 import { supabase } from '../../../src/utils/supabase';
 import type { Task } from '../../../src/models/Task';
 import type { Habit } from '../../../src/models/Habit';
+
 
 interface Item {
   id: number | undefined;
@@ -98,6 +99,8 @@ export default function CreateWeekplanPage() {
     fetchAll();
   }, []);
 
+
+
   async function fetchAll() {
     setLoading(true);
     try {
@@ -176,6 +179,7 @@ export default function CreateWeekplanPage() {
       >
         <Text style={styles.header}>Wochenplan erstellen</Text>
 
+
         <CustomInputfield
           placeholder="Was ist dir wichtig, für deinen Wochenplan?"
           style={styles.input}
@@ -208,6 +212,7 @@ export default function CreateWeekplanPage() {
           </View>
         ))}
       </ScrollView>
+
 
       {/* Floating Action Button */}
       <View style={styles.fabContainer}>

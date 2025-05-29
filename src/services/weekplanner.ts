@@ -218,7 +218,7 @@ export async function saveThreadId(threadId: string): Promise<void> {
   const { error: updateError } = await supabase
     .from('profiles')
     .update({ threadId })
-    .eq('profileId', user.id);
+    .eq('profile_id', user.id);
 
   if (updateError) {
     console.error(
@@ -242,7 +242,7 @@ export async function getThreadId(): Promise<any> {
   const { data, error } = await supabase
     .from('profiles')
     .select('threadId')
-    .eq('profileId', user.id)
+    .eq('profile_id', user.id)
     .single();
 
   if (error) {
@@ -267,7 +267,7 @@ export async function saveWeeklyPlan(weeklyPlan: WeeklyPlan): Promise<void> {
   const { error: updateError } = await supabase
     .from('profiles')
     .update({ weeklyPlan })
-    .eq('profileId', user.id);
+    .eq('profile_id', user.id);
 
   if (updateError) {
     console.error(
@@ -291,7 +291,7 @@ export async function getWeeklyPlan(): Promise<any> {
   const { data, error } = await supabase
     .from('profiles')
     .select('weeklyPlan')
-    .eq('profileId', user.id)
+    .eq('profile_id', user.id)
     .single();
 
   if (error) {

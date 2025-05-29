@@ -3,23 +3,40 @@ import {
   View,
   StyleSheet,
   FlatList,
-  Dimensions,
   TouchableOpacity,
   LogBox,
+  Platform,
+  UIManager,
+  LayoutAnimation,
 } from 'react-native';
-import { Text, Button, Icon, TouchableRipple } from 'react-native-paper';
+import { Text, Button, Icon } from 'react-native-paper';
 import { Task } from '../models/Task';
 import { router } from 'expo-router';
 
 import { doneTodo } from '../services/Todos';
+import { addTodoCurrency } from '../services/currency';
+import { addTaskStatistic } from '../services/statistic';
+
+type TaskWithFade = Task & { fadingOut?: boolean };
 
 interface Props {
   taskData: Task[];
   onToggle?: (todoId: number, newStatus: boolean) => void;
+  onLongSelect?: (id: number) => void;
+  selectionMode?: boolean;
+  selectedTodos?: Set<number>;
+  toggleSelection?: (id: number) => void;
 }
 
-export default function TodoTasks({ taskData, onToggle }: Props) {
-  const [todos, setTodos] = useState<Task[]>([]);
+export default function TodoTasks({
+  taskData,
+  onToggle,
+  onLongSelect,
+  selectionMode,
+  selectedTodos,
+  toggleSelection,
+}: Props) {
+  const [todos, setTodos] = useState<TaskWithFade[]>([]);
   const [editToDoId, setEditToDoId] = useState<number | null>(null);
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
 
@@ -32,7 +49,7 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
   const priorityMap: Record<string, string> = {
     easy: 'Niedrig',
     medium: 'Mittel',
-    high: 'Hoch',
+    hard: 'Hoch',
   };
 
   const repeatMap: Record<string, string> = {
@@ -63,8 +80,26 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
 
     onToggle?.(task.todoId, newStatus);
 
+    let priority: number = 0;
+    switch (task.priority) {
+      case 'easy':
+        priority = 0;
+        break;
+      case 'medium':
+        priority = 1;
+        break;
+      case 'hard':
+        priority = 2;
+        break;
+    }
+
+    if (task.type === 'habit') {
+      priority = 3;
+    }
+
     try {
       await doneTodo(task.todoId, newStatus);
+      await addTaskStatistic(priority, task.isDone);
     } catch (err) {
       console.error('Fehler beim toggeln:', err);
       onToggle?.(task.todoId, task.isDone);
@@ -72,7 +107,6 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
   };
 
   const holdTask = (todoId: any) => {
-    console.log('i was hold uwu');
     router.push({ pathname: './todoForm', params: { todoId: String(todoId) } });
   };
 
@@ -88,9 +122,43 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
     });
   };
 
-  const renderItem = ({ item }: { item: Task }) => (
-    <TouchableOpacity onLongPress={() => holdTask(item.todoId)}>
-      <View style={[styles.card, item.isDone && styles.cardDone]}>
+  if (
+    Platform.OS === 'android' &&
+    UIManager.setLayoutAnimationEnabledExperimental
+  ) {
+    UIManager.setLayoutAnimationEnabledExperimental(true);
+  }
+
+  useEffect(() => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setTodos(taskData);
+  }, [taskData]);
+
+  const renderItem = ({ item }: { item: TaskWithFade }) => (
+    <TouchableOpacity
+      onLongPress={() => {
+        if (selectionMode) {
+          toggleSelection?.(item.todoId);
+        } else {
+          onLongSelect?.(item.todoId);
+        }
+      }}
+      onPress={() => {
+        if (selectionMode) {
+          toggleSelection?.(item.todoId);
+        } else {
+          toggleExpanded(item.todoId);
+        }
+      }}
+    >
+      <View
+        style={[
+          styles.card,
+          item.isDone && styles.cardDone,
+          selectedTodos?.has(item.todoId) && styles.cardSelected,
+          item.fadingOut && styles.fadingOut,
+        ]}
+      >
         <View style={styles.cardButton}>
           <Button
             style={styles.button}
@@ -105,32 +173,34 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
         </View>
 
         <View style={styles.cardBody}>
-          <TouchableOpacity onPress={() => toggleExpanded(item.todoId)}>
+          <Text
+            style={styles.title}
+            numberOfLines={expandedItems.has(item.todoId) ? undefined : 2}
+            ellipsizeMode="tail"
+          >
+            {item.title}
+          </Text>
+
+          {item.description && (
             <Text
-              style={styles.title}
-              numberOfLines={expandedItems.has(item.todoId) ? undefined : 2}
+              style={styles.description}
+              numberOfLines={expandedItems.has(item.todoId) ? undefined : 4}
               ellipsizeMode="tail"
             >
-              {item.title}
+              {item.description}
             </Text>
+          )}
 
-            {item.description && (
-              <>
-                <Text
-                  style={styles.description}
-                  numberOfLines={expandedItems.has(item.todoId) ? undefined : 4}
-                  ellipsizeMode="tail"
-                >
-                  {item.description}
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
+          {item.type === 'task' && (
+            <Text style={styles.meta}>
+              <Icon source={getPriorityIcon(item.priority)} size={18} />
+              Priorität: {mapPriority(item.priority)}
+            </Text>
+          )}
 
-          <Text style={styles.meta}>
-            <Icon source={getPriorityIcon(item.priority)} size={18} />
-            Priorität: {mapPriority(item.priority)}
-          </Text>
+          {item.duration > 0 && (
+            <Text style={styles.meta}>Dauer: {item.duration} Minuten</Text>
+          )}
 
           {item.dueDate && (
             <Text style={styles.meta}>
@@ -169,11 +239,6 @@ export default function TodoTasks({ taskData, onToggle }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginTop: Dimensions.get('window').height / 40,
-    width: Dimensions.get('window').width,
-  },
-  list: {},
   card: {
     backgroundColor: '#ecdfd8',
     borderRadius: 22,
@@ -184,6 +249,11 @@ const styles = StyleSheet.create({
     borderWidth: 5,
     padding: 10,
     marginBottom: 16,
+    borderColor: '#111c2d',
+  },
+  cardSelected: {
+    borderColor: '#111c2d',
+    backgroundColor: '#617782',
   },
   cardButton: {
     marginRight: 10,
@@ -191,10 +261,9 @@ const styles = StyleSheet.create({
   button: {
     borderStyle: 'solid',
     borderWidth: 4,
-    borderRadius: '100%',
+    borderRadius: 100,
     paddingVertical: 8,
     borderColor: '#111c2d',
-    color: 'transparent',
     backgroundColor: '#b58763',
   },
   cardBody: {
@@ -214,13 +283,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 8,
     color: '#444',
-    overflow: 'hidden', // für Sicherheit
   },
   meta: {
     fontSize: 12,
-    flexDirection: 'row',
-    alignSelf: 'stretch',
-    alignItems: 'center',
     color: '#111c2d',
   },
   xVisible: {
@@ -231,4 +296,5 @@ const styles = StyleSheet.create({
   xHidden: {
     color: 'transparent',
   },
+  list: {},
 });

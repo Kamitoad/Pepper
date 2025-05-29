@@ -13,7 +13,7 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/services/Auth';
 import { supabase } from '../../src/utils/supabase';
 import { submitQuestionnaire } from '../../src/services/questionaire';
-import { RawQuestion, Question } from '../../src/models/question';
+import { RawQuestion, Question } from '../../src/models/Question';
 import { textStyles, bigHighlightedText } from '../../src/styles/fontStyles';
 import SecondaryButton from '../../src/components/SecondaryButton';
 import SelectButton from '../../src/components/SelectButton';
@@ -93,7 +93,7 @@ export default function Questionnaire() {
       const { error: updateError } = await supabase
         .from('profiles')
         .update({ questionnaire_completed: true })
-        .eq('profileId', session.user.id);
+        .eq('profile_id', session.user.id);
       if (updateError) throw updateError;
       setPhase('success');
     } catch (err: any) {
@@ -174,7 +174,7 @@ export default function Questionnaire() {
       >
         <View style={styles.header}>
           <Text variant="headlineLarge" style={textStyles.subtitle}>
-            Questionaire
+            Kennenlernbogen
           </Text>
         </View>
         <View style={styles.container}>

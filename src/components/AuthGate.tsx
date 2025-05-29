@@ -31,7 +31,7 @@ function useProfileProgress(userId?: string): ProgressState {
       const { data, error } = await supabase
         .from('profiles')
         .select('questionnaire_completed, profile_completed')
-        .eq('profileId', userId) // change to .eq('id', userId) if required
+        .eq('profile_id', userId) // change to .eq('id', userId) if required
         .maybeSingle();
 
       if (error) {
