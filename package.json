@@ -58,6 +58,7 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
+    "lint:prettier": "prettier --check .",
     "type-check": "tsc --noEmit",
     "test": "jest --watchAll",
     "test:ci": "jest --ci --coverage"

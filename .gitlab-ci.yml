@@ -24,6 +24,16 @@ test_app:
     expire_in: 1 week
   allow_failure: false
 
+prettier_check:
+  stage: test
+  tags:
+    - nodejs
+  script:
+    - npm ci
+    - echo "[CI] Checking Prettier formatting"
+    - npm run lint:prettier
+  allow_failure: true
+
 # Optional Type-Check (no failure by errors)
 type_check_app:
   stage: test
