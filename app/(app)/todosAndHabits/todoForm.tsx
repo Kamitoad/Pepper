@@ -30,7 +30,7 @@ import {supabase} from "../../../src/utils/supabase";
 
 export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
 
-export default function todoForm() {
+export default function TodoForm() {
   const params = useLocalSearchParams();
   const { todoId } = useLocalSearchParams<{ todoId?: string }>();
   const { activeTabParam } = useLocalSearchParams<{
@@ -281,7 +281,6 @@ export default function todoForm() {
             placeholder="Titel"
             value={title}
             onChangeText={setTitle}
-            testID="title-input"
           />
 
           <CustomInputfield
