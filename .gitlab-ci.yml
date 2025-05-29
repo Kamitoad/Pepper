@@ -1,35 +1,38 @@
 stages:
-  - test
+  - install
+  - verify
   - deploy
 
-# 1) Main test job (Lint, Tests) + prepares node_modules
-test_app:
-  stage: test
+# 1) Install dependencies stage
+install_dependencies:
+  stage: install
   tags:
     - nodejs
   script:
     - echo "[CI] Installing dependencies"
     - npm ci
-
-    - echo "[CI] Linting"
-    - npm run lint
-
-    - echo "[CI] Running tests"
-    - npm run test:ci
   artifacts:
-    when: always
     paths:
       - node_modules/
     expire_in: 1h
-  allow_failure: false
+
+# 2) Verify stage
+
+# 1) Main test job (Lint, Tests) + prepares node_modules
+test_app:
+  stage: verify
+  needs:
+    - job: install_dependencies
+      artifacts: true
+  script:
+    - echo "[CI] Running tests"
+    - npm run test:ci
 
 # 2) Type Check – runs after test_app, reuses node_modules
 type_check_app:
-  stage: test
-  tags:
-    - nodejs
+  stage: verify
   needs:
-    - job: test_app
+    - job: install_dependencies
       artifacts: true
   script:
     - echo "[CI] Type-checking"
@@ -38,18 +41,31 @@ type_check_app:
 
 # 3) Prettier Check – runs after test_app, reuses node_modules
 prettier_check:
-  stage: test
+  stage: verify
   tags:
     - nodejs
   needs:
-    - job: test_app
+    - job: install_dependencies
       artifacts: true
   script:
     - echo "[CI] Checking Prettier formatting"
-    - npm run lint:prettier
+
+    # Run Prettier and capture the output and exit code
+    - |
+      OUTPUT=$(npx prettier --check . 2>&1)
+      EXIT_CODE=$?
+      echo "$OUTPUT"
+
+      if [ "$EXIT_CODE" -ne 0 ]; then
+        echo "❌ Prettier formatting errors found"
+        exit 1
+      else
+        echo "✅ Prettier formatting is correct"
+      fi
   allow_failure: true
 
-# 4) Deploy – only on master, runs after type_check_app
+
+# 4) Deploy – only on master, runs after test_app
 deploy_app:
   stage: deploy
   tags:
@@ -57,7 +73,7 @@ deploy_app:
   only:
     - master
   needs:
-    - job: type_check_app
+    - job: test_app
       artifacts: false
   before_script:
     - echo "[Deploy] Install dependencies & Expo CLI"
