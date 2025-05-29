@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   BackHandler,
   Platform,
+  Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -19,6 +20,7 @@ import CustomInputfield from '../../../src/components/FormElements/CustomInputfi
 import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import WeeklyPlanDisplay from '../../../src/components/WeeklyPlanDisplay';
+import { IconButton, Button, Icon } from 'react-native-paper';
 
 import {
   getFurthestDueDate,
@@ -33,8 +35,14 @@ import {
   saveThreadId,
 } from '../../../src/services/weekplanner';
 import type { unifiedEvent } from '../../../src/models/unifiedEvent';
-import { Icon } from 'react-native-paper';
+
 import { refreshAccessToken } from '../../../src/components/GoogleAuth';
+import {
+  pushPlanToGoogleCalendar,
+  deletePlanFromGoogleCalendar,
+} from '../../../src/services/GoogleCalendarUtils';
+
+import ContextBarButton from '../../../src/components/ContextBarButton';
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -98,9 +106,72 @@ export default function CalendarPage() {
     }, [editMode]),
   );
 
+  /**
+   * Handler to delete only the app-created tasks & habits
+   * from Google Calendar (now…+1 Woche).
+   */
+  async function handleDeleteFromGoogleCalendar(): Promise<void> {
+    try {
+      setLoading(true);
+      await deletePlanFromGoogleCalendar();
+      Alert.alert(
+        'Gelöscht',
+        'Alle Tasks und Habits wurden erfolgreich aus dem Google Kalender gelöscht.',
+      );
+    } catch (error) {
+      console.error('Google Calendar Delete Error:', error);
+      Alert.alert(
+        'Error',
+        'Ups, etwas ist schiefgelaufen. Bitte versuche es später nochmal.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function confirmPush() {
+    Alert.alert(
+      'Hochladen bestätigen',
+      'Willst du alle Tasks/Habit der nächsten Woche in deinen Google Kalender hochladen?',
+      [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'OK', onPress: handlePushToGoogleCalendar },
+      ],
+    );
+  }
+
+  function confirmDelete() {
+    Alert.alert(
+      'Löschen bestätigen',
+      'Willst du alle Tasks/Habits aus dem Google Kalender löschen?',
+      [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'OK', onPress: handleDeleteFromGoogleCalendar },
+      ],
+    );
+  }
+
+  async function handlePushToGoogleCalendar(): Promise<void> {
+    try {
+      setLoading(true);
+      await pushPlanToGoogleCalendar();
+      Alert.alert(
+        'Erfolg',
+        'Deine Tasks und Habits wurden im Google Kalender hinzugefügt.',
+      );
+    } catch (error) {
+      console.error('Google Calendar Push Error:', error);
+      Alert.alert(
+        'Error',
+        'Ups, etwas ist schiefgelaufen. Bitte versuche es später nochmal.',
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   // fetch Google calendars, events, tasks/habits, then generate plan
   async function fetchCalendarAndGenerate(promptStr: string) {
-
     setLoading(true);
     setError(null);
     try {
@@ -246,11 +317,26 @@ export default function CalendarPage() {
 
   return (
     <CustomImageBackground imageUrl="bg">
-      {!editMode ? (
-        <BackButton />
-      ) : (
-        <BackButton onPress={() => setEditMode(false)} />
-      )}
+      <View style={styles.headerContainer}>
+        {!editMode ? (
+          <BackButton />
+        ) : (
+          <BackButton onPress={() => setEditMode(false)} />
+        )}
+        <View style={styles.headerIcons}>
+          <ContextBarButton
+            icon={'trash-can'}
+            iconColor={'black'}
+            onPress={confirmDelete}
+          />
+
+          <ContextBarButton
+            icon={'upload'}
+            iconColor={'black'}
+            onPress={confirmPush}
+          />
+        </View>
+      </View>
 
       <ScrollView
         style={styles.scroll}
@@ -277,7 +363,9 @@ export default function CalendarPage() {
         ) : (
           <>
             {weeklyPlan ? (
-              <WeeklyPlanDisplay plan={weeklyPlan} />
+              <View>
+                <WeeklyPlanDisplay plan={weeklyPlan} />
+              </View>
             ) : (
               <Text style={styles.infoText}>Kein Wochenplan vorhanden.</Text>
             )}
@@ -306,7 +394,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   container: {
     padding: 24,
-    paddingTop: 80,
+    paddingTop: 16,
     paddingBottom: 120,
     alignItems: 'stretch',
   },
@@ -336,4 +424,12 @@ const styles = StyleSheet.create({
     left: 10,
     zIndex: 1000,
   },
+  headerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: Platform.OS === 'ios' ? 50 : 20,
+  },
+  headerIcons: { flexDirection: 'row', marginLeft: 'auto' },
 });

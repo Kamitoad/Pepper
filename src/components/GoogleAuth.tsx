@@ -72,13 +72,25 @@ export default function GoogleAuth() {
   );
 }
 
-export async function refreshAccessToken() {
+export async function refreshAccessToken(): Promise<string> {
   const tokens = await GoogleSignin.getTokens();
   const accessToken = tokens.accessToken;
 
+  if (!accessToken) {
+    throw new Error('Failed to refresh Google access token');
+  }
+
   await AsyncStorage.setItem('google_access_token', accessToken);
+  return accessToken;
 }
 
-const styles = StyleSheet.create({
-  container: {},
-});
+export async function getCalendarAccessToken(): Promise<string> {
+  await refreshAccessToken();
+  let accessTokens = await AsyncStorage.getItem('google_access_token');
+
+  if (!accessTokens) {
+    accessTokens = await refreshAccessToken();
+  }
+
+  return accessTokens;
+}
