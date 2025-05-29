@@ -1,4 +1,16 @@
 # Ignore build artifacts and coverage
 coverage/
-dist/
 node_modules/
+app.json/
+
+# Ignore specific files
+app.json
+
+# Ignore specific file types
+*.md
+
+# Ignore IDE specific files
+.idea/
+
+# Ignore OS generated files
+.DS_Store
