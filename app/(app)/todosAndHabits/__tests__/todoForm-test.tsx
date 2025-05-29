@@ -2,6 +2,7 @@ import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import { Alert } from 'react-native';
 import TodoForm from '../todoForm';
 import { useLocalSearchParams } from 'expo-router';
+import * as TodosService from '../../../../src/services/Todos';
 
 jest.mock('../../../../src/services/Todos', () => ({
   ...jest.requireActual('../../../../src/services/Todos'),
@@ -12,7 +13,6 @@ jest.mock('../../../../src/services/Todos', () => ({
 jest.mock('../../../../src/services/notifications', () => ({
   requestPermissions: jest.fn(() => Promise.resolve(true)),
 }));
-
 
 jest.mock('../../../../src/services/Auth', () => ({
   useAuth: () => ({
@@ -51,8 +51,7 @@ describe('TodoForm', () => {
         activeTabParam: 'aufgabe',
       });
 
-      const mockCreateTask = require('../../../../src/services/Todos').createTask;
-      mockCreateTask.mockResolvedValue({
+      (TodosService.createTask as jest.Mock).mockResolvedValue({
         todoId: 1,
         title: 'Testaufgabe',
         dueDate: new Date().toISOString(),
@@ -62,7 +61,10 @@ describe('TodoForm', () => {
 
       await act(async () => {
         fireEvent.changeText(getByPlaceholderText('Titel'), 'Testaufgabe');
-        fireEvent.changeText(getByPlaceholderText('Beschreibung'), 'Testbeschreibung');
+        fireEvent.changeText(
+          getByPlaceholderText('Beschreibung'),
+          'Testbeschreibung',
+        );
       });
 
       await waitFor(() => {
@@ -76,7 +78,7 @@ describe('TodoForm', () => {
 
       // Assert task creation and success alert
       await waitFor(() => {
-        expect(mockCreateTask).toHaveBeenCalledWith(
+        expect(TodosService.createTask).toHaveBeenCalledWith(
           expect.objectContaining({
             title: 'Testaufgabe',
             description: 'Testbeschreibung',
@@ -99,8 +101,6 @@ describe('TodoForm', () => {
     });
 
     test('shows error alert if title is empty', async () => {
-      const mockCreateTask = require('../../../../src/services/Todos').createTask;
-
       const { getByTestId } = render(<TodoForm />);
 
       await act(async () => {
@@ -108,20 +108,27 @@ describe('TodoForm', () => {
       });
 
       await waitFor(() => {
-        expect(Alert.alert).toHaveBeenCalledWith('Fehler', 'Bitte gebe einen Titel ein.');
-        expect(mockCreateTask).not.toHaveBeenCalled();
+        expect(Alert.alert).toHaveBeenCalledWith(
+          'Fehler',
+          'Bitte gebe einen Titel ein.',
+        );
+        expect(TodosService.createTask).not.toHaveBeenCalled();
       });
     });
 
     test('shows error alert if createTask throws', async () => {
-      const mockCreateTask = require('../../../../src/services/Todos').createTask;
-      mockCreateTask.mockRejectedValue(new Error('Supabase down'));
+      (TodosService.createTask as jest.Mock).mockRejectedValue(
+        new Error('Supabase down'),
+      );
 
       const { getByPlaceholderText, getByTestId } = render(<TodoForm />);
 
       await act(async () => {
         fireEvent.changeText(getByPlaceholderText('Titel'), 'Fehlerfall');
-        fireEvent.changeText(getByPlaceholderText('Beschreibung'), 'Beschreibung');
+        fireEvent.changeText(
+          getByPlaceholderText('Beschreibung'),
+          'Beschreibung',
+        );
       });
 
       await act(async () => {
@@ -140,14 +147,16 @@ describe('TodoForm', () => {
         activeTabParam: 'habit',
       });
 
-      const mockCreateHabit = require('../../../../src/services/Todos').createHabit;
-      mockCreateHabit.mockResolvedValue({ todoId: 5 });
+      (TodosService.createHabit as jest.Mock).mockResolvedValue({ todoId: 5 });
 
       const { getByPlaceholderText, getByTestId } = render(<TodoForm />);
 
       await act(async () => {
         fireEvent.changeText(getByPlaceholderText('Titel'), 'Mein Habit');
-        fireEvent.changeText(getByPlaceholderText('Beschreibung'), 'Beschreibung');
+        fireEvent.changeText(
+          getByPlaceholderText('Beschreibung'),
+          'Beschreibung',
+        );
       });
 
       await act(async () => {
@@ -155,7 +164,7 @@ describe('TodoForm', () => {
       });
 
       await waitFor(() => {
-        expect(mockCreateHabit).toHaveBeenCalledWith(
+        expect(TodosService.createHabit).toHaveBeenCalledWith(
           expect.objectContaining({
             title: 'Mein Habit',
             type: 'habit',
