@@ -32,12 +32,13 @@ export const textStyles = StyleSheet.create({
     fontWeight: 'bold',
   },
   subtitle: {
-    fontFamily: 'serif', //change to Katibeh later
+    fontFamily: 'serif', //change to Katibeh late
     alignSelf: 'center',
     fontSize: scaleFont(35),
     lineHeight: scaleFont(39),
     fontWeight: 'bold', //remove later
     marginBottom: 10,
+    marginTop: 10,
     color: '#3c4d55',
   },
   heading2: {

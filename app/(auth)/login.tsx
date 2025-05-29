@@ -4,6 +4,7 @@ import GoogleAuth from '../../src/components/GoogleAuth';
 import SecondaryButton from '../../src/components/SecondaryButton';
 import PrimaryButton from '../../src/components/PrimaryButton';
 import { textStyles } from '../../src/styles/fontStyles';
+import React from 'react';
 
 export default function Login() {
   return (
@@ -15,76 +16,16 @@ export default function Login() {
         <Text variant="headlineMedium" style={textStyles.title}>
           Login
         </Text>
-        <View style={styles.inputs}>
-          <TextInput
-            disabled
-            value=""
-            style={styles.input}
-            mode="outlined"
-            selectionColor="#b58763"
-            contentStyle={{ paddingLeft: 12 }}
-            outlineColor="#111c2d"
-            activeOutlineColor="#617782"
-            outlineStyle={styles.inputOutline}
-            left={
-              <TextInput.Icon
-                icon="email"
-                color="#111c2d"
-                size={58}
-                disabled
-                style={{
-                  backgroundColor: '#b58763',
-                  borderStyle: 'solid',
-                  borderWidth: 4,
-                  borderColor: '#999999',
-                  borderRadius: 20,
-                }}
-              />
-            }
-          />
-          <TextInput
-            disabled
-            value=""
-            style={styles.input}
-            mode="outlined"
-            selectionColor="#b58763"
-            outlineColor="#111c2d"
-            contentStyle={{ paddingLeft: 12 }}
-            activeOutlineColor="#617782"
-            outlineStyle={styles.inputOutline}
-            left={
-              <TextInput.Icon
-                disabled
-                icon="lock"
-                color="#111c2d"
-                size={58}
-                style={{
-                  backgroundColor: '#b58763',
-                  borderStyle: 'solid',
-                  borderWidth: 4,
-                  borderColor: '#999999',
-                  borderRadius: 20,
-                }}
-              />
-            }
-          />
-        </View>
-        <View style={{ marginBottom: 12 }}>
+        <Text variant="headlineLarge" style={textStyles.subtitle}>
+          mit Google
+        </Text>
+        <View style={styles.loginButton}>
           <PrimaryButton
             title="Los!"
             onPress={() => console.log('skibidi')}
             disabled
           />
         </View>
-
-        <View style={{ marginBottom: 12 }}>
-          <SecondaryButton
-            title="Noch kein Account?"
-            onPress={() => console.log('swag')}
-            disabled
-          />
-        </View>
-
         <GoogleAuth />
       </View>
     </ImageBackground>
@@ -105,43 +46,11 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     padding: 20,
   },
-  inputs: {
-    marginTop: Dimensions.get('window').height / 6,
-  },
-  input: {
-    alignSelf: 'center',
-    marginBottom: 20,
-    width: '75%',
-    height: 70,
-    backgroundColor: '#ecdfd8',
-  },
-  inputOutline: {
-    borderRadius: 20,
-    borderWidth: 4,
-  },
-  primaryButton: {
-    alignSelf: 'center',
-    width: '75%',
-    marginTop: 30,
-    borderRadius: 45,
-    borderStyle: 'solid',
-    borderWidth: 4,
-    borderBottomWidth: 13,
-    borderColor: '#617782',
-    backgroundColor: '#d5c4ba',
-    paddingVertical: 15,
-  },
-  secondaryButton: {
-    marginTop: 25,
-    alignSelf: 'center',
-    width: '75%',
-    borderRadius: 22,
-    borderColor: '#111c2d',
-    borderWidth: 3.5,
-    borderBottomWidth: 10,
-    borderStyle: 'solid',
-    backgroundColor: '#ecdfd8',
-    paddingVertical: 6,
+  loginButton: {
+    marginBottom: 12,
+    flexDirection: 'column',
+    height: Dimensions.get('window').height / 3,
+    justifyContent: 'center',
   },
   buttonLabel: {
     fontSize: 18,
