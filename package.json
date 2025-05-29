@@ -58,7 +58,9 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "test": "jest --watchAll"
+    "type-check": "tsc --noEmit",
+    "test": "jest --ci --coverage",
+    "test:dev": "jest --watchAll"
   },
   "jest": {
     "preset": "jest-expo"

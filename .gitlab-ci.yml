@@ -6,19 +6,26 @@ stages:
 test_app:
   stage: test
   tags:
-    - nodejs                  # ← zwingt Auswahl des Node.js shared runner
+    - nodejs
   script:
-    - echo "[Test] Installing dependencies"
+    - echo "[CI] Installing dependencies"
     - npm ci
+
+    - echo "[CI] Linting"
     - npm run lint
-    # später: npm run lint
-    - echo "[Test] TypeScript check"
-    - echo "[Test] Unit tests placeholder"
+
+    - echo "[CI] Type-checking"
+    - npm run type-check
+
+    - echo "[CI] Running tests"
     - npm run test
   artifacts:
     when: always
     paths:
+      - coverage/
       - node_modules/
+    reports:
+      junit: coverage/junit.xml
 
 # 2) Deploy: Expo Publish → nur main
 deploy_app:
@@ -31,8 +38,7 @@ deploy_app:
     - echo "[Deploy] Install dependencies & Expo CLI"
     - npm ci
     - npm install -g expo-cli
-    # Setze in GitLab CI/CD → Settings → CI/CD → Variables: EXPO_TOKEN=<dein_token>
-    - export EXPO_TOKEN="$EXPO_TOKEN"
+    - export EXPO_TOKEN="$EXPO_TOKEN"  # Set this variable in GitLab CI/CD → Settings → Variables
   script:
     - echo "[Deploy] Logging in via token"
     - expo login --token "$EXPO_TOKEN" --non-interactive
