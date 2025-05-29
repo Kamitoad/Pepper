@@ -1,6 +1,3 @@
-default:
-  image: node:18-alpine
-
 stages:
   - install
   - verify
@@ -36,6 +33,8 @@ test_app:
 # 2) Type Check – runs after test_app, reuses node_modules
 type_check_app:
   stage: verify
+  tags:
+    - nodejs
   needs:
     - job: install_dependencies
       artifacts: true
