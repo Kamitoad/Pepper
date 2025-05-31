@@ -32,6 +32,7 @@ import {
   updateHabit,
 } from '../../../src/services/Todos';
 import CurrencyDisplay from '../../../src/components/CurrencyDisplay'
+import LoadingScreen from '../../../src/components/LoadingScreen';
 
 // Mapping for priority
 const priorityMap: Record<string, number> = {
@@ -340,7 +341,7 @@ export default function TodoRead() {
 
           <View style={{ flex: 1, minHeight: 100 }}>
             {loading ? (
-              <ActivityIndicator size="large" />
+              <LoadingScreen />
             ) : error ? (
               <Text style={styles.error}>Fehler: {error}</Text>
             ) : !loadedTabs[activeTab] ? null : displayedTodos.length === 0 ? (

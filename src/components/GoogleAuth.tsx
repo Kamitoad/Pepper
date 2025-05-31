@@ -62,7 +62,7 @@ export default function GoogleAuth() {
   };
 
   return (
-    <View style={styles.container}>
+    <View>
       <GoogleSigninButton
         size={GoogleSigninButton.Size.Wide}
         color={GoogleSigninButton.Color.Dark}

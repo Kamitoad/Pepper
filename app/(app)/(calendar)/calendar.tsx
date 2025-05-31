@@ -43,6 +43,7 @@ import {
 } from '../../../src/services/GoogleCalendarUtils';
 
 import ContextBarButton from '../../../src/components/ContextBarButton';
+import LoadingScreen from '../../../src/components/LoadingScreen';
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -309,7 +310,7 @@ export default function CalendarPage() {
     return (
       <CustomImageBackground imageUrl="bg">
         <View style={styles.center}>
-          <ActivityIndicator />
+          <LoadingScreen />
         </View>
       </CustomImageBackground>
     );

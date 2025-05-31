@@ -20,6 +20,7 @@ import * as FileSystem from 'expo-file-system';
 import CustomImageBackground from '../../src/components/CustomImageBackground';
 import BackButton from '../../src/components/Navigation/BackButton';
 import CurrencyDisplay from '../../src/components/CurrencyDisplay';
+import LoadingScreen from '../../src/components/LoadingScreen';
 
 export default function Profile() {
   const [avatarUrl, setAvatarUrl] = useState(null);
@@ -29,6 +30,13 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
   const { session } = useAuth();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const fetchProfileName = async () => {
@@ -55,7 +63,6 @@ export default function Profile() {
       }
 
       setAvatarUrl(data.avatarUrl);
-      setLoading(false);
     };
 
     fetchProfileName();
@@ -132,8 +139,6 @@ export default function Profile() {
     } catch (err) {
       console.error(err);
       Alert.alert('Error', 'Bitte versuche es erneut');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -191,81 +196,91 @@ export default function Profile() {
   };
 
   return (
-    <CustomImageBackground imageUrl="bgLong">
-      <BackButton />
-      <View style={styles.container}>
-        <Text variant="headlineLarge" style={textStyles.title}>
-          Profil
-        </Text>
-        <Text variant="headlineLarge" style={styles.invisText}>
-          _
-        </Text>
-        <View style={styles.userDetails}>
-          <View style={styles.avatarSection}>
-            <TouchableOpacity onPress={pickImage} disabled={loading}>
-              <View style={styles.imageContainer}>
-                <Image
-                  source={
-                    avatarUrl
-                      ? { uri: avatarUrl }
-                      : require('../../src/assets/pbPlaceholder.png')
-                  }
-                  style={styles.avatar}
-                />
+    <>
+      {loading ? (
+        <CustomImageBackground imageUrl="bgLong">
+          <LoadingScreen />
+        </CustomImageBackground>
+      ) : (
+        <CustomImageBackground imageUrl="bgLong">
+          <BackButton />
+          <View style={styles.container}>
+            <Text variant="headlineLarge" style={textStyles.title}>
+              Profil
+            </Text>
+            <Text variant="headlineLarge" style={styles.invisText}>
+              _
+            </Text>
+            <View style={styles.userDetails}>
+              <View style={styles.avatarSection}>
+                <TouchableOpacity onPress={pickImage} disabled={loading}>
+                  <View style={styles.imageContainer}>
+                    <Image
+                      source={
+                        avatarUrl
+                          ? { uri: avatarUrl }
+                          : require('../../src/assets/pbPlaceholder.png')
+                      }
+                      style={styles.avatar}
+                    />
+                    {loading && (
+                      <ActivityIndicator
+                        size="small"
+                        color="#b58763"
+                        style={{ marginTop: 10 }}
+                      />
+                    )}
+                  </View>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.userData}>
+                <Text variant="bodyMedium" style={styles.fullName}>
+                  {session?.user?.identities[0].identity_data.full_name}
+                </Text>
+                <Text variant="bodyMedium" style={styles.email}>
+                  {session?.user?.email}
+                </Text>
 
-                {loading && (
-                  <ActivityIndicator
-                    size="small"
-                    color="#b58763"
-                    style={{ marginTop: 10 }}
+                {!isEditingName ? (
+                  <Text
+                    onPress={() => {
+                      setIsEditingName(true);
+                      setEditedName(profileName);
+                    }}
+                    variant="bodyMedium"
+                    style={styles.username}
+                  >
+                    {profileName}
+                  </Text>
+                ) : (
+                  <TextInput
+                    style={styles.editName}
+                    value={editedName}
+                    onChangeText={setEditedName}
+                    selectionColor="#b58763"
+                    outlineColor="#111c2d"
+                    activeOutlineColor="#617782"
+                    onBlur={handleNameChange}
                   />
                 )}
+
+                <CurrencyDisplay currencyId={1} />
               </View>
-            </TouchableOpacity>
+            </View>
+            <SecondaryButton
+              title="Kennenlernbogen ändern"
+              onPress={handleReset}
+            />
+            <SecondaryButton
+              title="Logout"
+              color="#b58763"
+              onPress={handleLogout}
+              style={{ marginTop: 100 }}
+            />
           </View>
-          <View style={styles.userData}>
-            <Text variant="bodyMedium" style={styles.fullName}>
-              {session?.user?.identities[0].identity_data.full_name}
-            </Text>
-            <Text variant="bodyMedium" style={styles.email}>
-              {session?.user?.email}
-            </Text>
-
-            {!isEditingName ? (
-              <Text
-                onPress={() => {
-                  setIsEditingName(true);
-                  setEditedName(profileName);
-                }}
-                variant="bodyMedium"
-                style={styles.username}
-              >
-                {profileName}
-              </Text>
-            ) : (
-              <TextInput
-                style={styles.editName}
-                value={editedName}
-                onChangeText={setEditedName}
-                selectionColor="#b58763"
-                outlineColor="#111c2d"
-                activeOutlineColor="#617782"
-                onBlur={handleNameChange}
-              />
-            )}
-            <CurrencyDisplay currencyId={1} />
-
-          </View>
-        </View>
-        <SecondaryButton title="Kennenlernbogen ändern" onPress={handleReset} />
-        <SecondaryButton
-          title="Logout"
-          color="#b58763"
-          onPress={handleLogout}
-          style={{ marginTop: 100 }}
-        />
-      </View>
-    </CustomImageBackground>
+        </CustomImageBackground>
+      )}
+    </>
   );
 }
 
