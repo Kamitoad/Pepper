@@ -13,7 +13,6 @@ import { FurnitureTemplate } from '../models/Furniture'; // Import the TS interf
 export async function getFurnitureBuyMenu(
   type: string,
 ): Promise<FurnitureTemplate[]> {
-  console.log(type);
   let floorType: string;
 
   switch (type) {
@@ -189,7 +188,6 @@ export async function checkCurrency(
 
   // 4. If the user does not have enough, return false
   if (currentAmount < price) {
-    console.log('zu wenig currency');
     return false;
   }
 

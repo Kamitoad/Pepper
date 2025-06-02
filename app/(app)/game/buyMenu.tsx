@@ -93,7 +93,7 @@ export default function BuyMenu() {
     try {
       const hasEnough = await checkCurrency(item.price, item.type);
       if (!hasEnough) {
-        // English comment: Show an alert if the user does not have enough currency
+        // Show an alert if the user does not have enough currency
         Alert.alert(
           'Zu wenig Geld',
           'Du hast zu wenig Geld um das Item zu kaufen.',
@@ -102,13 +102,13 @@ export default function BuyMenu() {
         return;
       }
 
-      // English comment: Deduct currency and add item to inventory
+      // Deduct currency and add item to inventory
       await putItemInventory(item.id);
 
-      // English comment: Trigger CurrencyDisplay animation by bumping refreshTrigger
+      // Trigger CurrencyDisplay animation by bumping refreshTrigger
       setRefreshTrigger(prev => prev + 1);
 
-      // English comment: After purchase, re-fetch the counts for this single item
+      // After purchase, re-fetch the counts for this single item
       const newCounts = await getInventoryCounts([item.id]);
       setInventoryCounts(prev => ({
         ...prev,
