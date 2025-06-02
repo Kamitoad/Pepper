@@ -6,4 +6,5 @@ export interface FurnitureTemplate {
   height: number;
   asseturl: string;
   created_at: string;
+  price: number;
 }

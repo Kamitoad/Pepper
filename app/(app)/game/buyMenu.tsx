@@ -23,7 +23,7 @@ export default function BuyMenu() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [inventoryCounts, setInventoryCounts] = useState<
-      Record<string, number>
+    Record<string, number>
   >({});
 
   const params = useLocalSearchParams<{ tower?: string }>();
@@ -66,12 +66,12 @@ export default function BuyMenu() {
     async function fetchAndSet() {
       try {
         const data = await getFurnitureBuyMenu(
-            towerData?.type || 'nutritionFloor'
+          towerData?.type || 'nutritionFloor',
         );
         setFurnitures(data);
 
         // Extract all furniture IDs into an array
-        const ids = data.map((item) => item.id);
+        const ids = data.map(item => item.id);
         // Fetch inventory counts for the current user
         const counts = await getInventoryCounts(ids);
         setInventoryCounts(counts);
@@ -92,7 +92,7 @@ export default function BuyMenu() {
 
       // After purchase, re-fetch the counts for this single item
       const newCounts = await getInventoryCounts([item.id]);
-      setInventoryCounts((prev) => ({
+      setInventoryCounts(prev => ({
         ...prev,
         [item.id]: newCounts[item.id] || 0,
       }));
@@ -103,46 +103,47 @@ export default function BuyMenu() {
 
   if (loading) {
     return (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" />
-          <Text style={styles.message}>Loading furniture templates…</Text>
-        </View>
+      <View style={styles.center}>
+        <ActivityIndicator size="large" />
+        <Text style={styles.message}>Loading furniture templates…</Text>
+      </View>
     );
   }
 
   if (error) {
     return (
-        <View style={styles.center}>
-          <Text style={styles.errorText}>Error: {error}</Text>
-        </View>
+      <View style={styles.center}>
+        <Text style={styles.errorText}>Error: {error}</Text>
+      </View>
     );
   }
 
   return (
-      <View style={styles.flexContainer}>
-        <ScrollView contentContainerStyle={styles.container}>
-          <Text style={styles.title}>Buy Menu</Text>
-          <CurrencyDisplay currencyId={currencyId} />
-          {furnitures.map((item) => (
-              <View key={item.id} style={styles.itemContainer}>
-                <Text style={styles.itemName}>
-                  {item.name}{' '}
-                  <Text style={styles.countText}>
-                    ({inventoryCounts[item.id] || 0})
-                  </Text>
-                </Text>
-                <Button
-                    mode="outlined"
-                    onPress={() => buyItem(item)}
-                    style={styles.itemButton}
-                >
-                  Kaufen
-                </Button>
-              </View>
-          ))}
-        </ScrollView>
-        <ContextualFab />
-      </View>
+    <View style={styles.flexContainer}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text style={styles.title}>Buy Menu</Text>
+        <CurrencyDisplay currencyId={currencyId} />
+        {furnitures.map(item => (
+          <View key={item.id} style={styles.itemContainer}>
+            <Text style={styles.itemName}>
+              {item.name}{' '}
+              <Text style={styles.countText}>
+                ({inventoryCounts[item.id] || 0})
+              </Text>
+              <Text style={styles.countText}>(Preis: {item.price || 0})</Text>
+            </Text>
+            <Button
+              mode="outlined"
+              onPress={() => buyItem(item)}
+              style={styles.itemButton}
+            >
+              Kaufen
+            </Button>
+          </View>
+        ))}
+      </ScrollView>
+      <ContextualFab />
+    </View>
   );
 }
 
