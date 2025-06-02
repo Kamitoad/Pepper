@@ -87,7 +87,6 @@ export default function GameScreen() {
           bottom: bottomPercent,
         }}
         onPress={() => {
-          console.log(tower);
           router.push({
             pathname: '/game/buyMenu',
             params: {

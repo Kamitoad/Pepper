@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 import { Button } from 'react-native-paper'; // Import Button component
 import { useLocalSearchParams } from 'expo-router'; // Import for reading query params
@@ -13,6 +14,7 @@ import {
   getFurnitureBuyMenu,
   getInventoryCounts,
   putItemInventory,
+  checkCurrency,
 } from '../../../src/services/furniture'; // Import our furniture service functions
 import { FurnitureTemplate } from '../../../src/models/Furniture'; // Import the FurnitureTemplate interface
 import ContextualFab from '../../../src/components/Navigation/ContextualFab';
@@ -25,6 +27,7 @@ export default function BuyMenu() {
   const [inventoryCounts, setInventoryCounts] = useState<
     Record<string, number>
   >({});
+  const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
 
   const params = useLocalSearchParams<{ tower?: string }>();
   const rawTower = params.tower;
@@ -88,9 +91,24 @@ export default function BuyMenu() {
 
   async function buyItem(item: FurnitureTemplate) {
     try {
+      const hasEnough = await checkCurrency(item.price, item.type);
+      if (!hasEnough) {
+        // English comment: Show an alert if the user does not have enough currency
+        Alert.alert(
+          'Zu wenig Geld',
+          'Du hast zu wenig Geld um das Item zu kaufen.',
+          [{ text: 'OK' }],
+        );
+        return;
+      }
+
+      // English comment: Deduct currency and add item to inventory
       await putItemInventory(item.id);
 
-      // After purchase, re-fetch the counts for this single item
+      // English comment: Trigger CurrencyDisplay animation by bumping refreshTrigger
+      setRefreshTrigger(prev => prev + 1);
+
+      // English comment: After purchase, re-fetch the counts for this single item
       const newCounts = await getInventoryCounts([item.id]);
       setInventoryCounts(prev => ({
         ...prev,
@@ -122,7 +140,10 @@ export default function BuyMenu() {
     <View style={styles.flexContainer}>
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={styles.title}>Buy Menu</Text>
-        <CurrencyDisplay currencyId={currencyId} />
+        <CurrencyDisplay
+          currencyId={currencyId}
+          refreshTrigger={refreshTrigger}
+        />
         {furnitures.map(item => (
           <View key={item.id} style={styles.itemContainer}>
             <Text style={styles.itemName}>
@@ -130,7 +151,7 @@ export default function BuyMenu() {
               <Text style={styles.countText}>
                 ({inventoryCounts[item.id] || 0})
               </Text>
-              <Text style={styles.countText}>(Preis: {item.price || 0})</Text>
+              <Text style={styles.countText}> (Preis: {item.price || 0})</Text>
             </Text>
             <Button
               mode="outlined"
