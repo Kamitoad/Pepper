@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, ActivityIndicator, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  ActivityIndicator,
+  ScrollView,
+  Dimensions,
+} from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { FAB } from 'react-native-paper';
 import { useAuth } from '../../../src/services/Auth';
@@ -20,13 +26,8 @@ export default function GameScreen() {
   const { session } = useAuth();
   const userId = session?.user.id;
 
-
-
   const { tower, floors, loading, error } = useTowerData(towerId, userId);
-    const displayedFloors = React.useMemo(
-        () => [...floors].reverse(),
-        [floors]
-    );
+  const displayedFloors = React.useMemo(() => [...floors].reverse(), [floors]);
 
   if (loading) {
     return (
@@ -44,6 +45,9 @@ export default function GameScreen() {
       </View>
     );
   }
+
+  const { height: windowHeight } = Dimensions.get('window');
+  const bottomPercent = '11%'; // : This places the new FAB at 10% up from bottom
 
   return (
     <View style={gameStyles.container}>
@@ -75,6 +79,23 @@ export default function GameScreen() {
           </View>
         </View>
       </ScrollView>
+      <FAB
+        icon="plus"
+        style={{
+          position: 'absolute',
+          right: '4%',
+          bottom: bottomPercent,
+        }}
+        onPress={() => {
+          console.log(tower);
+          router.push({
+            pathname: '/game/buyMenu',
+            params: {
+              tower: JSON.stringify(tower),
+            },
+          });
+        }}
+      />
       <ContextualFab />
     </View>
   );
