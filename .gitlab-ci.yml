@@ -1,37 +1,76 @@
 stages:
-  - test
+  - install
+  - verify
   - deploy
 
-# 1) Test: Lint, Type-Check, placeholder Unit-Tests
-test_app:
-  stage: test
+# 1) Install dependencies stage
+install_dependencies:
+  stage: install
   tags:
-    - nodejs                  # ← zwingt Auswahl des Node.js shared runner
+    - nodejs
   script:
-    - echo "[Test] Installing dependencies"
+    - echo "[CI] Installing dependencies"
     - npm ci
-    - echo "[Test] ESLint placeholder"
-    # später: npm run lint
-    - echo "[Test] TypeScript check"
-    - echo "[Test] Unit tests placeholder"
   artifacts:
-    when: always
     paths:
       - node_modules/
+    expire_in: 1h
 
-# 2) Deploy: Expo Publish → nur main
+# 2) Verify stage
+
+# 1) Main test job (Lint, Tests) + prepares node_modules
+test_app:
+  stage: verify
+  tags:
+    - nodejs
+  needs:
+    - job: install_dependencies
+      artifacts: true
+  script:
+    - echo "[CI] Running tests"
+    - npm run test:ci
+
+# 2) Type Check – runs after test_app, reuses node_modules
+type_check_app:
+  stage: verify
+  tags:
+    - nodejs
+  needs:
+    - job: install_dependencies
+      artifacts: true
+  script:
+    - echo "[CI] Type-checking"
+    - npm run type-check
+  allow_failure: true
+
+# 3) Prettier Check – runs after test_app, reuses node_modules
+prettier_check:
+  stage: verify
+  tags:
+    - nodejs
+  needs:
+    - job: install_dependencies
+      artifacts: true
+  script:
+    - echo "[CI] Checking Prettier formatting"
+    - npm run lint:prettier
+  allow_failure: true
+
+# 4) Deploy – only on master, runs after test_app
 deploy_app:
   stage: deploy
   tags:
     - nodejs
   only:
     - master
+  needs:
+    - job: test_app
+      artifacts: false
   before_script:
     - echo "[Deploy] Install dependencies & Expo CLI"
     - npm ci
     - npm install -g expo-cli
-    # Setze in GitLab CI/CD → Settings → CI/CD → Variables: EXPO_TOKEN=<dein_token>
-    - export EXPO_TOKEN="$EXPO_TOKEN"
+    - export EXPO_TOKEN="$EXPO_TOKEN"  # Set this variable in GitLab CI/CD → Settings → Variables
   script:
     - echo "[Deploy] Logging in via token"
     - expo login --token "$EXPO_TOKEN" --non-interactive

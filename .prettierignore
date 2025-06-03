@@ -1,0 +1,17 @@
+# Ignore build artifacts and coverage
+coverage/
+node_modules/
+
+# Ignore specific files
+app.json
+tsconfig.json
+.gitlab-ci.yml
+
+# Ignore specific file types
+*.md
+
+# Ignore IDE specific files
+.idea/
+
+# Ignore OS generated files
+.DS_Store
