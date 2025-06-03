@@ -1,8 +1,12 @@
 import { StyleSheet, Dimensions } from 'react-native';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-export const TOWER_WIDTH = SCREEN_WIDTH * 0.6;
-export const FLOOR_HEIGHT = 120;
+
+// Breiterer Tower: statt 0.6 jetzt 0.8
+export const TOWER_WIDTH = SCREEN_WIDTH * 0.9;
+
+// Höhere Etagen: statt 120 jetzt 200
+export const FLOOR_HEIGHT = 300;
 export const GROUND_HEIGHT = 40;
 
 export const gameStyles = StyleSheet.create({
@@ -22,6 +26,8 @@ export const gameStyles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
+    // Die Baumsymbole (tree) können stehen bleiben,
+    // werden aber im Komponenten-Code jetzt nicht mehr gerendert.
     tree: {
         position: 'absolute',
         fontSize: 32,
