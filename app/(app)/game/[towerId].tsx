@@ -20,7 +20,7 @@ import {
 } from '../../../src/styles/gameStyles';
 import ContextualFab from '../../../src/components/Navigation/ContextualFab';
 
-export default function GameScreen() {
+export default function TowerScreen() {
   const router = useRouter();
   const { towerId } = useLocalSearchParams<{ towerId: string }>();
   const { session } = useAuth();
