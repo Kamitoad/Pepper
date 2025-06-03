@@ -20,13 +20,8 @@ export default function Login() {
           mit Google
         </Text>
         <View style={styles.loginButton}>
-          <PrimaryButton
-            title="Los!"
-            onPress={() => console.log('skibidi')}
-            disabled
-          />
+          <GoogleAuth />
         </View>
-        <GoogleAuth />
       </View>
     </ImageBackground>
   );
