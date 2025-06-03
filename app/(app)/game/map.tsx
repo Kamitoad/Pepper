@@ -11,6 +11,7 @@ import { useRouter } from 'expo-router';
 import { supabase } from '../../../src/utils/supabase';
 import { Tower } from '../../../src/models/Tower';
 import ContextualFab from '../../../src/components/Navigation/ContextualFab';
+import CurrencyDisplayAll from '../../../src/components/CurrencyDisplayAll';
 
 export default function MapScreen() {
   const [towers, setTowers] = useState<Tower[]>([]);
@@ -56,8 +57,22 @@ export default function MapScreen() {
     }
   };
 
+  const currencyIdForType = (type: string): number => {
+    switch (type) {
+      case 'todoTower':
+        return 1;
+      case 'nutritionTower':
+        return 2;
+      case 'mentalHealthTower':
+        return 3;
+      default:
+        return 1;
+    }
+  };
+
   return (
     <View style={styles.screen}>
+      <CurrencyDisplayAll />
       {towers.map(t => (
         <TouchableOpacity
           key={t.id}
@@ -68,9 +83,12 @@ export default function MapScreen() {
               top: (t.pos_y / 100) * height - 24,
             },
           ]}
-          onPress={() =>
-            router.push(`/game/${t.id}?from=map&towerType=${t.type}`)
-          }
+          onPress={() => {
+            const currencyId = currencyIdForType(t.type);
+            router.push(
+              `/game/${t.id}?from=map&towerType=${t.type}&currencyId=${currencyId}`,
+            );
+          }}
         >
           <Text style={styles.emoji}>{emojiForType(t.type)}</Text>
           <Text style={styles.pinText}>{t.name}</Text>
