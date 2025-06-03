@@ -65,7 +65,7 @@ export default function TodoTasks({
         return 'signal-cellular-1';
       case 'medium':
         return 'signal-cellular-2';
-      case 'high':
+      case 'hard':
         return 'signal-cellular-3';
       default:
         return 'signal';

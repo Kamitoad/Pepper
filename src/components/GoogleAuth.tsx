@@ -1,13 +1,10 @@
 import { useEffect } from 'react';
-import {
-  GoogleSignin,
-  GoogleSigninButton,
-  statusCodes,
-} from '@react-native-google-signin/google-signin';
-import { supabase } from '../utils/supabase';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { supabase } from '../utils/supabase';
+import PrimaryButton from './PrimaryButton'; // adjust path if needed
 
 export default function GoogleAuth() {
   const router = useRouter();
@@ -41,10 +38,12 @@ export default function GoogleAuth() {
         provider: 'google',
         token: idToken,
       });
+
       if (error) {
         console.error('Supabase sign-in error:', error.message);
         return;
       }
+
       // If profile is already done, AuthGate will bounce you home;
       // otherwise it’ll send you to /questionaire
       router.replace('/');
@@ -62,12 +61,8 @@ export default function GoogleAuth() {
   };
 
   return (
-    <View style={styles.container}>
-      <GoogleSigninButton
-        size={GoogleSigninButton.Size.Wide}
-        color={GoogleSigninButton.Color.Dark}
-        onPress={signInWithGoogle}
-      />
+    <View>
+      <PrimaryButton title="Los!" onPress={signInWithGoogle} />
     </View>
   );
 }
