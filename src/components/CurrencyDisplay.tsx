@@ -1,4 +1,4 @@
-// CurrencyDisplay.tsx
+// src/components/CurrencyDisplay.tsx
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -8,6 +8,7 @@ import {
   ViewStyle,
   Animated,
 } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { textStyles } from '../styles/fontStyles';
 import { getCurrency } from '../services/currency';
 
@@ -18,10 +19,10 @@ interface CurrencyDisplayProps {
 }
 
 export default function CurrencyDisplay({
-  currencyId = 1,
-  refreshTrigger = 0,
-  style,
-}: CurrencyDisplayProps) {
+                                          currencyId = 1,
+                                          refreshTrigger = 0,
+                                          style,
+                                        }: CurrencyDisplayProps) {
   // state for the current displayed amount
   const [amount, setAmount] = useState<number | null>(null);
   // state for the delta to show in the popup
@@ -42,6 +43,19 @@ export default function CurrencyDisplay({
       mounted = false;
     };
   }, [currencyId]);
+
+  // Refetch currency amount whenever this screen regains focus
+  useFocusEffect(
+      React.useCallback(() => {
+        let mounted = true;
+        getCurrency(currencyId).then(value => {
+          if (mounted) setAmount(value);
+        });
+        return () => {
+          mounted = false;
+        };
+      }, [currencyId])
+  );
 
   // Respond to refreshTrigger: fetch new amount, calculate delta, animate
   useEffect(() => {
@@ -128,7 +142,9 @@ export default function CurrencyDisplay({
         {/* currency badge with bounce animation */}
         <Animated.View style={[styles.field, { transform: [{ scale }] }]}>
           {showBitcoin && (
-              <Text style={[textStyles.secondaryButtonFont, styles.text]}>₿</Text>
+              <Text style={[textStyles.secondaryButtonFont, styles.text]}>
+                ₿
+              </Text>
           )}
           <Text
               style={[

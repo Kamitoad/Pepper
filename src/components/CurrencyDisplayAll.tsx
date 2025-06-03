@@ -1,8 +1,8 @@
 // src/components/CurrencyDisplayAll.tsx
-
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Chip, ActivityIndicator, Text } from 'react-native-paper';
+import { useFocusEffect } from 'expo-router';
 import { getAllCurrency } from '../services/currency';
 
 /**
@@ -14,64 +14,72 @@ const CurrencyDisplayAll: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    // Load currency amounts on mount
-    const loadAmounts = async (): Promise<void> => {
-      try {
-        const amounts = await getAllCurrency();
-        setCurrencyAmounts(amounts);
-      } catch (err) {
-        setError((err as Error).message);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    void loadAmounts();
-  }, []);
+  // Load currency amounts on mount and whenever this screen regains focus
+  useFocusEffect(
+      React.useCallback(() => {
+        let mounted = true;
+        setIsLoading(true);
+        getAllCurrency()
+            .then(amounts => {
+              if (mounted) {
+                setCurrencyAmounts(amounts);
+                setError(null);
+              }
+            })
+            .catch(err => {
+              if (mounted) setError((err as Error).message);
+            })
+            .finally(() => {
+              if (mounted) setIsLoading(false);
+            });
+        return () => {
+          mounted = false;
+        };
+      }, [])
+  );
 
   if (isLoading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator animating />
-      </View>
+        <View style={styles.centered}>
+          <ActivityIndicator animating />
+        </View>
     );
   }
 
   if (error) {
     return (
-      <View style={styles.centered}>
-        <Text>Error: {error}</Text>
-      </View>
+        <View style={styles.centered}>
+          <Text>Error: {error}</Text>
+        </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      {currencyAmounts.map((amount, idx) => {
-        // Determine prefix based on currency ID (sorted by ID ascending)
-        let prefix = '';
-        switch (idx + 1) {
-          case 1:
-            prefix = 'T:';
-            break;
-          case 2:
-            prefix = 'N:';
-            break;
-          case 3:
-            prefix = 'M:';
-            break;
-          default:
-            prefix = '';
-        }
+      <View style={styles.container}>
+        {currencyAmounts.map((amount, idx) => {
+          // Determine prefix based on currency ID (sorted by ID ascending)
+          let prefix = '';
+          switch (idx + 1) {
+            case 1:
+              prefix = 'T:';
+              break;
+            case 2:
+              prefix = 'N:';
+              break;
+            case 3:
+              prefix = 'M:';
+              break;
+            default:
+              prefix = '';
+          }
 
-        return (
-          <Chip key={idx} style={styles.chip}>
-            {prefix} {amount}
-          </Chip>
-        );
-      })}
-    </View>
+          return (
+              <Chip key={idx} style={styles.chip}>
+                {prefix} {amount}
+              </Chip>
+          );
+        })}
+      </View>
   );
 };
 
