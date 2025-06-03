@@ -264,7 +264,7 @@ export default function Profile() {
                   />
                 )}
 
-                <CurrencyDisplay currencyId={1} />
+                <CurrencyDisplay currencyId={1} style={{ alignItems: 'flex-start' }} />
               </View>
             </View>
             <SecondaryButton
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     borderRadius: 80,
     borderStyle: 'solid',
     borderWidth: 4,
-    borderColor: '#111c2d',
+    borderColor: '#617782',
     marginBottom: 10,
   },
   avatarText: {
@@ -354,6 +354,7 @@ const styles = StyleSheet.create({
   username: {
     fontFamily: 'serif',
     fontWeight: 'bold',
+    color: '#617782',
     fontSize: 18,
     textDecorationLine: 'underline',
   },

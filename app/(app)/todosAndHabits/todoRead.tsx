@@ -25,13 +25,13 @@ import CustomInputfield from '../../../src/components/FormElements/CustomInputfi
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
 import ContextBarMultiSelect from '../../../src/components/ContextBarMultiSelect';
 import { supabase } from '../../../src/utils/supabase';
-import {addTaskStatistic} from "../../../src/services/statistic";
-import {addTodoCurrency} from "../../../src/services/currency";
+import { addTaskStatistic } from '../../../src/services/statistic';
+import { addTodoCurrency } from '../../../src/services/currency';
 import {
   updateTask,
   updateHabit,
 } from '../../../src/services/Todos';
-import CurrencyDisplay from '../../../src/components/CurrencyDisplay'
+import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
 import LoadingScreen from '../../../src/components/LoadingScreen';
 
 // Mapping for priority
@@ -89,7 +89,6 @@ export default function TodoRead() {
   const [currencyTrigger, setCurrencyTrigger] = useState<number>(0);
 
 
-
   // Toggle done-status
   const handleToggleStatus = async (todoId: number, newStatus: boolean) => {
     const list = activeTab === 'aufgabe' ? tasks : habits;
@@ -100,14 +99,14 @@ export default function TodoRead() {
 
     try {
       if (activeTab === 'aufgabe') {
-        await updateTask(todoId, {isDone: newStatus});
+        await updateTask(todoId, { isDone: newStatus });
         setTasks(prev =>
-            prev.map(t => (t.todoId === todoId ? updatedTask : t)),
+          prev.map(t => (t.todoId === todoId ? updatedTask : t)),
         );
       } else {
-        await updateHabit(todoId, {isDone: newStatus});
+        await updateHabit(todoId, { isDone: newStatus });
         setHabits(prev =>
-            prev.map(t => (t.todoId === todoId ? updatedTask : t)),
+          prev.map(t => (t.todoId === todoId ? updatedTask : t)),
         );
       }
 
@@ -140,7 +139,7 @@ export default function TodoRead() {
     if (todoTowerId) {
       router.push(
         `/game/${todoTowerId}` +
-          `?from=module&towerType=todoTower&moduleRoute=/todosAndHabits/todoRead`,
+        `?from=module&towerType=todoTower&moduleRoute=/todosAndHabits/todoRead`,
       );
     }
   };
@@ -183,6 +182,7 @@ export default function TodoRead() {
     setDueDateSort(false);
     setPrioASC(prev => !prev);
   }
+
   function sortTodoDueDate() {
     setDueDateSort(true);
     setPrioSort(false);
@@ -279,143 +279,149 @@ export default function TodoRead() {
   };
 
   return (
-    <CustomImageBackground imageUrl="bgLong" darken={activeTab === 'habit'}>
-      <ContextBarMultiSelect
-        visible={selectionMode}
-        selectedCount={selectedTodos.size}
-        selectedIds={Array.from(selectedTodos)}
-        onCancel={cancelSelection}
-        onDelete={() => handleSoftDelete(Array.from(selectedTodos))}
-      />
+    <>
+      {loading ? (
+        <CustomImageBackground imageUrl="bgLong" darken={activeTab === 'habit'}>
+          <LoadingScreen />
+        </CustomImageBackground>
+      ) : (
+        <CustomImageBackground imageUrl="bgLong" darken={activeTab === 'habit'}>
+          <ContextBarMultiSelect
+            visible={selectionMode}
+            selectedCount={selectedTodos.size}
+            selectedIds={Array.from(selectedTodos)}
+            onCancel={cancelSelection}
+            onDelete={() => handleSoftDelete(Array.from(selectedTodos))}
+          />
 
-      <BackButton onPress={() => router.push('/')} disabled={selectionMode} />
+          <BackButton onPress={() => router.push('/')} disabled={selectionMode} />
 
-      <ScrollView contentContainerStyle={styles.scrollContainer}>
-        <View style={styles.container}>
-          <View>
-            <Text variant="headlineLarge" style={textStyles.title}>
-              Todos
-            </Text>
-          </View>
+          <ScrollView contentContainerStyle={styles.scrollContainer}>
+            <View style={styles.container}>
+              <View>
+                <Text variant="headlineLarge" style={textStyles.title}>
+                  Todos
+                </Text>
+              </View>
 
-          <View style={styles.tabswitch}>
-            <TabSwitch active={activeTab} onChange={setActiveTab} plural />
-          </View>
+              <View style={styles.tabswitch}>
+                <TabSwitch active={activeTab} onChange={setActiveTab} plural />
+              </View>
 
-          <CurrencyDisplay currencyId={1} refreshTrigger={currencyTrigger} />
+              <CurrencyDisplay currencyId={1} refreshTrigger={currencyTrigger} />
 
-          <Text style={textStyles.label}>Sortieren:</Text>
+              <Text style={textStyles.label}>Sortieren:</Text>
 
-          <View>
-            <CustomInputfield
-              placeholder="Suche Titel oder Beschreibung"
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-            />
-          </View>
+              <View>
+                <CustomInputfield
+                  placeholder="Suche Titel oder Beschreibung"
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                />
+              </View>
 
-          <View style={styles.sortRow}>
-            <View style={styles.sortButtonWrapper}>
-              <SecondaryButton
-                onPress={sortTodoPrio}
-                title={
-                  prioSort ? `Priorität ${prioASC ? '▲' : '▼'}` : 'Priorität'
-                }
-                paddingX={0}
-                color={prioSort ? '#b58763' : '#ecdfd8'}
-              />
-            </View>
-            <View style={styles.sortButtonWrapper}>
-              <SecondaryButton
-                onPress={sortTodoDueDate}
-                title={
-                  dueDateSort
-                    ? `Fälligkeit ${dueDateASC ? '▲' : '▼'}`
-                    : 'Fälligkeit'
-                }
-                paddingX={0}
-                color={dueDateSort ? '#b58763' : '#ecdfd8'}
-              />
-            </View>
-          </View>
+              <View style={styles.sortRow}>
+                <View style={styles.sortButtonWrapper}>
+                  <SecondaryButton
+                    onPress={sortTodoPrio}
+                    title={
+                      prioSort ? `Priorität ${prioASC ? '▲' : '▼'}` : 'Priorität'
+                    }
+                    paddingX={0}
+                    color={prioSort ? '#b58763' : '#ecdfd8'}
+                  />
+                </View>
+                <View style={styles.sortButtonWrapper}>
+                  <SecondaryButton
+                    onPress={sortTodoDueDate}
+                    title={
+                      dueDateSort
+                        ? `Fälligkeit ${dueDateASC ? '▲' : '▼'}`
+                        : 'Fälligkeit'
+                    }
+                    paddingX={0}
+                    color={dueDateSort ? '#b58763' : '#ecdfd8'}
+                  />
+                </View>
+              </View>
 
-          <View style={{ flex: 1, minHeight: 100 }}>
-            {loading ? (
-              <LoadingScreen />
-            ) : error ? (
-              <Text style={styles.error}>Fehler: {error}</Text>
-            ) : !loadedTabs[activeTab] ? null : displayedTodos.length === 0 ? (
-              <Text style={{ textAlign: 'center', marginTop: 20 }}>
-                Keine {labels[activeTab].plural} gefunden.
-              </Text>
-            ) : (
-              <>
-                {openTodos.length > 0 && (
+              <View style={{ flex: 1, minHeight: 100 }}>
+                {loading ? null : error ? (
+                  <Text style={styles.error}>Fehler: {error}</Text>
+                ) : !loadedTabs[activeTab] ? null : displayedTodos.length === 0 ? (
+                  <Text style={{ textAlign: 'center', marginTop: 20 }}>
+                    Keine {labels[activeTab].plural} gefunden.
+                  </Text>
+                ) : (
                   <>
-                    <View style={{ marginBottom: 18, marginTop: 24 }}>
-                      <View style={styles.divider} />
-                      <Text style={textStyles.heading2}>
-                        Offene {labels[activeTab].plural}
-                      </Text>
-                    </View>
-                    <TodoTask
-                      taskData={openTodos}
-                      onToggle={handleToggleStatus}
-                      onLongSelect={id => {
-                        setSelectionMode(true);
-                        setSelectedTodos(new Set([id]));
-                      }}
-                      selectionMode={selectionMode}
-                      selectedTodos={selectedTodos}
-                      toggleSelection={id => {
-                        setSelectedTodos(prev => {
-                          const newSet = new Set(prev);
-                          newSet.has(id) ? newSet.delete(id) : newSet.add(id);
-                          return newSet;
-                        });
-                      }}
-                    />
+                    {openTodos.length > 0 && (
+                      <>
+                        <View style={{ marginBottom: 18, marginTop: 24 }}>
+                          <View style={styles.divider} />
+                          <Text style={textStyles.heading2}>
+                            Offene {labels[activeTab].plural}
+                          </Text>
+                        </View>
+                        <TodoTask
+                          taskData={openTodos}
+                          onToggle={handleToggleStatus}
+                          onLongSelect={id => {
+                            setSelectionMode(true);
+                            setSelectedTodos(new Set([id]));
+                          }}
+                          selectionMode={selectionMode}
+                          selectedTodos={selectedTodos}
+                          toggleSelection={id => {
+                            setSelectedTodos(prev => {
+                              const newSet = new Set(prev);
+                              newSet.has(id) ? newSet.delete(id) : newSet.add(id);
+                              return newSet;
+                            });
+                          }}
+                        />
+                      </>
+                    )}
+
+                    {doneTodos.length > 0 && (
+                      <>
+                        <View style={{ marginBottom: 18, marginTop: 24 }}>
+                          <View style={styles.divider} />
+                          <Text style={textStyles.heading2}>
+                            Erledigte {labels[activeTab].plural}
+                          </Text>
+                        </View>
+                        <TodoTask
+                          taskData={doneTodos}
+                          onToggle={handleToggleStatus}
+                          onLongSelect={id => {
+                            setSelectionMode(true);
+                            setSelectedTodos(new Set([id]));
+                          }}
+                          selectionMode={selectionMode}
+                          selectedTodos={selectedTodos}
+                          toggleSelection={id => {
+                            setSelectedTodos(prev => {
+                              const newSet = new Set(prev);
+                              newSet.has(id) ? newSet.delete(id) : newSet.add(id);
+                              return newSet;
+                            });
+                          }}
+                        />
+                      </>
+                    )}
                   </>
                 )}
-
-                {doneTodos.length > 0 && (
-                  <>
-                    <View style={{ marginBottom: 18, marginTop: 24 }}>
-                      <View style={styles.divider} />
-                      <Text style={textStyles.heading2}>
-                        Erledigte {labels[activeTab].plural}
-                      </Text>
-                    </View>
-                    <TodoTask
-                      taskData={doneTodos}
-                      onToggle={handleToggleStatus}
-                      onLongSelect={id => {
-                        setSelectionMode(true);
-                        setSelectedTodos(new Set([id]));
-                      }}
-                      selectionMode={selectionMode}
-                      selectedTodos={selectedTodos}
-                      toggleSelection={id => {
-                        setSelectedTodos(prev => {
-                          const newSet = new Set(prev);
-                          newSet.has(id) ? newSet.delete(id) : newSet.add(id);
-                          return newSet;
-                        });
-                      }}
-                    />
-                  </>
-                )}
-              </>
-            )}
-          </View>
-        </View>
-      </ScrollView>
-      {/* Tower-Jump Button oberhalb des NewTaskButton */}
-      {todoTowerId && (
-        <TowerFab onPress={goToTower} style={{ bottom: 120, right: 30 }} />
+              </View>
+            </View>
+          </ScrollView>
+          {/* Tower-Jump Button oberhalb des NewTaskButton */}
+          {todoTowerId && (
+            <TowerFab onPress={goToTower} style={{ bottom: 120, right: 30 }} />
+          )}
+          <NewTaskButton onPress={toAddTask} />
+        </CustomImageBackground>
       )}
-      <NewTaskButton onPress={toAddTask} />
-    </CustomImageBackground>
+    </>
   );
 }
 
