@@ -1,3 +1,4 @@
+// CurrencyDisplay.tsx
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -17,10 +18,10 @@ interface CurrencyDisplayProps {
 }
 
 export default function CurrencyDisplay({
-                                          currencyId = 1,
-                                          refreshTrigger = 0,
-                                          style,
-                                        }: CurrencyDisplayProps) {
+  currencyId = 1,
+  refreshTrigger = 0,
+  style,
+}: CurrencyDisplayProps) {
   // state for the current displayed amount
   const [amount, setAmount] = useState<number | null>(null);
   // state for the delta to show in the popup
@@ -34,7 +35,7 @@ export default function CurrencyDisplay({
   // Load initial currency amount when component mounts or currencyId changes
   useEffect(() => {
     let mounted = true;
-    getCurrency(currencyId).then((value) => {
+    getCurrency(currencyId).then(value => {
       if (mounted) setAmount(value);
     });
     return () => {
@@ -48,7 +49,7 @@ export default function CurrencyDisplay({
       let mounted = true;
       const oldAmount = amount;
 
-      getCurrency(currencyId).then((newAmount) => {
+      getCurrency(currencyId).then(newAmount => {
         if (!mounted) return;
         const diff = newAmount - oldAmount;
         setDelta(diff);
@@ -72,7 +73,7 @@ export default function CurrencyDisplay({
         mounted = false;
       };
     }
-  }, [refreshTrigger, currencyId, amount, popupOpacity, popupY, scale]);
+  }, [refreshTrigger, currencyId]);
 
   // When delta > 0, hide popup after a delay (e.g. 2000ms)
   useEffect(() => {
@@ -96,7 +97,7 @@ export default function CurrencyDisplay({
 
       return () => clearTimeout(timer);
     }
-  }, [delta, popupOpacity, popupY]);
+  }, [delta]);
 
   // until the initial load has completed, render nothing
   if (amount === null) {

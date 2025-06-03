@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   ScrollView,
   StyleSheet,
+  Dimensions,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { FAB } from 'react-native-paper';
@@ -21,7 +22,7 @@ import {
 import ContextualFab from '../../../src/components/Navigation/ContextualFab';
 import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
 
-export default function GameScreen() {
+export default function TowerScreen() {
   const router = useRouter();
   const { towerId } = useLocalSearchParams<{ towerId: string }>();
   const { currencyId } = useLocalSearchParams<{ currencyId: string }>();
@@ -47,6 +48,9 @@ export default function GameScreen() {
       </View>
     );
   }
+
+  const { height: windowHeight } = Dimensions.get('window');
+  const bottomPercent = '11%'; // : This places the new FAB at 10% up from bottom
 
   return (
     <View style={gameStyles.container}>
@@ -85,6 +89,22 @@ export default function GameScreen() {
           </View>
         </View>
       </ScrollView>
+      <FAB
+        icon="plus"
+        style={{
+          position: 'absolute',
+          right: '4%',
+          bottom: bottomPercent,
+        }}
+        onPress={() => {
+          router.push({
+            pathname: '/game/buyMenu',
+            params: {
+              tower: JSON.stringify(tower),
+            },
+          });
+        }}
+      />
       <ContextualFab />
     </View>
   );
