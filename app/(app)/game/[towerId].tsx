@@ -4,6 +4,7 @@ import {
   Text,
   ActivityIndicator,
   ScrollView,
+  StyleSheet,
   Dimensions,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -19,10 +20,12 @@ import {
   GROUND_HEIGHT,
 } from '../../../src/styles/gameStyles';
 import ContextualFab from '../../../src/components/Navigation/ContextualFab';
+import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
 
 export default function TowerScreen() {
   const router = useRouter();
   const { towerId } = useLocalSearchParams<{ towerId: string }>();
+  const { currencyId } = useLocalSearchParams<{ currencyId: string }>();
   const { session } = useAuth();
   const userId = session?.user.id;
 
@@ -51,6 +54,13 @@ export default function TowerScreen() {
 
   return (
     <View style={gameStyles.container}>
+      {/* Row for top-right currency display */}
+      <View style={styles.topRow}>
+        <CurrencyDisplay
+          currencyId={Number(currencyId)} // convert from string to number
+          style={{}}
+        />
+      </View>
       <ScrollView
         style={gameStyles.scroll}
         contentContainerStyle={gameStyles.contentContainer}
@@ -99,3 +109,15 @@ export default function TowerScreen() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  topRow: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    padding: 16,
+    position: 'absolute',
+    top: 0,
+    zIndex: 1,
+  },
+});
