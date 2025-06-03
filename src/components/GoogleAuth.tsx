@@ -44,6 +44,8 @@ export default function GoogleAuth() {
         return;
       }
 
+      // If profile is already done, AuthGate will bounce you home;
+      // otherwise it’ll send you to /questionaire
       router.replace('/');
     } catch (err: any) {
       if (err.code === statusCodes.SIGN_IN_CANCELLED) {
@@ -63,4 +65,27 @@ export default function GoogleAuth() {
       <PrimaryButton title="Los!" onPress={signInWithGoogle} />
     </View>
   );
+}
+
+export async function refreshAccessToken(): Promise<string> {
+  const tokens = await GoogleSignin.getTokens();
+  const accessToken = tokens.accessToken;
+
+  if (!accessToken) {
+    throw new Error('Failed to refresh Google access token');
+  }
+
+  await AsyncStorage.setItem('google_access_token', accessToken);
+  return accessToken;
+}
+
+export async function getCalendarAccessToken(): Promise<string> {
+  await refreshAccessToken();
+  let accessTokens = await AsyncStorage.getItem('google_access_token');
+
+  if (!accessTokens) {
+    accessTokens = await refreshAccessToken();
+  }
+
+  return accessTokens;
 }
