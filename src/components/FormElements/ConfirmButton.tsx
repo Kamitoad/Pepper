@@ -9,9 +9,10 @@ import { Icon } from 'react-native-paper';
 
 interface Props {
   onPress: () => void;
+  testID?: string;
 }
 
-export default function ConfirmButton({ onPress }: Readonly<Props>) {
+export default function ConfirmButton({ onPress, testID }: Readonly<Props>) {
   const scale = useRef(new Animated.Value(1)).current;
 
   const onPressIn = () =>
@@ -46,7 +47,11 @@ export default function ConfirmButton({ onPress }: Readonly<Props>) {
       />
 
       {/* eigentlicher Button */}
-      <TouchableWithoutFeedback onPressIn={onPressIn} onPressOut={onPressOut}>
+      <TouchableWithoutFeedback
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        testID={testID}
+      >
         <View style={styles.button}>
           <View style={styles.iconWrapper}>
             <Icon source="check" size={48} color="#111c2d" />

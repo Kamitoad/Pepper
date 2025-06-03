@@ -1,4 +1,4 @@
-// CurrencyDisplay.tsx
+// src/components/CurrencyDisplay.tsx
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -8,6 +8,7 @@ import {
   ViewStyle,
   Animated,
 } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { textStyles } from '../styles/fontStyles';
 import { getCurrency } from '../services/currency';
 
@@ -42,6 +43,19 @@ export default function CurrencyDisplay({
       mounted = false;
     };
   }, [currencyId]);
+
+  // Refetch currency amount whenever this screen regains focus
+  useFocusEffect(
+      React.useCallback(() => {
+        let mounted = true;
+        getCurrency(currencyId).then(value => {
+          if (mounted) setAmount(value);
+        });
+        return () => {
+          mounted = false;
+        };
+      }, [currencyId])
+  );
 
   // Respond to refreshTrigger: fetch new amount, calculate delta, animate
   useEffect(() => {
@@ -104,6 +118,10 @@ export default function CurrencyDisplay({
     return null;
   }
 
+  // determine symbol and prefix based on currencyId
+  const showBitcoin = currencyId === 1;
+  const prefix = currencyId === 2 ? 'N:' : currencyId === 3 ? 'M:' : '';
+
   return (
       <View style={[styles.container, style]}>
         {/* "+X" popup positioned above the badge */}
@@ -123,11 +141,19 @@ export default function CurrencyDisplay({
 
         {/* currency badge with bounce animation */}
         <Animated.View style={[styles.field, { transform: [{ scale }] }]}>
-          <Text style={[textStyles.secondaryButtonFont, styles.text]}>₿</Text>
+          {showBitcoin && (
+              <Text style={[textStyles.secondaryButtonFont, styles.text]}>
+                ₿
+              </Text>
+          )}
           <Text
-              style={[textStyles.secondaryButtonFont, styles.text, styles.number]}
+              style={[
+                textStyles.secondaryButtonFont,
+                styles.text,
+                styles.number,
+              ]}
           >
-            {amount}
+            {showBitcoin ? amount : `${prefix}${amount}`}
           </Text>
         </Animated.View>
       </View>

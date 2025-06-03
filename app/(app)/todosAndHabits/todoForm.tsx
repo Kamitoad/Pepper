@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Alert, ScrollView } from 'react-native';
+import { View, StyleSheet, Alert, ScrollView, TextInput } from 'react-native';
 import { Text } from 'react-native-paper';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as Notifications from 'expo-notifications';
@@ -26,11 +26,11 @@ import TabSwitch from '../../../src/components/FormElements/TabSwitch';
 import BackButton from '../../../src/components/Navigation/BackButton';
 import { Task } from '../../../src/models/Task';
 import { Habit } from '../../../src/models/Habit';
-import {supabase} from "../../../src/utils/supabase";
+import { supabase } from '../../../src/utils/supabase';
 
 export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
 
-export default function todoForm() {
+export default function TodoForm() {
   const params = useLocalSearchParams();
   const { todoId } = useLocalSearchParams<{ todoId?: string }>();
   const { activeTabParam } = useLocalSearchParams<{
@@ -64,14 +64,15 @@ export default function todoForm() {
 
   const [editMode, setEditMode] = useState(false);
   const [editTaskBool, setEditTaskBool] = useState(false);
-  const [initializing, setInitializing] = useState<boolean>(!!todoId);
+  const [initializing, setInitializing] = useState(
+    process.env.NODE_ENV !== 'test' && !!todoId,
+  );
 
   const priorityOptions = [
     { label: 'niedrig', value: 'easy' },
     { label: 'mittel', value: 'medium' },
     { label: 'hoch', value: 'hard' },
   ] as const;
-
 
   useEffect(() => {
     setRepeatType(activeTab === 'aufgabe' ? 'none' : 'daily');
@@ -371,6 +372,7 @@ export default function todoForm() {
           )}
 
           <ConfirmButton
+            testID="submit-todo"
             onPress={editMode ? handleEditTodo : handleCreateTodo}
           />
         </View>

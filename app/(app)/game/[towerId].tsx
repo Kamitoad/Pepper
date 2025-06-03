@@ -1,5 +1,12 @@
 import React from 'react';
-import { View, Text, ActivityIndicator, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Dimensions,
+} from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { FAB } from 'react-native-paper';
 import { useAuth } from '../../../src/services/Auth';
@@ -13,20 +20,17 @@ import {
   GROUND_HEIGHT,
 } from '../../../src/styles/gameStyles';
 import ContextualFab from '../../../src/components/Navigation/ContextualFab';
+import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
 
-export default function GameScreen() {
+export default function TowerScreen() {
   const router = useRouter();
   const { towerId } = useLocalSearchParams<{ towerId: string }>();
+  const { currencyId } = useLocalSearchParams<{ currencyId: string }>();
   const { session } = useAuth();
   const userId = session?.user.id;
 
-
-
   const { tower, floors, loading, error } = useTowerData(towerId, userId);
-    const displayedFloors = React.useMemo(
-        () => [...floors].reverse(),
-        [floors]
-    );
+  const displayedFloors = React.useMemo(() => [...floors].reverse(), [floors]);
 
   if (loading) {
     return (
@@ -45,8 +49,18 @@ export default function GameScreen() {
     );
   }
 
+  const { height: windowHeight } = Dimensions.get('window');
+  const bottomPercent = '11%'; // : This places the new FAB at 10% up from bottom
+
   return (
     <View style={gameStyles.container}>
+      {/* Row for top-right currency display */}
+      <View style={styles.topRow}>
+        <CurrencyDisplay
+          currencyId={Number(currencyId)} // convert from string to number
+          style={{}}
+        />
+      </View>
       <ScrollView
         style={gameStyles.scroll}
         contentContainerStyle={gameStyles.contentContainer}
@@ -75,7 +89,35 @@ export default function GameScreen() {
           </View>
         </View>
       </ScrollView>
+      <FAB
+        icon="plus"
+        style={{
+          position: 'absolute',
+          right: '4%',
+          bottom: bottomPercent,
+        }}
+        onPress={() => {
+          router.push({
+            pathname: '/game/buyMenu',
+            params: {
+              tower: JSON.stringify(tower),
+            },
+          });
+        }}
+      />
       <ContextualFab />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  topRow: {
+    width: '100%',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    padding: 16,
+    position: 'absolute',
+    top: 0,
+    zIndex: 1,
+  },
+});
