@@ -17,6 +17,8 @@ export async function generateMealPlan(
     const thread = await openai.beta.threads.create();
     console.log(`Thread ID: ${thread.id}`);
 
+    const today = new Date().toISOString().split('T')[0];
+
     // Construct the payload by stringifying questionnaire and user prompt
     await openai.beta.threads.messages.create(thread.id, {
         role: 'user',
@@ -24,6 +26,7 @@ export async function generateMealPlan(
             {
                 type: 'text',
                 text:
+                "Date: " + today + "\\n" +
                     'Questionnaire data:\n' +
                     JSON.stringify(questionnaire, null, 0) +
                     '\n\nUser prompt:\n' +

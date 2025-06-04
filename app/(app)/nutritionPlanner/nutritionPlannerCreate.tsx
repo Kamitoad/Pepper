@@ -14,7 +14,8 @@ import {
     DefaultTheme,
 } from 'react-native-paper';
 import {getQuestionnaire, getSavedNutritionPlan} from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
-import {generateMealPlan, NutritionPlanItem} from '../../../src/services/nutritionPlanner/nutritionPlanner';
+import {generateMealPlan} from '../../../src/services/nutritionPlanner/nutritionPlanner';
+import {NutritionPlanItem} from "../../../src/models/NutritionPlanItem";
 
 const theme = {
     ...DefaultTheme,
@@ -96,15 +97,51 @@ const NutritionPlannerCreate: React.FC = () => {
             </PaperProvider>
         );
     }
+    const getIconName = (category: string) => {
+        switch (category) {
+            case 'Salad':
+                return 'leaf';
+            case 'Pasta':
+                return 'noodles';
+            case 'Pizza':
+                return 'pizza';
+            case 'Burger':
+                return 'hamburger';
+            case 'Sandwich':
+                return 'bread-slice';
+            case 'Soup':
+                return 'food-variant';
+            case 'Wrap':
+                return 'wrap';
+            case 'Taco':
+                return 'taco';
+            case 'Seafood':
+                return 'fish';
+            case 'Dessert':
+                return 'cupcake';
+            default:
+                return 'food';
+        }
+    };
 
     const renderItem = ({item}: { item: NutritionPlanItem }) => (
+
+
         <List.Item
-            title={`${item.day} • ${item.title}`}
-            titleStyle={{color: '#000000'}}
+        title={`${item.day} • ${item.title}`}
+           titleStyle={{ color: '#000000' }}
+           titleNumberOfLines={2}
             description={`Category: ${item.category}\n${item.description}\nDuration: ${item.cooking_time_minutes} min | Servings: ${item.servings}`}
-            descriptionStyle={{color: '#333333'}}
-            left={(props) => <List.Icon {...props} icon="food" color="#000000"/>}
-        />
+            descriptionStyle={{ color: '#333333' }}
+            descriptionNumberOfLines={10}
+            left={(props) => (
+              <List.Icon
+           {...props}
+               icon={getIconName(item.category)}
+                color="#000000"
+                  />
+                )}
+          />
     );
 
     return (
@@ -126,7 +163,8 @@ const NutritionPlannerCreate: React.FC = () => {
 
                 <Portal>
                     <Dialog visible={dialogVisible} onDismiss={closeDialog}>
-                        <Dialog.Title style={{color: '#000000'}}>Was ist bei diesem Ernährungsplan wichtig?</Dialog.Title>
+                        <Dialog.Title style={{color: '#000000'}}>Was ist bei diesem Ernährungsplan
+                            wichtig?</Dialog.Title>
                         <Dialog.Content>
                             <TextInput
                                 mode="outlined"
