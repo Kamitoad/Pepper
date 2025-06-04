@@ -13,6 +13,13 @@ export type DishCategory =
     | 'Dessert'
     | 'Other';
 
+export interface NutritionPerServing {
+    calories: number;
+    protein_g: number;
+    fat_g: number;
+    sugar_g: number;
+}
+
 export interface NutritionPlanItem {
     day: string;
     title: string;
@@ -22,4 +29,5 @@ export interface NutritionPlanItem {
     cooking_time_minutes: number;
     servings: number;
     category: DishCategory;
+    nutrition_per_serving: NutritionPerServing;
 }

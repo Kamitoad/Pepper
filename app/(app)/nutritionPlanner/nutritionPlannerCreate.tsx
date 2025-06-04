@@ -128,20 +128,21 @@ const NutritionPlannerCreate: React.FC = () => {
 
 
         <List.Item
-        title={`${item.day} • ${item.title}`}
-           titleStyle={{ color: '#000000' }}
-           titleNumberOfLines={2}
-            description={`Category: ${item.category}\n${item.description}\nDuration: ${item.cooking_time_minutes} min | Servings: ${item.servings}`}
-            descriptionStyle={{ color: '#333333' }}
+            title={`${item.day} • ${item.title}`}
+            titleStyle={{color: '#000000'}}
+            titleNumberOfLines={2}
+            description={`Category: ${item.category}\n${item.description}\nDuration: ${item.cooking_time_minutes} min | Servings: ${item.servings} \nCalorien pro Portion: ${item.nutrition_per_serving.calories} kcal \nFett pro Portion: ${item.nutrition_per_serving.fat_g} Gramm \nProtein pro Portion: ${item.nutrition_per_serving.protein_g} Gramm \nZucker pro Portion: ${item.nutrition_per_serving.sugar_g} Gramm `}
+            descriptionStyle={{color: '#333333'}}
             descriptionNumberOfLines={10}
             left={(props) => (
-              <List.Icon
-           {...props}
-               icon={getIconName(item.category)}
-                color="#000000"
-                  />
-                )}
-          />
+                <List.Icon
+                    {...props}
+                    icon={getIconName(item.category)}
+                    color="#000000"
+                />
+            )}
+
+        />
     );
 
     return (
