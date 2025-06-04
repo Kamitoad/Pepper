@@ -1,7 +1,7 @@
 // src/screens/nutritionplannerCreate.tsx
 
-import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, FlatList, Text } from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {View, StyleSheet, FlatList, Text} from 'react-native';
 import {
     Provider as PaperProvider,
     FAB,
@@ -13,8 +13,8 @@ import {
     ActivityIndicator,
     DefaultTheme,
 } from 'react-native-paper';
-import { getQuestionnaire, getSavedNutritionPlan } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
-import { generateMealPlan, NutritionPlanItem } from '../../../src/services/nutritionPlanner/nutritionPlanner';
+import {getQuestionnaire, getSavedNutritionPlan} from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
+import {generateMealPlan, NutritionPlanItem} from '../../../src/services/nutritionPlanner/nutritionPlanner';
 
 const theme = {
     ...DefaultTheme,
@@ -90,20 +90,20 @@ const NutritionPlannerCreate: React.FC = () => {
         return (
             <PaperProvider theme={theme}>
                 <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="large" color="#000000" />
+                    <ActivityIndicator size="large" color="#000000"/>
                     <Text style={styles.loadingText}>Loading saved meal plan...</Text>
                 </View>
             </PaperProvider>
         );
     }
 
-    const renderItem = ({ item }: { item: NutritionPlanItem }) => (
+    const renderItem = ({item}: { item: NutritionPlanItem }) => (
         <List.Item
             title={`${item.day} • ${item.title}`}
-            titleStyle={{ color: '#000000' }}
+            titleStyle={{color: '#000000'}}
             description={`Category: ${item.category}\n${item.description}\nDuration: ${item.cooking_time_minutes} min | Servings: ${item.servings}`}
-            descriptionStyle={{ color: '#333333' }}
-            left={(props) => <List.Icon {...props} icon="food" color="#000000" />}
+            descriptionStyle={{color: '#333333'}}
+            left={(props) => <List.Icon {...props} icon="food" color="#000000"/>}
         />
     );
 
@@ -112,7 +112,7 @@ const NutritionPlannerCreate: React.FC = () => {
             <View style={styles.container}>
                 {loading ? (
                     <View style={styles.loadingContainer}>
-                        <ActivityIndicator size="large" color="#000000" />
+                        <ActivityIndicator size="large" color="#000000"/>
                         <Text style={styles.loadingText}>Generating meal plan...</Text>
                     </View>
                 ) : (
@@ -126,7 +126,7 @@ const NutritionPlannerCreate: React.FC = () => {
 
                 <Portal>
                     <Dialog visible={dialogVisible} onDismiss={closeDialog}>
-                        <Dialog.Title style={{ color: '#000000' }}>Enter your prompt</Dialog.Title>
+                        <Dialog.Title style={{color: '#000000'}}>Was ist bei diesem Ernährungsplan wichtig?</Dialog.Title>
                         <Dialog.Content>
                             <TextInput
                                 mode="outlined"
@@ -148,14 +148,20 @@ const NutritionPlannerCreate: React.FC = () => {
                             <Button onPress={closeDialog} color="#000000">
                                 Cancel
                             </Button>
-                            <Button onPress={onGeneratePress} color="#000000">
-                                Generate
+                            <Button
+                                onPress={() => {
+                                    closeDialog();
+                                    onGeneratePress();
+                                }}
+                                color="#000000"
+                            >
+                                Generieren
                             </Button>
                         </Dialog.Actions>
                     </Dialog>
                 </Portal>
 
-                <FAB style={styles.fab} icon="plus" color="#FFFFFF" onPress={openDialog} />
+                <FAB style={styles.fab} icon="plus" color="#FFFFFF" onPress={openDialog}/>
             </View>
         </PaperProvider>
     );
