@@ -135,6 +135,7 @@ export default function Profile() {
         Alert.alert('Error', 'Etwas ist hella schief gelaufen');
       } else {
         setAvatarUrl(imageUrl); // show the uploaded image
+        setLoading(false);
       }
     } catch (err) {
       console.error(err);
