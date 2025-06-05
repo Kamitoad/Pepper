@@ -43,6 +43,7 @@ import {
 } from '../../../src/services/GoogleCalendarUtils';
 
 import ContextBarButton from '../../../src/components/ContextBarButton';
+import LoadingScreen from '../../../src/components/LoadingScreen';
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -76,6 +77,13 @@ export default function CalendarPage() {
         setError(e.message);
       }
     })();
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 2000);
+    return () => clearTimeout(timer);
   }, []);
 
   // refresh & generate if navigated with ?refresh=1
@@ -124,8 +132,6 @@ export default function CalendarPage() {
         'Error',
         'Ups, etwas ist schiefgelaufen. Bitte versuche es später nochmal.',
       );
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -165,8 +171,6 @@ export default function CalendarPage() {
         'Error',
         'Ups, etwas ist schiefgelaufen. Bitte versuche es später nochmal.',
       );
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -261,11 +265,10 @@ export default function CalendarPage() {
       const plan = await generateWeeklyPlan(combined, promptStr);
       setWeeklyPlan(plan);
       await saveWeeklyPlan(plan);
+      setLoading(false);
     } catch (e: any) {
       console.error('Fehler beim Abrufen/Planen:', e);
       setError(e.message);
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -286,8 +289,6 @@ export default function CalendarPage() {
     } catch (e: any) {
       console.error('🔴 onStartEdit error:', e);
       setError(e.message);
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -305,88 +306,96 @@ export default function CalendarPage() {
     });
   }
 
-  if (loading) {
+  if (loading || !weeklyPlan) {
     return (
       <CustomImageBackground imageUrl="bg">
         <View style={styles.center}>
-          <ActivityIndicator />
+          <LoadingScreen />
         </View>
       </CustomImageBackground>
     );
   }
 
   return (
-    <CustomImageBackground imageUrl="bg">
-      <View style={styles.headerContainer}>
-        {!editMode ? (
-          <BackButton />
-        ) : (
-          <BackButton onPress={() => setEditMode(false)} />
-        )}
-        <View style={styles.headerIcons}>
-          <ContextBarButton
-            icon={'trash-can'}
-            iconColor={'black'}
-            onPress={confirmDelete}
-          />
-
-          <ContextBarButton
-            icon={'upload'}
-            iconColor={'black'}
-            onPress={confirmPush}
-          />
-        </View>
-      </View>
-
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.container}
-      >
-        {editMode ? (
-          <View style={!editResult && styles.editCenter}>
-            {editResult && <WeeklyPlanDisplay plan={editResult} />}
-            <Text style={styles.editLabel}>Was möchtest du ändern?</Text>
-            <CustomInputfield
-              placeholder="Änderungs-Prompt"
-              value={editPrompt}
-              onChangeText={setEditPrompt}
-              multiline
-              style={styles.editInput}
-            />
-            {editResult && (
-              <View style={{ marginBottom: 60 }}>
-                <SecondaryButton title="Bearbeiten" onPress={onStartEdit} />
-              </View>
+    <>
+      {loading ? (
+        <CustomImageBackground imageUrl="bgLong">
+          <LoadingScreen />
+        </CustomImageBackground>
+      ) : (
+        <CustomImageBackground imageUrl="bg">
+          <View style={styles.headerContainer}>
+            {!editMode ? (
+              <BackButton />
+            ) : (
+              <BackButton onPress={() => setEditMode(false)} />
             )}
-            <ConfirmButton onPress={editResult ? onSaveEdit : onStartEdit} />
+            <View style={styles.headerIcons}>
+              <ContextBarButton
+                icon={'trash-can'}
+                iconColor={'black'}
+                onPress={confirmDelete}
+              />
+
+              <ContextBarButton
+                icon={'upload'}
+                iconColor={'black'}
+                onPress={confirmPush}
+              />
+            </View>
           </View>
-        ) : (
-          <>
-            {weeklyPlan ? (
-              <View>
-                <WeeklyPlanDisplay plan={weeklyPlan} />
+
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.container}
+          >
+            {editMode ? (
+              <View style={!editResult && styles.editCenter}>
+                {editResult && <WeeklyPlanDisplay plan={editResult} />}
+                <Text style={styles.editLabel}>Was möchtest du ändern?</Text>
+                <CustomInputfield
+                  placeholder="Änderungs-Prompt"
+                  value={editPrompt}
+                  onChangeText={setEditPrompt}
+                  multiline
+                  style={styles.editInput}
+                />
+                {editResult && (
+                  <View style={{ marginBottom: 60 }}>
+                    <SecondaryButton title="Bearbeiten" onPress={onStartEdit} />
+                  </View>
+                )}
+                <ConfirmButton onPress={editResult ? onSaveEdit : onStartEdit} />
               </View>
             ) : (
-              <Text style={styles.infoText}>Kein Wochenplan vorhanden.</Text>
+              <>
+                {weeklyPlan ? (
+                  <View>
+                    <WeeklyPlanDisplay plan={weeklyPlan} />
+                  </View>
+                ) : (
+                  <Text style={styles.infoText}>Kein Wochenplan vorhanden.</Text>
+                )}
+              </>
             )}
-          </>
-        )}
 
-        {error && <Text style={styles.error}>{error}</Text>}
-      </ScrollView>
+            {error && <Text style={styles.error}>{error}</Text>}
+          </ScrollView>
 
-      {/* Floating Action Buttons */}
-      {!editMode && (
-        <View style={styles.fabContainer}>
-          <SecondaryButton
-            title="Bearbeiten"
-            onPress={onEdit}
-            disabled={!weeklyPlan}
-          />
-          <SecondaryButton title="Erstellen" onPress={onCreateNew} />
-        </View>
+          {/* Floating Action Buttons */}
+          {!editMode && (
+            <View style={styles.fabContainer}>
+              <SecondaryButton
+                title="Bearbeiten"
+                onPress={onEdit}
+                disabled={!weeklyPlan}
+              />
+              <SecondaryButton title="Erstellen" onPress={onCreateNew} />
+            </View>
+          )}
+        </CustomImageBackground>
       )}
-    </CustomImageBackground>
+    </>
   );
 }
 

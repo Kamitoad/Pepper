@@ -18,6 +18,7 @@ import { readTask, readHabit } from '../../../src/services/Todos';
 import { supabase } from '../../../src/utils/supabase';
 import type { Task } from '../../../src/models/Task';
 import type { Habit } from '../../../src/models/Habit';
+import LoadingScreen from '../../../src/components/LoadingScreen';
 
 
 interface Item {
@@ -151,7 +152,7 @@ export default function CreateWeekplanPage() {
     router.push({ pathname: '/calendar', params: { refresh: '1', prompt } });
   }
 
-  if (loading) return <ActivityIndicator style={{ marginTop: 50 }} />;
+  if (loading) return <LoadingScreen/>;
 
   const items: Item[] = [
     ...tasks.map(t => ({
