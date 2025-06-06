@@ -53,7 +53,7 @@ export async function generateWeeklyPlan(
   allEvents: unifiedEvent[],
   userPrompt: string,
 ): Promise<WeeklyPlan> {
-  console.log('🟡 Starting generateWeeklyPlan…');
+  console.log('Starting generateWeeklyPlan…');
   const thread = await openai.beta.threads.create();
 
   console.log(thread.id);
@@ -72,32 +72,32 @@ export async function generateWeeklyPlan(
     ],
   });
   console.log(formatEvents(allEvents));
-  console.log('📩 Payload sent.');
+  console.log('Payload sent.');
 
   const run = await openai.beta.threads.runs.create(thread.id, {
     assistant_id: 'asst_g0eOh5lKLIQZzxiI39v5DwMb',
     response_format: { type: 'json_object' },
   });
-  console.log('⚙️ Run started:', run.id);
+  console.log('Run started:', run.id);
 
   let status;
   do {
     status = await openai.beta.threads.runs.retrieve(thread.id, run.id);
-    console.log(`⏳ Status: ${status.status}`);
+    console.log(`Status: ${status.status}`);
     await new Promise(r => setTimeout(r, 1000));
   } while (!['completed', 'failed', 'cancelled'].includes(status.status));
 
   if (status.status !== 'completed')
     throw new Error(`Run failed: ${status.status}`);
 
-  console.log('✅ Run completed.');
+  console.log('un completed.');
   saveThreadId(thread.id);
 
   const msgs = await openai.beta.threads.messages.list(thread.id);
   const reply = msgs.data.find(m => m.role === 'assistant');
   if (!reply?.content?.length) throw new Error('Keine Antwort erhalten.');
 
-  console.log('💬 Raw Assistant-Reply:', JSON.stringify(reply, null, 2));
+  console.log('Raw Assistant-Reply:', JSON.stringify(reply, null, 2));
 
   const jsonBlk = reply.content.find(b => b.type === 'json');
   let raw: any;
@@ -180,7 +180,7 @@ export async function editWeeklyPlan(editPrompt: string): Promise<WeeklyPlan> {
   let status;
   do {
     status = await openai.beta.threads.runs.retrieve(threadId, run.id);
-    console.log('⏳ Status:', status.status);
+    console.log('Status:', status.status);
     await new Promise(r => setTimeout(r, 1000));
   } while (!['completed', 'failed', 'cancelled'].includes(status.status));
 
