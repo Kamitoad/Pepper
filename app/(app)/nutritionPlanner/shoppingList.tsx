@@ -37,10 +37,13 @@ export default function ShoppingListPage() {
 
   // Track which ingredients have been checked off
   const [checked, setChecked] = useState<Record<string, boolean>>(() =>
-      items.reduce((acc, item) => {
+    items.reduce(
+      (acc, item) => {
         acc[item.name] = false;
         return acc;
-      }, {} as Record<string, boolean>),
+      },
+      {} as Record<string, boolean>,
+    ),
   );
 
   // Toggle checked state for a given ingredient
@@ -52,40 +55,40 @@ export default function ShoppingListPage() {
   };
 
   return (
-      <PaperProvider theme={theme}>
-        <ScrollView contentContainerStyle={styles.container}>
-          <List.Section>
-            <List.Subheader style={styles.header}>Einkaufsliste</List.Subheader>
-            {items.map(item => {
-              // Format all units and amounts into a single string
-              const quantityText = Object.entries(item.quantities)
-                  .map(([unit, amount]) => `${amount} ${unit}`)
-                  .join(', ');
+    <PaperProvider theme={theme}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <List.Section>
+          <List.Subheader style={styles.header}>Einkaufsliste</List.Subheader>
+          {items.map(item => {
+            // Format all units and amounts into a single string
+            const quantityText = Object.entries(item.quantities)
+              .map(([unit, amount]) => `${amount} ${unit}`)
+              .join(', ');
 
-              return (
-                  <View key={item.name} style={styles.itemRow}>
-                    <Checkbox
-                        status={checked[item.name] ? 'checked' : 'unchecked'}
-                        onPress={() => onToggle(item.name)}
-                    />
-                    <View style={styles.textContainer}>
-                      <Text style={styles.itemName}>{item.name}</Text>
-                      <Text style={styles.itemQuantity}>{quantityText}</Text>
-                    </View>
-                  </View>
-              );
-            })}
-            <PaperButton
-                mode="text"
-                onPress={() => router.back()}
-                style={styles.backButton}
-                labelStyle={styles.backLabel}
-            >
-              Zurück
-            </PaperButton>
-          </List.Section>
-        </ScrollView>
-      </PaperProvider>
+            return (
+              <View key={item.name} style={styles.itemRow}>
+                <Checkbox
+                  status={checked[item.name] ? 'checked' : 'unchecked'}
+                  onPress={() => onToggle(item.name)}
+                />
+                <View style={styles.textContainer}>
+                  <Text style={styles.itemName}>{item.name}</Text>
+                  <Text style={styles.itemQuantity}>{quantityText}</Text>
+                </View>
+              </View>
+            );
+          })}
+          <PaperButton
+            mode="text"
+            onPress={() => router.back()}
+            style={styles.backButton}
+            labelStyle={styles.backLabel}
+          >
+            Zurück
+          </PaperButton>
+        </List.Section>
+      </ScrollView>
+    </PaperProvider>
   );
 }
 
