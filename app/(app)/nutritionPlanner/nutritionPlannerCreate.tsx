@@ -1,3 +1,4 @@
+// NutritionPlannerCreate.tsx
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, FlatList, Text } from 'react-native';
 import {
@@ -15,6 +16,8 @@ import { useRouter } from 'expo-router';
 import {
   getQuestionnaire,
   getSavedNutritionPlan,
+  aggregateIngredients,
+  AggregatedIngredient,
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 import { generateMealPlan } from '../../../src/services/nutritionPlanner/nutritionPlanner';
 import { NutritionPlanItem } from '../../../src/models/NutritionPlanItem';
@@ -42,12 +45,11 @@ export default function NutritionPlannerCreate() {
   const [initialLoading, setInitialLoading] = useState(true);
   const router = useRouter();
 
-  // New state for calories, servings and max cooking time
+  // new state for calories, servings and max cooking time
   const [caloriesPerServing, setCaloriesPerServing] = useState<string>('');
   const [servingsPerDish, setServingsPerDish] = useState<string>('');
   const [maxCookingTime, setMaxCookingTime] = useState<string>('');
 
-  // Fetches saved MealPlan
   useEffect(() => {
     const loadSavedPlan = async () => {
       try {
@@ -86,7 +88,6 @@ export default function NutritionPlannerCreate() {
     }
     setLoading(true);
     try {
-      // pass new parameters to generateMealPlan
       const plan = await generateMealPlan(
         questionnaire,
         prompt,
@@ -98,7 +99,6 @@ export default function NutritionPlannerCreate() {
     } catch (error) {
       console.error('Error generating meal plan:', error);
     } finally {
-      // clear input fields after pressing "Generieren"
       setPrompt('');
       setCaloriesPerServing('');
       setServingsPerDish('');
@@ -106,6 +106,15 @@ export default function NutritionPlannerCreate() {
       setLoading(false);
       closeDialog();
     }
+  };
+
+  // navigate to ShoppingList page with aggregated ingredients
+  const handleShoppingListPress = () => {
+    const aggregated: AggregatedIngredient[] = aggregateIngredients(mealPlan);
+    router.push({
+      pathname: './shoppingList',
+      params: { items: JSON.stringify(aggregated) },
+    });
   };
 
   if (initialLoading) {
@@ -151,7 +160,7 @@ export default function NutritionPlannerCreate() {
       title={`${item.day} • ${item.title}`}
       titleStyle={{ color: '#000000' }}
       titleNumberOfLines={2}
-      description={`Category: ${item.category}\n${item.description}\nDuration: ${item.cooking_time_minutes} min | Servings: ${item.servings} \nCalories per Serving: ${item.nutrition_per_serving.calories} kcal \nFat per Serving: ${item.nutrition_per_serving.fat_g} g \nProtein per Serving: ${item.nutrition_per_serving.protein_g} g \nSugar per Serving: ${item.nutrition_per_serving.sugar_g} g `}
+      description={`Category: ${item.category}\n${item.description}\nDuration: ${item.cooking_time_minutes} min | Servings: ${item.servings} \nCalories per Serving: ${item.nutrition_per_serving.calories} kcal \nFat per Serving: ${item.nutrition_per_serving.fat_g} g \nProtein per Serving: ${item.nutrition_per_serving.protein_g} g \nSugar per Serving: ${item.nutrition_per_serving.sugar_g} g`}
       descriptionStyle={{ color: '#333333' }}
       descriptionNumberOfLines={10}
       left={props => (
@@ -164,24 +173,11 @@ export default function NutritionPlannerCreate() {
       onPress={() =>
         router.push({
           pathname: './nutritionPlannerDetail',
-          params: {
-            item: JSON.stringify(item),
-          },
+          params: { item: JSON.stringify(item) },
         })
       }
     />
   );
-
-  if (initialLoading) {
-    return (
-      <PaperProvider theme={theme}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#000000" />
-          <Text style={styles.loadingText}>Loading saved meal plan...</Text>
-        </View>
-      </PaperProvider>
-    );
-  }
 
   return (
     <PaperProvider theme={theme}>
@@ -192,12 +188,21 @@ export default function NutritionPlannerCreate() {
             <Text style={styles.loadingText}>Generating meal plan...</Text>
           </View>
         ) : (
-          <FlatList
-            data={mealPlan}
-            keyExtractor={(item, index) => `${item.day}-${index}`}
-            renderItem={renderItem}
-            contentContainerStyle={styles.listContent}
-          />
+          <>
+            <FlatList
+              data={mealPlan}
+              keyExtractor={(item, index) => `${item.day}-${index}`}
+              renderItem={renderItem}
+              contentContainerStyle={styles.listContent}
+            />
+            <Button
+              mode="contained"
+              style={styles.shoppingButton}
+              onPress={handleShoppingListPress}
+            >
+              Gesamte Einkaufsliste
+            </Button>
+          </>
         )}
 
         <Portal>
@@ -221,8 +226,6 @@ export default function NutritionPlannerCreate() {
                   },
                 }}
               />
-
-              {/* TextInput for approximate calories per serving */}
               <TextInput
                 mode="outlined"
                 label="Calorien pro Portion (kcal)"
@@ -239,8 +242,6 @@ export default function NutritionPlannerCreate() {
                   },
                 }}
               />
-
-              {/* TextInput for number of servings per dish */}
               <TextInput
                 mode="outlined"
                 label="Portionen pro Rezept"
@@ -257,8 +258,6 @@ export default function NutritionPlannerCreate() {
                   },
                 }}
               />
-
-              {/* TextInput for max cooking time in minutes */}
               <TextInput
                 mode="outlined"
                 label="Max. Kochzeit (min)"
@@ -332,5 +331,10 @@ const styles = StyleSheet.create({
     marginTop: 16,
     color: '#000000',
     fontSize: 16,
+  },
+  shoppingButton: {
+    marginHorizontal: 16,
+    marginVertical: 8,
+    backgroundColor: '#000000',
   },
 });
