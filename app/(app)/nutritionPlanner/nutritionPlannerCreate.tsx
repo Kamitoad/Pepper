@@ -1,4 +1,3 @@
-// NutritionPlannerCreate.tsx
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, FlatList, Text } from 'react-native';
 import {

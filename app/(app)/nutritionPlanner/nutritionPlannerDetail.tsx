@@ -1,4 +1,3 @@
-// nutritionPlannerDetail.tsx
 import React from 'react';
 import { View, StyleSheet, ScrollView, Text } from 'react-native';
 import {
