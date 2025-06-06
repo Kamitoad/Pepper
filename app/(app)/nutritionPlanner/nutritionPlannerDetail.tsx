@@ -92,7 +92,6 @@ export default function NutritionPlannerDetail() {
               <View style={styles.dishRow}>
                 <List.Icon
                   icon={getIconName(item.category)}
-                  size={64}
                   color="#000000"
                 />
                 <Text style={styles.dishTitle}>{item.title}</Text>
@@ -101,13 +100,13 @@ export default function NutritionPlannerDetail() {
               {/* Info Row: Calories, Time, Servings */}
               <View style={styles.infoRow}>
                 <View style={styles.infoItem}>
-                  <List.Icon icon="fire" size={20} color="#000000" />
+                  <List.Icon icon="fire"color="#000000" />
                   <Text style={styles.infoText}>
                     {`${item.nutrition_per_serving.calories} kcal`}
                   </Text>
                 </View>
                 <View style={styles.infoItem}>
-                  <List.Icon icon="clock-outline" size={20} color="#000000" />
+                  <List.Icon icon="clock-outline" color="#000000" />
                   <Text style={styles.infoText}>
                     {`${item.cooking_time_minutes} min`}
                   </Text>
@@ -115,7 +114,7 @@ export default function NutritionPlannerDetail() {
                 <View style={styles.infoItem}>
                   <List.Icon
                     icon="silverware-fork-knife"
-                    size={20}
+
                     color="#000000"
                   />
                   <Text style={styles.infoText}>
