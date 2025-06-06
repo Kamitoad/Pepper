@@ -1,3 +1,5 @@
+// src/screens/nutritionplannerCreate.tsx
+
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, FlatList, Text } from 'react-native';
 import {
@@ -40,7 +42,12 @@ const NutritionPlannerCreate: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
 
-  // Fetches saves MealPlan
+  // New state for calories, servings and max cooking time
+  const [caloriesPerServing, setCaloriesPerServing] = useState<string>('');
+  const [servingsPerDish, setServingsPerDish] = useState<string>('');
+  const [maxCookingTime, setMaxCookingTime] = useState<string>('');
+
+  // Fetches saved MealPlan
   useEffect(() => {
     const loadSavedPlan = async () => {
       try {
@@ -83,11 +90,23 @@ const NutritionPlannerCreate: React.FC = () => {
     }
     setLoading(true);
     try {
-      const plan = await generateMealPlan(questionnaire, prompt);
+      // pass new parameters to generateMealPlan
+      const plan = await generateMealPlan(
+        questionnaire,
+        prompt,
+        parseInt(caloriesPerServing, 10),
+        parseInt(servingsPerDish, 10),
+        parseInt(maxCookingTime, 10),
+      );
       setMealPlan(plan);
     } catch (error) {
       console.error('Error generating meal plan:', error);
     } finally {
+      // clear input fields after pressing "Generieren"
+      setPrompt('');
+      setCaloriesPerServing('');
+      setServingsPerDish('');
+      setMaxCookingTime('');
       setLoading(false);
       closeDialog();
     }
@@ -103,6 +122,7 @@ const NutritionPlannerCreate: React.FC = () => {
       </PaperProvider>
     );
   }
+
   const getIconName = (category: string) => {
     switch (category) {
       case 'Salad':
@@ -186,6 +206,60 @@ const NutritionPlannerCreate: React.FC = () => {
                   },
                 }}
               />
+
+              {/* TextInput for approximate calories per serving */}
+              <TextInput
+                mode="outlined"
+                label="Calorien pro Portion (kcal)"
+                value={caloriesPerServing}
+                onChangeText={setCaloriesPerServing}
+                keyboardType="numeric"
+                style={styles.simpleInput}
+                theme={{
+                  colors: {
+                    text: '#000000',
+                    primary: '#000000',
+                    placeholder: '#666666',
+                    background: '#FFFFFF',
+                  },
+                }}
+              />
+
+              {/* TextInput for number of servings per dish */}
+              <TextInput
+                mode="outlined"
+                label="Portionen pro Rezept"
+                value={servingsPerDish}
+                onChangeText={setServingsPerDish}
+                keyboardType="numeric"
+                style={styles.simpleInput}
+                theme={{
+                  colors: {
+                    text: '#000000',
+                    primary: '#000000',
+                    placeholder: '#666666',
+                    background: '#FFFFFF',
+                  },
+                }}
+              />
+
+              {/* TextInput for max cooking time in minutes */}
+              <TextInput
+                mode="outlined"
+                label="Max. Kochzeit (min)"
+                value={maxCookingTime}
+                onChangeText={setMaxCookingTime}
+                keyboardType="numeric"
+                style={styles.simpleInput}
+                theme={{
+                  colors: {
+                    text: '#000000',
+                    primary: '#000000',
+                    placeholder: '#666666',
+                    background: '#FFFFFF',
+                  },
+                }}
+              />
             </Dialog.Content>
             <Dialog.Actions>
               <Button onPress={closeDialog} color="#000000">
@@ -231,6 +305,7 @@ const styles = StyleSheet.create({
   },
   simpleInput: {
     backgroundColor: '#FFFFFF',
+    marginTop: 16,
   },
   loadingContainer: {
     flex: 1,
