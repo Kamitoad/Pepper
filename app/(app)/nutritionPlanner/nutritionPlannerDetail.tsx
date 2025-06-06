@@ -52,6 +52,33 @@ export default function NutritionPlannerDetail() {
     };
   }
 
+  const getIconName = (category: string) => {
+    switch (category) {
+      case 'Salad':
+        return 'leaf';
+      case 'Pasta':
+        return 'noodles';
+      case 'Pizza':
+        return 'pizza';
+      case 'Burger':
+        return 'hamburger';
+      case 'Sandwich':
+        return 'bread-slice';
+      case 'Soup':
+        return 'food-variant';
+      case 'Wrap':
+        return 'wrap';
+      case 'Taco':
+        return 'taco';
+      case 'Seafood':
+        return 'fish';
+      case 'Dessert':
+        return 'cupcake';
+      default:
+        return 'food';
+    }
+  };
+
   return (
     <PaperProvider theme={theme}>
       <View style={styles.container}>
@@ -61,21 +88,46 @@ export default function NutritionPlannerDetail() {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <Card style={styles.card}>
             <Card.Content>
-              <Title style={styles.title}>
-                {`${item.day} • ${item.title}`}
-              </Title>
-              <Paragraph style={styles.paragraph}>
-                {`Category: ${item.category}`}
-              </Paragraph>
-              <Paragraph style={styles.paragraph}>{item.description}</Paragraph>
-              <Paragraph style={styles.paragraph}>
-                {`Duration: ${item.cooking_time_minutes} min`}
-              </Paragraph>
-              <Paragraph style={styles.paragraph}>
-                {`Servings: ${item.servings}`}
-              </Paragraph>
+              {/* Dish Icon and Title */}
+              <View style={styles.dishRow}>
+                <List.Icon
+                  icon={getIconName(item.category)}
+                  size={64}
+                  color="#000000"
+                />
+                <Text style={styles.dishTitle}>{item.title}</Text>
+              </View>
 
-              {/* Accordion section for Nutrition */}
+              {/* Info Row: Calories, Time, Servings */}
+              <View style={styles.infoRow}>
+                <View style={styles.infoItem}>
+                  <List.Icon icon="fire" size={20} color="#000000" />
+                  <Text style={styles.infoText}>
+                    {`${item.nutrition_per_serving.calories} kcal`}
+                  </Text>
+                </View>
+                <View style={styles.infoItem}>
+                  <List.Icon icon="clock-outline" size={20} color="#000000" />
+                  <Text style={styles.infoText}>
+                    {`${item.cooking_time_minutes} min`}
+                  </Text>
+                </View>
+                <View style={styles.infoItem}>
+                  <List.Icon
+                    icon="silverware-fork-knife"
+                    size={20}
+                    color="#000000"
+                  />
+                  <Text style={styles.infoText}>
+                    {`${item.servings} Portionen`}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Description */}
+              <Paragraph style={styles.paragraph}>{item.description}</Paragraph>
+
+              {/* Accordion Sections */}
               <List.Section>
                 <List.Accordion
                   title="Nutrition per Serving"
@@ -107,7 +159,6 @@ export default function NutritionPlannerDetail() {
                   </View>
                 </List.Accordion>
 
-                {/* Accordion section for Ingredients */}
                 <List.Accordion
                   title="Ingredients"
                   titleStyle={styles.accordionTitle}
@@ -122,7 +173,6 @@ export default function NutritionPlannerDetail() {
                   ))}
                 </List.Accordion>
 
-                {/* Accordion section for Steps */}
                 <List.Accordion
                   title="Steps"
                   titleStyle={styles.accordionTitle}
@@ -154,13 +204,41 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: '#FFFFFF',
   },
-  title: {
+  headerContainer: {
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  sectionLabel: {
+    fontSize: 24,
+    fontWeight: 'bold',
     color: '#000000',
-    marginBottom: 8,
+  },
+  dishRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  dishTitle: {
+    fontSize: 20,
+    color: '#000000',
+    marginLeft: 12,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginBottom: 16,
+  },
+  infoItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  infoText: {
+    color: '#000000',
+    marginLeft: 4,
   },
   paragraph: {
     color: '#333333',
-    marginBottom: 8,
+    marginBottom: 16,
   },
   accordionTitle: {
     color: '#000000',
