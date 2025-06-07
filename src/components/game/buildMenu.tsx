@@ -1,39 +1,95 @@
+// src/components/game/BuildMenu.tsx
+
 import React from 'react';
-import { View, Text, StyleSheet, Dimensions } from 'react-native';
+import {
+    View,
+    Text,
+    StyleSheet,
+    Dimensions,
+    FlatList,
+} from 'react-native';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+export type InventoryItemType = {
+    id: string;
+    furniture_id: string;
+    furniture_templates: {
+        name: string;
+        position_type: 'floor' | 'wall' | 'ceiling';
+        width: number;
+        height: number;
+    };
+};
 
-/**
- * BuildMenu: Platzhalter-Komponente für das Baumenü,
- * das am unteren Bildschirmrand angezeigt wird, wenn buildMode aktiv ist.
- * Hier später Items aus Supabase laden und darstellen.
- */
-export default function BuildMenu() {
+type Props = {
+    items: InventoryItemType[];
+};
+
+export default function BuildMenu({ items }: Props) {
+    if (items.length === 0) {
+        return (
+            <View style={styles.container}>
+                <Text style={styles.emptyText}>Dein Inventar ist leer.</Text>
+            </View>
+        );
+    }
+
     return (
         <View style={styles.container}>
             <Text style={styles.title}>Baumenü</Text>
-            {/* Hier später Inventar-Items fetchen und rendern */}
+            <FlatList
+                data={items}
+                keyExtractor={(item) => item.id}
+                contentContainerStyle={styles.listContent}
+                renderItem={({ item }) => (
+                    <View style={styles.itemContainer}>
+                        <Text style={styles.itemText}>
+                            {item.furniture_templates.name}
+                        </Text>
+                    </View>
+                )}
+            />
         </View>
     );
 }
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } =
+    Dimensions.get('window');
 
 const styles = StyleSheet.create({
     container: {
         position: 'absolute',
         bottom: 0,
         width: SCREEN_WIDTH,
-        height: SCREEN_HEIGHT * 0.2, // 20% der Bildschirmhöhe
+        height: SCREEN_HEIGHT * 0.2,
         backgroundColor: '#fff',
         borderTopWidth: 1,
         borderColor: '#ccc',
-        padding: 12,
-        justifyContent: 'center',
-        alignItems: 'center',
-        zIndex: 2, // Damit es über dem Tower-ScrollView liegt
+        paddingHorizontal: 12,
+        paddingTop: 8,
+        zIndex: 2,
     },
     title: {
         fontSize: 18,
         fontWeight: '600',
+        color: '#333',
+        marginBottom: 8,
+    },
+    emptyText: {
+        color: '#555',
+        fontSize: 14,
+    },
+    listContent: {
+        paddingBottom: 8,
+    },
+    itemContainer: {
+        paddingVertical: 8,
+        paddingHorizontal: 12,
+        borderRadius: 4,
+        marginBottom: 6,
+        backgroundColor: '#eef',
+    },
+    itemText: {
+        fontSize: 16,
         color: '#333',
     },
 });

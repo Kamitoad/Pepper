@@ -2,7 +2,6 @@ import { StyleSheet, Dimensions } from 'react-native';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-// Breiterer Tower: statt 0.6 jetzt 0.8
 export const TOWER_WIDTH = SCREEN_WIDTH * 0.9;
 
 // Höhere Etagen: statt 120 jetzt 200
@@ -40,6 +39,7 @@ export const gameStyles = StyleSheet.create({
         borderWidth: 1,
         borderColor: '#48f',
         marginBottom: -1,
+        position: 'relative',
     },
     floorTitle: {
         position: 'absolute',
