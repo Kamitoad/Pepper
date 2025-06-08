@@ -1,6 +1,6 @@
 // src/components/game/BuildMenu.tsx
 
-import React from 'react';
+import React, { forwardRef } from 'react';
 import {
     View,
     Text,
@@ -9,87 +9,106 @@ import {
     ScrollView,
 } from 'react-native';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-/** Möbel‐Item aus dem Inventar */
 export type InventoryItemType = {
     id: string;
     furniture_id: string;
     furniture_templates: {
         name: string;
         position_type: 'floor' | 'wall' | 'ceiling';
-        width: number;   // Breite in Zellen
-        height: number;  // Höhe in Zellen
+        width: number;
+        height: number;
     };
 };
 
-/** Props für das Baumenü */
 export type BuildMenuProps = {
     items: InventoryItemType[];
-    /** Factory, die für ein Item den GestureHandler liefert */
     onCreateGesture: (item: InventoryItemType) => Gesture;
+    /** ob gerade über dem Menü gedroppt wird */
+    returnZoneActive?: boolean;
+    /** Callback, wenn das Layout (Position/Höhe) des Menüs neu gemessen werden soll */
+    onMenuLayout?: () => void;
 };
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
-
 // Zoomfaktor für Icon-Maßstab: 20px pro Zelle
 const ICON_CELL_SIZE = 20;
 
-export default function BuildMenu({
-                                      items,
-                                      onCreateGesture,
-                                  }: BuildMenuProps) {
-    if (items.length === 0) {
-        return (
-            <View style={styles.container}>
-                <Text style={styles.emptyText}>Dein Inventar ist leer.</Text>
-            </View>
-        );
-    }
-
+const BuildMenu = forwardRef<View, BuildMenuProps>(({
+                                                        items,
+                                                        onCreateGesture,
+                                                        returnZoneActive = false,
+                                                        onMenuLayout,
+                                                    }, ref) => {
     return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Baumenü</Text>
-            <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.scrollContent}
-            >
-                {items.map(item => {
-                    const gesture = onCreateGesture(item);
-                    const w = item.furniture_templates.width * ICON_CELL_SIZE;
-                    const h = item.furniture_templates.height * ICON_CELL_SIZE;
-                    return (
-                        <GestureDetector key={item.id} gesture={gesture}>
-                            <View style={styles.itemWrapper}>
-                                <View style={[styles.iconPlaceholder, { width: w, height: h }]}>
-                                    <Text style={styles.iconText}>
-                                        {/* Placeholder: Maße */}
-                                        {`${item.furniture_templates.width}×${item.furniture_templates.height}`}
-                                    </Text>
-                                </View>
-                                <Text style={styles.itemLabel} numberOfLines={1}>
-                                    {item.furniture_templates.name}
-                                </Text>
-                            </View>
-                        </GestureDetector>
-                    );
-                })}
-            </ScrollView>
+        <View ref={ref} onLayout={onMenuLayout} style={styles.container}>
+            {/* Overlay-Pfeil, wenn aktiv */}
+            {returnZoneActive && (
+                <View style={styles.overlay}>
+                    <MaterialCommunityIcons
+                        name="arrow-down-bold"
+                        size={60}
+                        color="rgba(0,0,255,0.7)"
+                    />
+                </View>
+            )}
+
+            {items.length === 0 ? (
+                <Text style={styles.emptyText}>Dein Inventar ist leer.</Text>
+            ) : (
+                <>
+                    <Text style={styles.title}>Baumenü</Text>
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.scrollContent}
+                    >
+                        {items.map(item => {
+                            const gesture = onCreateGesture(item);
+                            const w = item.furniture_templates.width * ICON_CELL_SIZE;
+                            const h = item.furniture_templates.height * ICON_CELL_SIZE;
+                            return (
+                                <GestureDetector key={item.id} gesture={gesture}>
+                                    <View style={styles.itemWrapper}>
+                                        <View style={[styles.iconPlaceholder, { width: w, height: h }]}>
+                                            <Text style={styles.iconText}>
+                                                {`${item.furniture_templates.width}×${item.furniture_templates.height}`}
+                                            </Text>
+                                        </View>
+                                        <Text style={styles.itemLabel} numberOfLines={1}>
+                                            {item.furniture_templates.name}
+                                        </Text>
+                                    </View>
+                                </GestureDetector>
+                            );
+                        })}
+                    </ScrollView>
+                </>
+            )}
         </View>
     );
-}
+});
+
+export default BuildMenu;
 
 const styles = StyleSheet.create({
     container: {
         position: 'absolute',
         bottom: 0,
         width: SCREEN_WIDTH,
-        height: SCREEN_HEIGHT * 0.25,  // etwas mehr Platz für Icons+Label
+        height: SCREEN_HEIGHT * 0.25,
         backgroundColor: '#fff',
         borderTopWidth: 1,
         borderColor: '#ccc',
         paddingTop: 8,
         zIndex: 2,
+    },
+    overlay: {
+        position: 'absolute',
+        top: -40,
+        alignSelf: 'center',
+        zIndex: 3,
     },
     title: {
         fontSize: 18,
@@ -103,7 +122,7 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
     },
     itemWrapper: {
-        width: 80,              // Maximalbreite pro Item inkl. Label
+        width: 80,
         alignItems: 'center',
         marginRight: 12,
     },

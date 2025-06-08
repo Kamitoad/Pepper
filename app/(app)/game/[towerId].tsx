@@ -6,7 +6,7 @@ import {
     Text,
     ActivityIndicator,
     StyleSheet,
-    ScrollView,
+    ScrollView, Dimensions,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { FAB } from 'react-native-paper';
@@ -26,6 +26,7 @@ import { supabase } from '../../../src/utils/supabase';
 import { Gesture } from 'react-native-gesture-handler';
 import Animated, {
     useSharedValue,
+    useAnimatedReaction,
     useAnimatedStyle,
     useAnimatedScrollHandler,
     withSpring,
@@ -63,6 +64,12 @@ export default function TowerScreen() {
     const [inventory, setInventory] = useState<InventoryItemType[]>([]);
     const [invLoading, setInvLoading] = useState(true);
     const [invError, setInvError] = useState<string | null>(null);
+    const [overBuildMenu, setOverBuildMenu] = useState(false);
+    const buildMenuLayout = useSharedValue({ y: 0, height: 0 });
+    const buildMenuRef = useRef<View>(null);
+    const overMenuSV = useSharedValue(false);
+
+
 
     // Drag & Drop State
     const [draggingItem, setDraggingItem] = useState<InventoryItemType | PlacedItem | null>(null);
@@ -84,7 +91,52 @@ export default function TowerScreen() {
     const occupied = useSharedValue<boolean[][][]>([]);
 
     const towerRef = useRef<View>(null);
+    const onReturnToInventory = (item: InventoryItemType | PlacedItem) => {
+        // 1) Falls es ein bereits platziertes Item war, entferne es aus placedItems
+        if ('floorId' in item) {
+            removePlaced(item.id);
+        }
 
+        // 2) Baue das InventoryItem-Objekt (auch bei PlacedItem)
+        const invItem: InventoryItemType = {
+            id: item.id,
+            furniture_id: item.furniture_id,
+            furniture_templates: item.furniture_templates,
+        };
+
+        // 3) Entferne alle existierenden Einträge mit dieser id und füge das Item ganz oben an
+        setInventory(prev => [
+            invItem,
+            ...prev.filter(i => i.id !== invItem.id),
+        ]);
+    };
+
+    // nach dem Setup der shared values:
+    useAnimatedReaction(
+        () => ({
+            y: translationY.value,
+            dragging: isDragging.value,
+            buildMode: buildMode,
+            menuY: buildMenuLayout.value.y,
+            menuH: buildMenuLayout.value.height,
+        }),
+        (curr, prev) => {
+            const over =
+                curr.dragging &&
+                curr.buildMode &&
+                curr.y > curr.menuY &&
+                curr.y < curr.menuY + curr.menuH;
+
+            // SharedValue aktualisieren
+            overMenuSV.value = over;
+
+            if (over !== prev?.over) {
+                runOnJS(setOverBuildMenu)(over);
+            }
+            return { over };
+        },
+        [translationY, isDragging, buildMode]
+    );
     // Inventar laden
     useEffect(() => {
         if (!userId) return;
@@ -247,58 +299,84 @@ export default function TowerScreen() {
                 translationX.value = e.absoluteX;
                 translationY.value = e.absoluteY;
             })
-            .onEnd(e => {
+            .onEnd((e) => {
                 'worklet';
                 let dropped = false;
+
                 const layout = towerLayout.value;
+                const totalH = floorCount.value * FLOOR_HEIGHT;
                 const relX = e.absoluteX - layout.x;
                 const relY = e.absoluteY - layout.y;
-                const totalH = floorCount.value * FLOOR_HEIGHT;
 
-                if (
+                // 1) Rückgabe-Check: Über Baumenü abgelegt?
+                if (buildMode && overMenuSV.value) {
+                    runOnJS(onReturnToInventory)(draggingItem!);
+
+                    // sofortiges Zurück auf Ursprungsposition
+                    translationX.value = initialOrigin.value.x + offset.value.x;
+                    translationY.value = initialOrigin.value.y + offset.value.y;
+
+                    runOnJS(setDraggingItem)(null);
+                    runOnJS(setHoverPos)(null);
+                    isDragging.value = false;
+                    return;
+                }
+
+                // 2) liegt Drop innerhalb Turm?
+                const inside =
                     relX >= 0 && relX <= layout.width &&
-                    relY >= 0 && relY <= totalH
-                ) {
-                    const floorIdx = Math.floor(relY / FLOOR_HEIGHT);
-                    const cellW = layout.width / 10, cellH = FLOOR_HEIGHT / 10;
-                    const innerY = relY - floorIdx * FLOOR_HEIGHT;
-                    const cellX = Math.floor(relX / cellW), cellY = Math.floor(innerY / cellH);
+                    relY >= 0 && relY < totalH; // < totalH, nicht <=
 
-                    const occ = occupied.value[floorIdx];
-                    let free = true;
-                    for (let dy = 0; dy < h && free; dy++) {
-                        for (let dx = 0; dx < w; dx++) {
-                            if (occ[cellY + dy][cellX + dx]) {
-                                free = false; break;
+                if (inside) {
+                    const floorIdx = Math.floor(relY / FLOOR_HEIGHT);
+                    // Safety-Check
+                    if (floorIdx >= 0 && floorIdx < occupied.value.length) {
+                        const cellW = layout.width / 10;
+                        const cellH = FLOOR_HEIGHT / 10;
+                        const innerY = relY - floorIdx * FLOOR_HEIGHT;
+                        const cellX = Math.floor(relX / cellW);
+                        const cellY = Math.floor(innerY / cellH);
+
+                        // Platzierungsbereich validieren
+                        if (
+                            cellX >= 0 &&
+                            cellX + w <= 10 &&
+                            cellY >= 0 &&
+                            cellY + h <= 10
+                        ) {
+                            const occ = occupied.value[floorIdx];
+                            let free = true;
+                            for (let dy = 0; dy < h && free; dy++) {
+                                for (let dx = 0; dx < w; dx++) {
+                                    if (occ[cellY + dy][cellX + dx]) {
+                                        free = false;
+                                        break;
+                                    }
+                                }
+                            }
+                            // 3) Platzieren, wenn frei
+                            if (free) {
+                                dropped = true;
+                                translationX.value = layout.x + cellX * cellW + offset.value.x;
+                                translationY.value = layout.y + floorIdx * FLOOR_HEIGHT + cellY * cellH + offset.value.y;
+                                runOnJS(onPlace)(floorIdx, cellX, cellY);
                             }
                         }
                     }
-
-                    if (free) {
-                        dropped = true;
-                        const finalX = layout.x + cellX * cellW;
-                        const finalY = layout.y + floorIdx * FLOOR_HEIGHT + cellY * cellH;
-                        translationX.value = withSpring(finalX + offset.value.x);
-                        translationY.value = withSpring(
-                            finalY + offset.value.y,
-                            undefined,
-                            () => runOnJS(onPlace)(floorIdx, cellX, cellY)
-                        );
-                    }
                 }
 
+                // 4) Rücksetzen, wenn nicht gedropped
                 if (!dropped) {
-                    translationX.value = withSpring(
-                        initialOrigin.value.x + offset.value.x,
-                        undefined,
-                        () => runOnJS(setDraggingItem)(null)
-                    );
-                    translationY.value = withSpring(initialOrigin.value.y + offset.value.y);
+                    translationX.value = initialOrigin.value.x + offset.value.x;
+                    translationY.value = initialOrigin.value.y + offset.value.y;
+                    runOnJS(setDraggingItem)(null);
                     runOnJS(setHoverPos)(null);
                 }
 
                 isDragging.value = false;
             });
+
+
 
         return Gesture.Simultaneous(longPress, pan);
     };
@@ -372,52 +450,80 @@ export default function TowerScreen() {
                 translationX.value = e.absoluteX;
                 translationY.value = e.absoluteY;
             })
-            .onEnd(e => {
+            .onEnd((e) => {
                 'worklet';
+                let dropped = false;
+
                 const layout = towerLayout.value;
+                const totalH = floorCount.value * FLOOR_HEIGHT;
                 const relX = e.absoluteX - layout.x;
                 const relY = e.absoluteY - layout.y;
-                const floorIdx = Math.floor(relY / FLOOR_HEIGHT);
-                const cellW = layout.width / 10;
-                const cellH = FLOOR_HEIGHT / 10;
-                const innerY = relY - floorIdx * FLOOR_HEIGHT;
-                const cellX = Math.floor(relX / cellW);
-                const cellY = Math.floor(innerY / cellH);
 
-                // Prüfen, ob Platz frei
-                const occ = occupied.value[floorIdx];
-                let free = true;
-                for (let dy = 0; dy < h && free; dy++) {
-                    for (let dx = 0; dx < w; dx++) {
-                        if (occ[cellY + dy][cellX + dx]) {
-                            free = false;
-                            break;
+                // 1) Rückgabe ins Inventar?
+                if (buildMode && overMenuSV.value) {
+                    runOnJS(onReturnToInventory)(pi);
+
+                    translationX.value = initialOrigin.value.x + offset.value.x;
+                    translationY.value = initialOrigin.value.y + offset.value.y;
+                    runOnJS(setDraggingItem)(null);
+                    runOnJS(setHoverPos)(null);
+                    isDragging.value = false;
+                    return;
+                }
+
+                // 2) Drop innerhalb Turm?
+                const inside =
+                    relX >= 0 && relX <= layout.width &&
+                    relY >= 0 && relY < totalH;
+
+                if (inside) {
+                    const floorIdx = Math.floor(relY / FLOOR_HEIGHT);
+                    if (floorIdx >= 0 && floorIdx < occupied.value.length) {
+                        const cellW = layout.width / 10;
+                        const cellH = FLOOR_HEIGHT / 10;
+                        const innerY = relY - floorIdx * FLOOR_HEIGHT;
+                        const cellX = Math.floor(relX / cellW);
+                        const cellY = Math.floor(innerY / cellH);
+
+                        if (
+                            cellX >= 0 &&
+                            cellX + w <= 10 &&
+                            cellY >= 0 &&
+                            cellY + h <= 10
+                        ) {
+                            const occ = occupied.value[floorIdx];
+                            let free = true;
+                            for (let dy = 0; dy < h && free; dy++) {
+                                for (let dx = 0; dx < w; dx++) {
+                                    if (occ[cellY + dy][cellX + dx]) {
+                                        free = false;
+                                        break;
+                                    }
+                                }
+                            }
+                            // 3) Neu platzieren
+                            if (free) {
+                                dropped = true;
+                                runOnJS(removePlaced)(pi.id);
+                                runOnJS(onPlace)(floorIdx, cellX, cellY);
+                                translationX.value = layout.x + cellX * cellW + offset.value.x;
+                                translationY.value = layout.y + floorIdx * FLOOR_HEIGHT + cellY * cellH + offset.value.y;
+                            }
                         }
                     }
                 }
 
-                if (free) {
-                    // erst hier tatsächlich entfernen und neu platzieren
-                    runOnJS(removePlaced)(pi.id);
-                    runOnJS(onPlace)(floorIdx, cellX, cellY);
-
-                    const finalX = layout.x + cellX * cellW;
-                    const finalY = layout.y + floorIdx * FLOOR_HEIGHT + cellY * cellH;
-                    translationX.value = withSpring(finalX + offset.value.x);
-                    translationY.value = withSpring(finalY + offset.value.y);
-                } else {
-                    // Abbruch: zurück zur Ursprungsposition
-                    translationX.value = withSpring(
-                        initialOrigin.value.x + offset.value.x,
-                        undefined,
-                        () => runOnJS(setDraggingItem)(null)
-                    );
-                    translationY.value = withSpring(initialOrigin.value.y + offset.value.y);
+                // 4) Zurück auf Ursprung, wenn nicht platziert
+                if (!dropped) {
+                    translationX.value = initialOrigin.value.x + offset.value.x;
+                    translationY.value = initialOrigin.value.y + offset.value.y;
+                    runOnJS(setDraggingItem)(null);
+                    runOnJS(setHoverPos)(null);
                 }
 
-                runOnJS(setHoverPos)(null);
                 isDragging.value = false;
             });
+
 
         return Gesture.Simultaneous(longPress, pan);
     };
@@ -533,7 +639,19 @@ export default function TowerScreen() {
                 }
             />
 
-            {buildMode && <BuildMenu items={inventory} onCreateGesture={createGestureForItem} />}
+            {buildMode &&  <BuildMenu
+                ref={buildMenuRef}
+                items={inventory}
+                onCreateGesture={createGestureForItem}
+                returnZoneActive={overBuildMenu}
+                onMenuLayout={() => {
+                    // messen, sobald das Menü (wieder) layoutet wird
+                    buildMenuRef.current?.measureInWindow((x, y, width, height) => {
+                        buildMenuLayout.value = { y, height };
+                    });
+                }}
+            />
+            }
 
             {draggingItem && (
                 <Animated.View style={dragStyle}>
@@ -547,6 +665,12 @@ export default function TowerScreen() {
 }
 
 const styles = StyleSheet.create({
+    menuWrapper: {
+        position: 'absolute',
+        bottom: 0,
+        width: Dimensions.get('window').width,
+        height: Dimensions.get('window').height * 0.25,
+    },
     topRow: {
         width: '100%',
         flexDirection: 'row',
