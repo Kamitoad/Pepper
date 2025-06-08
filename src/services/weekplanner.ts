@@ -16,7 +16,7 @@ export type unifiedEvent = {
   title: string;
   start: Date;
   end?: Date;
-  source: 'task' | 'habit' | 'calendar';
+  source: 'task' | 'habit' | 'calendar' | 'google';
   raw?: {
     todoId?: number;
     dueDate?: string;
