@@ -32,14 +32,21 @@ import Animated, {
     runOnJS,
 } from 'react-native-reanimated';
 
+// einmalige Erstellung
+const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
+
 type PlacedItem = InventoryItemType & {
     floorId: string;
     pos_x: number;
     pos_y: number;
 };
 
-// 1) AnimatedScrollView einmalig erzeugen
-const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
+// für Hover-Position
+type HoverPosition = {
+    floorIdx: number;
+    cellX: number;
+    cellY: number;
+} | null;
 
 export default function TowerScreen() {
     const router = useRouter();
@@ -50,14 +57,10 @@ export default function TowerScreen() {
     const { session } = useAuth();
     const userId = session?.user.id;
 
-    // Tower-Daten
     const { tower, floors, loading, error } = useTowerData(towerId, userId);
     const displayedFloors = useMemo(() => [...floors].reverse(), [floors]);
 
-    // Build-Mode
     const [buildMode, setBuildMode] = useState(false);
-
-    // Inventory
     const [inventory, setInventory] = useState<InventoryItemType[]>([]);
     const [invLoading, setInvLoading] = useState(true);
     const [invError, setInvError] = useState<string | null>(null);
@@ -68,13 +71,13 @@ export default function TowerScreen() {
             setInvLoading(false);
             return;
         }
-        const fetchInventory = async () => {
+        (async () => {
             setInvLoading(true);
             const { data, error: fetchError } = await supabase
                 .from<InventoryItemType>('inventory')
-                .select(
-                    `id, furniture_id, furniture_templates ( name, position_type, width, height )`
-                )
+                .select(`id, furniture_id, furniture_templates (
+          name, position_type, width, height
+        )`)
                 .eq('profile_id', userId);
             if (fetchError) {
                 setInvError(fetchError.message);
@@ -83,14 +86,15 @@ export default function TowerScreen() {
                 setInventory(data || []);
             }
             setInvLoading(false);
-        };
-        fetchInventory();
+        })();
     }, [userId]);
 
-    // --- Drag & Drop State ---
+    // Drag & Drop State
     const [draggingItem, setDraggingItem] = useState<InventoryItemType | null>(null);
     const [dragSize, setDragSize] = useState({ width: 0, height: 0 });
     const [placedItems, setPlacedItems] = useState<PlacedItem[]>([]);
+    // neu: Hover-Position
+    const [hoverPos, setHoverPos] = useState<HoverPosition>(null);
 
     // Shared Values
     const offset = useSharedValue({ x: 0, y: 0 });
@@ -99,11 +103,9 @@ export default function TowerScreen() {
     const translationY = useSharedValue(0);
     const towerLayoutShared = useSharedValue({ x: 0, y: 0, width: 0, height: 0 });
     const floorCountShared = useSharedValue(0);
-
-    // Flag: LongPress getriggert?
     const isDragging = useSharedValue(false);
 
-    // Scroll-Offset tracken
+    // Scroll-Offset
     const scrollOffsetY = useSharedValue(0);
     const scrollHandler = useAnimatedScrollHandler({
         onScroll: (e) => {
@@ -111,28 +113,24 @@ export default function TowerScreen() {
         },
     });
 
-    // Ref zum inneren Container
     const towerRef = useRef<View>(null);
 
-    // Anzahl der Etagen aktualisieren
     useEffect(() => {
         floorCountShared.value = displayedFloors.length;
     }, [displayedFloors.length]);
 
-    // JS-Callback zum Platzieren
     const onPlace = (floorIdx: number, cellX: number, cellY: number) => {
         const item = draggingItem!;
         const floor = displayedFloors[floorIdx];
-
         setInventory((prev) => prev.filter((i) => i.id !== item.id));
         setPlacedItems((prev) => [
             ...prev,
             { ...item, floorId: floor.id, pos_x: cellX, pos_y: cellY },
         ]);
         setDraggingItem(null);
+        setHoverPos(null);       // Hover nach Drop zurücksetzen
     };
 
-    // Gesture-Factory
     const createGestureForItem = (item: InventoryItemType) => {
         const unitW = item.furniture_templates.width;
         const unitH = item.furniture_templates.height;
@@ -147,9 +145,11 @@ export default function TowerScreen() {
                 const cellH = FLOOR_HEIGHT / 10;
                 runOnJS(setDragSize)({ width: unitW * cellW, height: unitH * cellH });
                 runOnJS(setDraggingItem)(item);
-
                 offset.value = { x: e.x, y: e.y };
-                initialOrigin.value = { x: e.absoluteX - e.x, y: e.absoluteY - e.y };
+                initialOrigin.value = {
+                    x: e.absoluteX - e.x,
+                    y: e.absoluteY - e.y,
+                };
                 translationX.value = e.absoluteX;
                 translationY.value = e.absoluteY;
             });
@@ -158,6 +158,38 @@ export default function TowerScreen() {
             .onUpdate((e) => {
                 'worklet';
                 if (!isDragging.value) return;
+                const layout = towerLayoutShared.value;
+                const relX = e.absoluteX - layout.x;
+                const relY = e.absoluteY + scrollOffsetY.value - layout.y;
+                const totalH = floorCountShared.value * FLOOR_HEIGHT;
+
+                // berechnen und setzen von hoverPos
+                if (
+                    relX >= 0 && relX <= layout.width &&
+                    relY >= 0 && relY <= totalH
+                ) {
+                    const floorIdx = Math.floor(relY / FLOOR_HEIGHT);
+                    const cellW = layout.width / 10;
+                    const innerY = relY - floorIdx * FLOOR_HEIGHT;
+                    const cellH = FLOOR_HEIGHT / 10;
+                    const cellX = Math.floor(relX / cellW);
+                    const cellY = Math.floor(innerY / cellH);
+
+                    if (
+                        cellX >= 0 &&
+                        cellX + unitW <= 10 &&
+                        cellY >= 0 &&
+                        cellY + unitH <= 10
+                    ) {
+                        // gültige Hover-Zelle
+                        runOnJS(setHoverPos)({ floorIdx, cellX, cellY });
+                    } else {
+                        runOnJS(setHoverPos)(null);
+                    }
+                } else {
+                    runOnJS(setHoverPos)(null);
+                }
+
                 translationX.value = e.absoluteX;
                 translationY.value = e.absoluteY;
             })
@@ -170,7 +202,10 @@ export default function TowerScreen() {
                 const totalH = floorCountShared.value * FLOOR_HEIGHT;
                 let dropped = false;
 
-                if (relX >= 0 && relX <= layout.width && relY >= 0 && relY <= totalH) {
+                if (
+                    relX >= 0 && relX <= layout.width &&
+                    relY >= 0 && relY <= totalH
+                ) {
                     const floorIdx = Math.floor(relY / FLOOR_HEIGHT);
                     const cellW = layout.width / 10;
                     const innerY = relY - floorIdx * FLOOR_HEIGHT;
@@ -189,10 +224,11 @@ export default function TowerScreen() {
                         const finalY =
                             layout.y + floorIdx * FLOOR_HEIGHT + cellY * cellH;
 
-                        translationX.value = withSpring(finalX + offset.value.x);
+                        translationX.value = withSpring(
+                            finalX + offset.value.x
+                        );
                         translationY.value = withSpring(
-                            finalY + offset.value.y - scrollOffsetY.value
-                            ,
+                            finalY + offset.value.y - scrollOffsetY.value,
                             undefined,
                             () => runOnJS(onPlace)(floorIdx, cellX, cellY)
                         );
@@ -211,12 +247,12 @@ export default function TowerScreen() {
                 }
 
                 isDragging.value = false;
+                runOnJS(setHoverPos)(null);  // Hover nach Ende löschen
             });
 
         return Gesture.Simultaneous(longPress, pan);
     };
 
-    // Drag-Preview Style
     const dragStyle = useAnimatedStyle(() => ({
         position: 'absolute',
         left: translationX.value - offset.value.x,
@@ -226,7 +262,6 @@ export default function TowerScreen() {
         zIndex: 1000,
     }));
 
-    // Loading / Error Handling
     if (loading || invLoading) {
         return (
             <View style={gameStyles.center}>
@@ -251,15 +286,12 @@ export default function TowerScreen() {
         );
     }
 
-    // 2) Kein Root-GestureDetector mehr, damit ScrollView nicht remountet
     return (
         <View style={[gameStyles.container, buildMode && styles.buildBorder]}>
-            {/* Währung */}
             <View style={styles.topRow}>
                 <CurrencyDisplay currencyId={Number(currencyId)} />
             </View>
 
-            {/* Scroll & Grid-Messung */}
             <AnimatedScrollView
                 style={gameStyles.scroll}
                 contentContainerStyle={gameStyles.contentContainer}
@@ -276,7 +308,7 @@ export default function TowerScreen() {
                     }}
                     style={[gameStyles.towerContainer, { width: TOWER_WIDTH }]}
                 >
-                    {displayedFloors.map((fl) => (
+                    {displayedFloors.map((fl, idx) => (
                         <Floor
                             key={fl.id}
                             floor={fl}
@@ -284,6 +316,13 @@ export default function TowerScreen() {
                             height={FLOOR_HEIGHT}
                             buildMode={buildMode}
                             placedItems={placedItems.filter((pi) => pi.floorId === fl.id)}
+                            // neu:
+                            hoverPos={hoverPos && hoverPos.floorIdx === idx ? hoverPos : null}
+                            hoverSize={draggingItem ? {
+                                w: draggingItem.furniture_templates.width,
+                                h: draggingItem.furniture_templates.height
+                            } : null}
+                            onCreateGesture={createGestureForItem}
                         />
                     ))}
                     <View
@@ -297,14 +336,12 @@ export default function TowerScreen() {
                 </View>
             </AnimatedScrollView>
 
-            {/* Build-Mode Toggle */}
             <FAB
                 icon={buildMode ? 'eye-outline' : 'hammer'}
                 style={[styles.buildModeFab, { bottom: '18%' }]}
-                onPress={() => setBuildMode((prev) => !prev)}
+                onPress={() => setBuildMode((p) => !p)}
             />
 
-            {/* Kauf-FAB */}
             <FAB
                 icon="plus"
                 style={{ position: 'absolute', right: '4%', bottom: '11%' }}
@@ -316,24 +353,13 @@ export default function TowerScreen() {
                 }
             />
 
-            {/* Baumenü */}
             {buildMode && (
                 <BuildMenu items={inventory} onCreateGesture={createGestureForItem} />
             )}
 
-            {/* Drag-Preview */}
             {draggingItem && (
                 <Animated.View style={dragStyle}>
-                    <View
-                        style={{
-                            flex: 1,
-                            backgroundColor: 'rgba(255,0,0,0.2)',
-                            borderWidth: 1,
-                            borderColor: '#f00',
-                            justifyContent: 'center',
-                            alignItems: 'center',
-                        }}
-                    >
+                    <View style={styles.preview}>
                         <Text>{draggingItem.furniture_templates.name}</Text>
                     </View>
                 </Animated.View>
@@ -360,5 +386,13 @@ const styles = StyleSheet.create({
         position: 'absolute',
         right: '4%',
         zIndex: 3,
+    },
+    preview: {
+        flex: 1,
+        backgroundColor: 'rgba(255,0,0,0.2)',
+        borderWidth: 1,
+        borderColor: '#f00',
+        justifyContent: 'center',
+        alignItems: 'center',
     },
 });
