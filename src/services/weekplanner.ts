@@ -1,6 +1,6 @@
 import { OpenAI } from 'openai';
-import { unifiedEvent } from '../models/unifiedEvent';
 import { supabase } from '../utils/supabase';
+import { TextContentBlock } from 'openai/resources/beta/threads/messages';
 
 export type DayPlan = {
   title: string;
@@ -9,7 +9,25 @@ export type DayPlan = {
   duration: string;
   todoId?: number;
 };
+
 export type WeeklyPlan = Record<string, DayPlan[]>;
+
+export type unifiedEvent = {
+  title: string;
+  start: Date;
+  end?: Date;
+  source: 'task' | 'habit' | 'calendar';
+  raw?: {
+    todoId?: number;
+    dueDate?: string;
+    duration?: number;
+    priority?: string;
+    repeatType?: string;
+    interval?: number;
+    startDate?: string;
+    endDate?: string;
+  };
+};
 
 const openai = new OpenAI({
   apiKey:
@@ -99,14 +117,15 @@ export async function generateWeeklyPlan(
 
   console.log('Raw Assistant-Reply:', JSON.stringify(reply, null, 2));
 
-  const jsonBlk = reply.content.find(b => b.type === 'json');
-  let raw: any;
-  if (jsonBlk) {
-    raw = jsonBlk.json;
-  } else {
-    const txt = reply.content.find(b => b.type === 'text')!.text.value;
-    raw = JSON.parse(txt.trim());
+  const textBlock = reply.content.find(
+    (b): b is TextContentBlock => b.type === 'text',
+  );
+
+  if (!textBlock) {
+    throw new Error('Keine Text-Antwort erhalten.');
   }
+
+  const raw = JSON.parse(textBlock.text.value.trim());
 
   return Array.isArray(raw.schedule)
     ? scheduleArrayToPlan(raw.schedule)
@@ -194,10 +213,15 @@ export async function editWeeklyPlan(editPrompt: string): Promise<WeeklyPlan> {
     throw new Error('Keine Antwort erhalten.');
   }
 
-  const jsonBlk = reply.content.find(b => b.type === 'json');
-  const raw = jsonBlk
-    ? jsonBlk.json
-    : JSON.parse(reply.content.find(b => b.type === 'text')!.text.value.trim());
+  const textBlock = reply.content.find(
+    (b): b is TextContentBlock => b.type === 'text',
+  );
+
+  if (!textBlock) {
+    throw new Error('Keine Text-Antwort erhalten.');
+  }
+
+  const raw = JSON.parse(textBlock.text.value.trim());
 
   // 5) In WeeklyPlan umwandeln
   return Array.isArray(raw.schedule)

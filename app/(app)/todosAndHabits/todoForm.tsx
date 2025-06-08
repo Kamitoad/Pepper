@@ -27,6 +27,7 @@ import BackButton from '../../../src/components/Navigation/BackButton';
 import { Task } from '../../../src/models/Task';
 import { Habit } from '../../../src/models/Habit';
 import { supabase } from '../../../src/utils/supabase';
+import { NotificationTriggerInput } from 'expo-notifications';
 
 export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
 
@@ -115,32 +116,42 @@ export default function TodoForm() {
     const permissionGranted = await NotificationsService.requestPermissions();
     if (!permissionGranted) return;
 
-    let trigger: Notifications.NotificationTriggerInput | undefined;
+    let trigger;
 
     switch (type) {
       case 'none': {
         if (!date) return;
-        trigger = { type: 'date', date };
+        trigger = { type: 'date', date } as const;
         break;
       }
       case 'daily': {
         const d = date ?? new Date();
-        trigger = { hour: d.getHours(), minute: d.getMinutes(), repeats: true };
+        trigger = {
+          type: 'daily',
+          hour: d.getHours(),
+          minute: d.getMinutes(),
+          repeats: true,
+        } as const;
         break;
       }
       case 'weekly': {
         const w = date ?? new Date();
-        const weekday = ((w.getDay() + 6) % 7) + 1; // 1‑7 (Mo–So)
+        const weekday = ((w.getDay() + 6) % 7) + 1;
         trigger = {
+          type: 'calendar',
           weekday,
           hour: w.getHours(),
           minute: w.getMinutes(),
           repeats: true,
-        } as any;
+        } as const;
         break;
       }
       case 'monthly': {
-        trigger = { seconds: 30 * 24 * 60 * 60, repeats: true };
+        trigger = {
+          type: 'interval',
+          seconds: 30 * 24 * 60 * 60,
+          repeats: true,
+        } as const;
         break;
       }
     }

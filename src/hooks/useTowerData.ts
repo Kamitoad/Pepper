@@ -18,7 +18,7 @@ export function useTowerData(towerId?: string, userId?: string) {
       try {
         // 1) get Tower
         const { data: towerData, error: towerErr } = await supabase
-          .from<Tower>('towers')
+          .from('towers')
           .select('*')
           .eq('id', towerId)
           .single();
@@ -27,7 +27,7 @@ export function useTowerData(towerId?: string, userId?: string) {
 
         // 2) Get Floors and furniture templates
         const { data: floorsData, error: floorsErr } = await supabase
-          .from<FloorWithFurniture>('floors')
+          .from('floors')
           .select(
             `
             *,
