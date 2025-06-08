@@ -265,7 +265,10 @@ export default function Profile() {
                   />
                 )}
 
-                <CurrencyDisplay currencyId={1} style={{ alignItems: 'flex-start' }} />
+                <CurrencyDisplay
+                  currencyId={1}
+                  style={{ alignItems: 'flex-start' }}
+                />
               </View>
             </View>
             <SecondaryButton

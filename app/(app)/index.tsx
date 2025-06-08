@@ -37,7 +37,6 @@ export default function Index() {
     router.push('/nutritionPlanner/nutritionPlannerCreate');
   };
 
-
   return (
     <ImageBackground
       source={require('../../src/assets/bgLong.png')}

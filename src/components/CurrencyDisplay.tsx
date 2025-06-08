@@ -19,10 +19,10 @@ interface CurrencyDisplayProps {
 }
 
 export default function CurrencyDisplay({
-                                          currencyId = 1,
-                                          refreshTrigger = 0,
-                                          style,
-                                        }: CurrencyDisplayProps) {
+  currencyId = 1,
+  refreshTrigger = 0,
+  style,
+}: CurrencyDisplayProps) {
   // state for the current displayed amount
   const [amount, setAmount] = useState<number | null>(null);
   // state for the delta to show in the popup
@@ -46,15 +46,15 @@ export default function CurrencyDisplay({
 
   // Refetch currency amount whenever this screen regains focus
   useFocusEffect(
-      React.useCallback(() => {
-        let mounted = true;
-        getCurrency(currencyId).then(value => {
-          if (mounted) setAmount(value);
-        });
-        return () => {
-          mounted = false;
-        };
-      }, [currencyId])
+    React.useCallback(() => {
+      let mounted = true;
+      getCurrency(currencyId).then(value => {
+        if (mounted) setAmount(value);
+      });
+      return () => {
+        mounted = false;
+      };
+    }, [currencyId]),
   );
 
   // Respond to refreshTrigger: fetch new amount, calculate delta, animate
@@ -123,40 +123,34 @@ export default function CurrencyDisplay({
   const prefix = currencyId === 2 ? 'N:' : currencyId === 3 ? 'M:' : '';
 
   return (
-      <View style={[styles.container, style]}>
-        {/* "+X" popup positioned above the badge */}
-        {delta > 0 && (
-            <Animated.View
-                style={[
-                  styles.popup,
-                  {
-                    transform: [{ translateY: popupY }],
-                    opacity: popupOpacity,
-                  },
-                ]}
-            >
-              <Text style={styles.popupText}>+{delta}</Text>
-            </Animated.View>
-        )}
-
-        {/* currency badge with bounce animation */}
-        <Animated.View style={[styles.field, { transform: [{ scale }] }]}>
-          {showBitcoin && (
-              <Text style={[textStyles.secondaryButtonFont, styles.text]}>
-                ₿
-              </Text>
-          )}
-          <Text
-              style={[
-                textStyles.secondaryButtonFont,
-                styles.text,
-                styles.number,
-              ]}
-          >
-            {showBitcoin ? amount : `${prefix}${amount}`}
-          </Text>
+    <View style={[styles.container, style]}>
+      {/* "+X" popup positioned above the badge */}
+      {delta > 0 && (
+        <Animated.View
+          style={[
+            styles.popup,
+            {
+              transform: [{ translateY: popupY }],
+              opacity: popupOpacity,
+            },
+          ]}
+        >
+          <Text style={styles.popupText}>+{delta}</Text>
         </Animated.View>
-      </View>
+      )}
+
+      {/* currency badge with bounce animation */}
+      <Animated.View style={[styles.field, { transform: [{ scale }] }]}>
+        {showBitcoin && (
+          <Text style={[textStyles.secondaryButtonFont, styles.text]}>₿</Text>
+        )}
+        <Text
+          style={[textStyles.secondaryButtonFont, styles.text, styles.number]}
+        >
+          {showBitcoin ? amount : `${prefix}${amount}`}
+        </Text>
+      </Animated.View>
+    </View>
   );
 }
 

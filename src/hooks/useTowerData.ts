@@ -67,5 +67,5 @@ export function useTowerData(towerId?: string, userId?: string) {
     })();
   }, [towerId, userId]);
 
-    return { tower, floors, loading, error };
+  return { tower, floors, loading, error };
 }
