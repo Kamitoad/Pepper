@@ -1,20 +1,19 @@
 // src/screens/game/[towerId]/index.tsx
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
     View,
     Text,
     ActivityIndicator,
-    ScrollView,
     StyleSheet,
+    ScrollView,
 } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { FAB } from 'react-native-paper';
 import { useAuth } from '../../../src/services/Auth';
 import { useTowerData } from '../../../src/hooks/useTowerData';
-import BuildMenu from "../../../src/components/game/buildMenu";
-import {InventoryItemType} from "../../../src/components/game/dragContext";
-import { Floor} from "../../../src/components/game/floor";
+import BuildMenu, { InventoryItemType } from '../../../src/components/game/BuildMenu';
+import { Floor } from '../../../src/components/game/floor';
 import {
     gameStyles,
     TOWER_WIDTH,
@@ -23,6 +22,24 @@ import {
 } from '../../../src/styles/gameStyles';
 import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
 import { supabase } from '../../../src/utils/supabase';
+
+import { Gesture } from 'react-native-gesture-handler';
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    useAnimatedScrollHandler,
+    withSpring,
+    runOnJS,
+} from 'react-native-reanimated';
+
+type PlacedItem = InventoryItemType & {
+    floorId: string;
+    pos_x: number;
+    pos_y: number;
+};
+
+// 1) AnimatedScrollView einmalig erzeugen
+const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
 export default function TowerScreen() {
     const router = useRouter();
@@ -40,7 +57,7 @@ export default function TowerScreen() {
     // Build-Mode
     const [buildMode, setBuildMode] = useState(false);
 
-    // Inventory für das Baumenü
+    // Inventory
     const [inventory, setInventory] = useState<InventoryItemType[]>([]);
     const [invLoading, setInvLoading] = useState(true);
     const [invError, setInvError] = useState<string | null>(null);
@@ -70,6 +87,146 @@ export default function TowerScreen() {
         fetchInventory();
     }, [userId]);
 
+    // --- Drag & Drop State ---
+    const [draggingItem, setDraggingItem] = useState<InventoryItemType | null>(null);
+    const [dragSize, setDragSize] = useState({ width: 0, height: 0 });
+    const [placedItems, setPlacedItems] = useState<PlacedItem[]>([]);
+
+    // Shared Values
+    const offset = useSharedValue({ x: 0, y: 0 });
+    const initialOrigin = useSharedValue({ x: 0, y: 0 });
+    const translationX = useSharedValue(0);
+    const translationY = useSharedValue(0);
+    const towerLayoutShared = useSharedValue({ x: 0, y: 0, width: 0, height: 0 });
+    const floorCountShared = useSharedValue(0);
+
+    // Flag: LongPress getriggert?
+    const isDragging = useSharedValue(false);
+
+    // Scroll-Offset tracken
+    const scrollOffsetY = useSharedValue(0);
+    const scrollHandler = useAnimatedScrollHandler({
+        onScroll: (e) => {
+            scrollOffsetY.value = e.contentOffset.y;
+        },
+    });
+
+    // Ref zum inneren Container
+    const towerRef = useRef<View>(null);
+
+    // Anzahl der Etagen aktualisieren
+    useEffect(() => {
+        floorCountShared.value = displayedFloors.length;
+    }, [displayedFloors.length]);
+
+    // JS-Callback zum Platzieren
+    const onPlace = (floorIdx: number, cellX: number, cellY: number) => {
+        const item = draggingItem!;
+        const floor = displayedFloors[floorIdx];
+
+        setInventory((prev) => prev.filter((i) => i.id !== item.id));
+        setPlacedItems((prev) => [
+            ...prev,
+            { ...item, floorId: floor.id, pos_x: cellX, pos_y: cellY },
+        ]);
+        setDraggingItem(null);
+    };
+
+    // Gesture-Factory
+    const createGestureForItem = (item: InventoryItemType) => {
+        const unitW = item.furniture_templates.width;
+        const unitH = item.furniture_templates.height;
+
+        const longPress = Gesture.LongPress()
+            .minDuration(200)
+            .onStart((e) => {
+                'worklet';
+                isDragging.value = true;
+                const layout = towerLayoutShared.value;
+                const cellW = layout.width / 10;
+                const cellH = FLOOR_HEIGHT / 10;
+                runOnJS(setDragSize)({ width: unitW * cellW, height: unitH * cellH });
+                runOnJS(setDraggingItem)(item);
+
+                offset.value = { x: e.x, y: e.y };
+                initialOrigin.value = { x: e.absoluteX - e.x, y: e.absoluteY - e.y };
+                translationX.value = e.absoluteX;
+                translationY.value = e.absoluteY;
+            });
+
+        const pan = Gesture.Pan()
+            .onUpdate((e) => {
+                'worklet';
+                if (!isDragging.value) return;
+                translationX.value = e.absoluteX;
+                translationY.value = e.absoluteY;
+            })
+            .onEnd((e) => {
+                'worklet';
+                if (!isDragging.value) return;
+                const layout = towerLayoutShared.value;
+                const relX = e.absoluteX - layout.x;
+                const relY = e.absoluteY + scrollOffsetY.value - layout.y;
+                const totalH = floorCountShared.value * FLOOR_HEIGHT;
+                let dropped = false;
+
+                if (relX >= 0 && relX <= layout.width && relY >= 0 && relY <= totalH) {
+                    const floorIdx = Math.floor(relY / FLOOR_HEIGHT);
+                    const cellW = layout.width / 10;
+                    const innerY = relY - floorIdx * FLOOR_HEIGHT;
+                    const cellH = FLOOR_HEIGHT / 10;
+                    const cellX = Math.floor(relX / cellW);
+                    const cellY = Math.floor(innerY / cellH);
+
+                    if (
+                        cellX >= 0 &&
+                        cellX + unitW <= 10 &&
+                        cellY >= 0 &&
+                        cellY + unitH <= 10
+                    ) {
+                        dropped = true;
+                        const finalX = layout.x + cellX * cellW;
+                        const finalY =
+                            layout.y + floorIdx * FLOOR_HEIGHT + cellY * cellH;
+
+                        translationX.value = withSpring(finalX + offset.value.x);
+                        translationY.value = withSpring(
+                            finalY + offset.value.y - scrollOffsetY.value
+                            ,
+                            undefined,
+                            () => runOnJS(onPlace)(floorIdx, cellX, cellY)
+                        );
+                    }
+                }
+
+                if (!dropped) {
+                    translationX.value = withSpring(
+                        initialOrigin.value.x + offset.value.x,
+                        undefined,
+                        () => runOnJS(setDraggingItem)(null)
+                    );
+                    translationY.value = withSpring(
+                        initialOrigin.value.y + offset.value.y
+                    );
+                }
+
+                isDragging.value = false;
+            });
+
+        return Gesture.Simultaneous(longPress, pan);
+    };
+
+    // Drag-Preview Style
+    const dragStyle = useAnimatedStyle(() => ({
+        position: 'absolute',
+        left: translationX.value - offset.value.x,
+        top: translationY.value - offset.value.y,
+        width: dragSize.width,
+        height: dragSize.height,
+        zIndex: 1000,
+    }));
+
+    // Loading / Error Handling
     if (loading || invLoading) {
         return (
             <View style={gameStyles.center}>
@@ -94,9 +251,7 @@ export default function TowerScreen() {
         );
     }
 
-    const bottomPercent = '11%';
-    const buildFabBottom = '18%';
-
+    // 2) Kein Root-GestureDetector mehr, damit ScrollView nicht remountet
     return (
         <View style={[gameStyles.container, buildMode && styles.buildBorder]}>
             {/* Währung */}
@@ -104,19 +259,31 @@ export default function TowerScreen() {
                 <CurrencyDisplay currencyId={Number(currencyId)} />
             </View>
 
-            {/* Turmansicht */}
-            <ScrollView
+            {/* Scroll & Grid-Messung */}
+            <AnimatedScrollView
                 style={gameStyles.scroll}
                 contentContainerStyle={gameStyles.contentContainer}
                 showsVerticalScrollIndicator={false}
+                onScroll={scrollHandler}
+                scrollEventThrottle={16}
             >
-                <View style={[gameStyles.towerContainer, { width: TOWER_WIDTH }]}>
+                <View
+                    ref={towerRef}
+                    onLayout={() => {
+                        towerRef.current?.measureInWindow((x, y, width, height) => {
+                            towerLayoutShared.value = { x, y, width, height };
+                        });
+                    }}
+                    style={[gameStyles.towerContainer, { width: TOWER_WIDTH }]}
+                >
                     {displayedFloors.map((fl) => (
                         <Floor
                             key={fl.id}
                             floor={fl}
                             width={TOWER_WIDTH}
                             height={FLOOR_HEIGHT}
+                            buildMode={buildMode}
+                            placedItems={placedItems.filter((pi) => pi.floorId === fl.id)}
                         />
                     ))}
                     <View
@@ -128,19 +295,19 @@ export default function TowerScreen() {
                         <Text style={gameStyles.groundText}>🌍 Boden</Text>
                     </View>
                 </View>
-            </ScrollView>
+            </AnimatedScrollView>
 
             {/* Build-Mode Toggle */}
             <FAB
                 icon={buildMode ? 'eye-outline' : 'hammer'}
-                style={[styles.buildModeFab, { bottom: buildFabBottom }]}
+                style={[styles.buildModeFab, { bottom: '18%' }]}
                 onPress={() => setBuildMode((prev) => !prev)}
             />
 
-            {/* KAUF-FAB */}
+            {/* Kauf-FAB */}
             <FAB
                 icon="plus"
-                style={{ position: 'absolute', right: '4%', bottom: bottomPercent }}
+                style={{ position: 'absolute', right: '4%', bottom: '11%' }}
                 onPress={() =>
                     router.push({
                         pathname: '/game/buyMenu',
@@ -149,8 +316,28 @@ export default function TowerScreen() {
                 }
             />
 
-            {/* Baumenü nur im Build-Mode */}
-            {buildMode && <BuildMenu items={inventory} />}
+            {/* Baumenü */}
+            {buildMode && (
+                <BuildMenu items={inventory} onCreateGesture={createGestureForItem} />
+            )}
+
+            {/* Drag-Preview */}
+            {draggingItem && (
+                <Animated.View style={dragStyle}>
+                    <View
+                        style={{
+                            flex: 1,
+                            backgroundColor: 'rgba(255,0,0,0.2)',
+                            borderWidth: 1,
+                            borderColor: '#f00',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                        }}
+                    >
+                        <Text>{draggingItem.furniture_templates.name}</Text>
+                    </View>
+                </Animated.View>
+            )}
         </View>
     );
 }

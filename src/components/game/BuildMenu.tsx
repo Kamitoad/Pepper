@@ -8,7 +8,9 @@ import {
     Dimensions,
     FlatList,
 } from 'react-native';
+import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 
+/** Möbel‐Item aus dem Inventar */
 export type InventoryItemType = {
     id: string;
     furniture_id: string;
@@ -20,11 +22,17 @@ export type InventoryItemType = {
     };
 };
 
-type Props = {
+/** Props für das Baumenü */
+export type BuildMenuProps = {
     items: InventoryItemType[];
+    /** Factory, die für ein Item den GestureHandler liefert */
+    onCreateGesture: (item: InventoryItemType) => Gesture;
 };
 
-export default function BuildMenu({ items }: Props) {
+export default function BuildMenu({
+                                      items,
+                                      onCreateGesture,
+                                  }: BuildMenuProps) {
     if (items.length === 0) {
         return (
             <View style={styles.container}>
@@ -38,22 +46,26 @@ export default function BuildMenu({ items }: Props) {
             <Text style={styles.title}>Baumenü</Text>
             <FlatList
                 data={items}
-                keyExtractor={(item) => item.id}
+                keyExtractor={item => item.id}
                 contentContainerStyle={styles.listContent}
-                renderItem={({ item }) => (
-                    <View style={styles.itemContainer}>
-                        <Text style={styles.itemText}>
-                            {item.furniture_templates.name}
-                        </Text>
-                    </View>
-                )}
+                renderItem={({ item }) => {
+                    const gesture = onCreateGesture(item);
+                    return (
+                        <GestureDetector gesture={gesture}>
+                            <View style={styles.itemContainer}>
+                                <Text style={styles.itemText}>
+                                    {item.furniture_templates.name}
+                                </Text>
+                            </View>
+                        </GestureDetector>
+                    );
+                }}
             />
         </View>
     );
 }
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } =
-    Dimensions.get('window');
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 const styles = StyleSheet.create({
     container: {
