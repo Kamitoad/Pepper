@@ -6,7 +6,7 @@ import {
     Text,
     StyleSheet,
     Dimensions,
-    FlatList,
+    ScrollView,
 } from 'react-native';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 
@@ -17,8 +17,8 @@ export type InventoryItemType = {
     furniture_templates: {
         name: string;
         position_type: 'floor' | 'wall' | 'ceiling';
-        width: number;
-        height: number;
+        width: number;   // Breite in Zellen
+        height: number;  // Höhe in Zellen
     };
 };
 
@@ -28,6 +28,11 @@ export type BuildMenuProps = {
     /** Factory, die für ein Item den GestureHandler liefert */
     onCreateGesture: (item: InventoryItemType) => Gesture;
 };
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+
+// Zoomfaktor für Icon-Maßstab: 20px pro Zelle
+const ICON_CELL_SIZE = 20;
 
 export default function BuildMenu({
                                       items,
@@ -44,39 +49,45 @@ export default function BuildMenu({
     return (
         <View style={styles.container}>
             <Text style={styles.title}>Baumenü</Text>
-            <FlatList
-                data={items}
-                keyExtractor={item => item.id}
-                contentContainerStyle={styles.listContent}
-                renderItem={({ item }) => {
+            <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.scrollContent}
+            >
+                {items.map(item => {
                     const gesture = onCreateGesture(item);
+                    const w = item.furniture_templates.width * ICON_CELL_SIZE;
+                    const h = item.furniture_templates.height * ICON_CELL_SIZE;
                     return (
-                        <GestureDetector gesture={gesture}>
-                            <View style={styles.itemContainer}>
-                                <Text style={styles.itemText}>
+                        <GestureDetector key={item.id} gesture={gesture}>
+                            <View style={styles.itemWrapper}>
+                                <View style={[styles.iconPlaceholder, { width: w, height: h }]}>
+                                    <Text style={styles.iconText}>
+                                        {/* Placeholder: Maße */}
+                                        {`${item.furniture_templates.width}×${item.furniture_templates.height}`}
+                                    </Text>
+                                </View>
+                                <Text style={styles.itemLabel} numberOfLines={1}>
                                     {item.furniture_templates.name}
                                 </Text>
                             </View>
                         </GestureDetector>
                     );
-                }}
-            />
+                })}
+            </ScrollView>
         </View>
     );
 }
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 const styles = StyleSheet.create({
     container: {
         position: 'absolute',
         bottom: 0,
         width: SCREEN_WIDTH,
-        height: SCREEN_HEIGHT * 0.2,
+        height: SCREEN_HEIGHT * 0.25,  // etwas mehr Platz für Icons+Label
         backgroundColor: '#fff',
         borderTopWidth: 1,
         borderColor: '#ccc',
-        paddingHorizontal: 12,
         paddingTop: 8,
         zIndex: 2,
     },
@@ -84,24 +95,40 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: '600',
         color: '#333',
-        marginBottom: 8,
+        marginLeft: 12,
+        marginBottom: 6,
+    },
+    scrollContent: {
+        paddingHorizontal: 12,
+        alignItems: 'flex-start',
+    },
+    itemWrapper: {
+        width: 80,              // Maximalbreite pro Item inkl. Label
+        alignItems: 'center',
+        marginRight: 12,
+    },
+    iconPlaceholder: {
+        backgroundColor: '#eee',
+        borderWidth: 1,
+        borderColor: '#bbb',
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: 4,
+    },
+    iconText: {
+        fontSize: 10,
+        color: '#666',
+    },
+    itemLabel: {
+        marginTop: 4,
+        fontSize: 12,
+        color: '#333',
+        textAlign: 'center',
     },
     emptyText: {
         color: '#555',
         fontSize: 14,
-    },
-    listContent: {
-        paddingBottom: 8,
-    },
-    itemContainer: {
-        paddingVertical: 8,
-        paddingHorizontal: 12,
-        borderRadius: 4,
-        marginBottom: 6,
-        backgroundColor: '#eef',
-    },
-    itemText: {
-        fontSize: 16,
-        color: '#333',
+        textAlign: 'center',
+        marginTop: 16,
     },
 });
