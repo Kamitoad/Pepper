@@ -78,20 +78,27 @@ export default function ShoppingListsPage() {
   );
 
   const allList = aggregateIngredients(plan) ?? [];
-  const perRecipe = plan.map(r => ({
-    id: `r-${r.title}`,
-    title: r.title,
-    items: aggregateIngredients([r]) ?? [],
-  }));
 
   const { width } = Dimensions.get('window');
   const margin = 0.05 * width;
   const cardWidth = 0.9 * width;
 
   const cards = [
-    { id: 'user', title: 'Deine Einkaufsliste', items: userList ?? [] },
-    { id: 'all', title: 'Gesamte Einkaufsliste', items: allList },
-    ...perRecipe,
+    {
+      id: 'user',
+      title: 'Deine Einkaufsliste',
+      items: userList ?? [],
+      onClear: () => {
+        setUserList([]);
+        AsyncStorage.removeItem(INGREDIENT_DATA_KEY);
+        clearAll();
+      },
+    },
+    {
+      id: 'all',
+      title: 'Gesamte Einkaufsliste für alle 7 Tage',
+      items: allList,
+    },
   ];
 
   return (
@@ -119,15 +126,7 @@ export default function ShoppingListsPage() {
                 items={Array.isArray(item.items) ? item.items : []}
                 purchased={purchased}
                 toggle={toggle}
-                onClear={
-                  item.id === 'user'
-                    ? () => {
-                        setUserList([]);
-                        AsyncStorage.removeItem(INGREDIENT_DATA_KEY);
-                        clearAll();
-                      }
-                    : undefined
-                }
+                onClear={item.onClear}
               />
             </View>
           )}
