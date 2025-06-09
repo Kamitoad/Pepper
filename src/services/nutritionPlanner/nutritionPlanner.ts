@@ -10,6 +10,9 @@ const openai = new OpenAI({
 export async function generateMealPlan(
   questionnaire: Record<string, any>,
   userPrompt: string,
+  calories: number,
+  portions: number,
+  maxCookingTime: number,
 ): Promise<NutritionPlanItem[]> {
   console.log('Starting generateMealPlan…');
 
@@ -31,7 +34,13 @@ export async function generateMealPlan(
           'Questionnaire data:\n' +
           JSON.stringify(questionnaire, null, 0) +
           '\n\nUser prompt:\n' +
-          userPrompt,
+          userPrompt +
+          '\nAmount of Calories:' +
+          calories +
+          '\n\namount of portions:\n" ' +
+          portions +
+          '\n\nMaximum Cooking time:\n" ' +
+          maxCookingTime,
       },
     ],
   });
