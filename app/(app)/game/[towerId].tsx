@@ -101,14 +101,13 @@ export default function TowerScreen() {
         setLoadingItems(li => [...li, item.id]);
         try {
             const newInv = await removeToInventory(item);
-            // jetzt erst ins Inventory schieben
             setInventory(inv => [newInv, ...inv.filter(i => i.id !== item.id)]);
         } finally {
             setLoadingItems(li => li.filter(x => x !== item.id));
         }
     };
 
-    // Drag-&-Drop Hook
+
     const {
         draggingItem,
         hoverPos,
@@ -126,7 +125,6 @@ export default function TowerScreen() {
         handleReturn
     );
 
-    // Initial-Messung
     useEffect(() => {
         towerRef.current?.measureInWindow((x, y, w, h) => {
             towerLayout.value = { x, y, width: w, height: h };
@@ -191,10 +189,9 @@ export default function TowerScreen() {
                             try {
                                 const topLevel = floors[floors.length - 1]?.level ?? 0;
                                 await addFloor(topLevel + 1);
-                                // Scroll ein Stück nach oben, damit man die neue Etage sieht
                                 towerRef.current?.scrollTo({ y: 0, animated: true });
                             } catch (e) {
-                                alert(e.message);  // simple Fehlermeldung
+                                alert(e.message);
                             }
                         }}
                     />
