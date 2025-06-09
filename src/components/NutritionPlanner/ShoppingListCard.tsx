@@ -42,18 +42,21 @@ export default function ShoppingListCard({
   const { height } = Dimensions.get('window');
   const maxHeight = height * 0.7;
 
+  // Sort items alphabetically by name
+  const sortedItems = [...items].sort((a, b) => a.name.localeCompare(b.name));
+
   return (
     <PaperProvider theme={theme}>
       <Card style={styles.card}>
         <Card.Content>
           <Title style={styles.title}>{title}</Title>
-          {items.length === 0 ? (
+          {sortedItems.length === 0 ? (
             <Text style={styles.emptyMessage}>
               deine Einkaufsliste ist leer
             </Text>
           ) : (
             <ScrollView style={[styles.list, { maxHeight }]}>
-              {items.map(i => {
+              {sortedItems.map(i => {
                 const [[unit, reqAmount]] = Object.entries(i.quantities);
                 const boughtAmount = purchased[i.name]?.[unit] || 0;
                 const checked = boughtAmount >= reqAmount;
