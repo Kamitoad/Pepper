@@ -76,8 +76,6 @@ export default function Profile() {
   }, [avatarUrl]);
 
   const saveProfile = async () => {
-    setLoading(true);
-
     try {
       let uploadUri = avatarUrl;
 
