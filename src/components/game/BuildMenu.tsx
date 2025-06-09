@@ -1,4 +1,5 @@
 // src/components/game/BuildMenu.tsx
+
 import React, { forwardRef, useMemo } from 'react';
 import {
     View,
@@ -9,43 +10,37 @@ import {
 } from 'react-native';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { BuildMenuProps, InventoryItemType } from '../../models/BuildMenu';
 
-export type InventoryItemType = {
-    id: string;                      // eindeutige Inventory-ID
-    furniture_id: string;            // Template-ID
-    furniture_templates: {
-        name: string;
-        position_type: 'floor' | 'wall' | 'ceiling';
-        width: number;
-        height: number;
-    };
-};
-
-export type BuildMenuProps = {
-    items: InventoryItemType[];
-    onCreateGesture: (item: InventoryItemType) => typeof Gesture;
-    returnZoneActive?: boolean;
-    onMenuLayout?: () => void;
-};
-
+// Get screen dimensions for responsive styling
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+// Define a base cell size for icon placeholders
 const ICON_CELL_SIZE = 20;
 
+/**
+ * BuildMenu
+ *
+ * A bottom-docked panel that shows the user's inventory as draggable items.
+ * Identical items are grouped with a count badge.
+ * Supports an overlay when the return/drop zone is active.
+ */
 // eslint-disable-next-line react/display-name
 const BuildMenu = forwardRef<View, BuildMenuProps>(({
-                                                        items,
-                                                        onCreateGesture,
-                                                        returnZoneActive = false,
-                                                        onMenuLayout,
+                                                        items,               // full list of inventory items
+                                                        onCreateGesture,     // factory to create drag gestures for each item
+                                                        returnZoneActive = false, // whether the drop zone is highlighted
+                                                        onMenuLayout,        // callback for when the menu is laid out
                                                     }, ref) => {
-    // 1️ Items nach furniture_id gruppieren und zählen
+    // Group items by their template ID and count duplicates
     const grouped = useMemo(() => {
         const map: Record<string, { sample: InventoryItemType; count: number }> = {};
         items.forEach(item => {
             const key = item.furniture_id;
             if (!map[key]) {
+                // store one sample and initialize count
                 map[key] = { sample: item, count: 1 };
             } else {
+                // increment count for duplicates
                 map[key].count++;
             }
         });
@@ -53,7 +48,12 @@ const BuildMenu = forwardRef<View, BuildMenuProps>(({
     }, [items]);
 
     return (
-        <View ref={ref} onLayout={onMenuLayout} style={styles.container}>
+        <View
+            ref={ref}
+            onLayout={onMenuLayout}
+            style={styles.container}
+        >
+            { /* Overlay indicator when dropping back into inventory */ }
             {returnZoneActive && (
                 <View style={styles.overlay}>
                     <MaterialCommunityIcons
@@ -64,35 +64,50 @@ const BuildMenu = forwardRef<View, BuildMenuProps>(({
                 </View>
             )}
 
+            { /* If no items, show empty state */ }
             {grouped.length === 0 ? (
-                <Text style={styles.emptyText}>Dein Inventar ist leer.</Text>
+                <Text style={styles.emptyText}>
+                    Your inventory is empty.
+                </Text>
             ) : (
                 <>
-                    <Text style={styles.title}>Baumenü</Text>
+                    { /* Title of the build menu */ }
+                    <Text style={styles.title}>Build Menu</Text>
                     <ScrollView
                         horizontal
                         showsHorizontalScrollIndicator={false}
                         contentContainerStyle={styles.scrollContent}
                     >
+                        { /* Render each group as one draggable icon */ }
                         {grouped.map(({ sample, count }) => {
+                            // create a drag gesture for this sample item
                             const gesture = onCreateGesture(sample);
+                            // calculate placeholder size based on template dimensions
                             const w = sample.furniture_templates.width * ICON_CELL_SIZE;
                             const h = sample.furniture_templates.height * ICON_CELL_SIZE;
+
                             return (
-                                <GestureDetector key={sample.furniture_id} gesture={gesture}>
+                                <GestureDetector
+                                    key={sample.furniture_id}
+                                    gesture={gesture}
+                                >
                                     <View style={styles.itemWrapper}>
+                                        { /* Icon placeholder sized to item dimensions */ }
                                         <View style={[styles.iconPlaceholder, { width: w, height: h }]}>
                                             <Text style={styles.iconText}>
                                                 {`${sample.furniture_templates.width}×${sample.furniture_templates.height}`}
                                             </Text>
                                         </View>
+                                        { /* Label row with name and optional count badge */ }
                                         <View style={styles.labelRow}>
                                             <Text style={styles.itemLabel} numberOfLines={1}>
                                                 {sample.furniture_templates.name}
                                             </Text>
                                             {count > 1 && (
                                                 <View style={styles.countBadge}>
-                                                    <Text style={styles.countText}>×{count}</Text>
+                                                    <Text style={styles.countText}>
+                                                        ×{count}
+                                                    </Text>
                                                 </View>
                                             )}
                                         </View>
@@ -109,12 +124,13 @@ const BuildMenu = forwardRef<View, BuildMenuProps>(({
 
 export default BuildMenu;
 
+// Styles for BuildMenu component
 const styles = StyleSheet.create({
     container: {
-        position: 'absolute',
+        position: 'absolute',       // dock to bottom
         bottom: 0,
         width: SCREEN_WIDTH,
-        height: SCREEN_HEIGHT * 0.25,
+        height: SCREEN_HEIGHT * 0.25, // occupy quarter of screen height
         backgroundColor: '#fff',
         borderTopWidth: 1,
         borderColor: '#ccc',
@@ -123,7 +139,7 @@ const styles = StyleSheet.create({
     },
     overlay: {
         position: 'absolute',
-        top: -40,
+        top: -40,                   // float above the menu
         alignSelf: 'center',
         zIndex: 3,
     },
