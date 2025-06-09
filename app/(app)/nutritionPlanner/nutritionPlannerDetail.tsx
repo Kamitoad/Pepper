@@ -18,7 +18,7 @@ import {
   AggregatedIngredient,
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 
-const USER_INGREDIENTS_KEY = 'USER_INGREDIENT_DATA_all';
+const userIngredientsKey = 'userIngredientDataAll';
 
 // Custom theme to match app styling
 const theme = {
@@ -67,7 +67,7 @@ export default function NutritionPlannerDetail() {
     try {
       const current = aggregateIngredients([item]);
 
-      const rawStored = await AsyncStorage.getItem(USER_INGREDIENTS_KEY);
+      const rawStored = await AsyncStorage.getItem(userIngredientsKey);
       let existing: AggregatedIngredient[] = [];
 
       if (rawStored) {
@@ -94,7 +94,7 @@ export default function NutritionPlannerDetail() {
       );
 
       // Save updated list
-      await AsyncStorage.setItem(USER_INGREDIENTS_KEY, JSON.stringify(merged));
+      await AsyncStorage.setItem(userIngredientsKey, JSON.stringify(merged));
 
       // Show confirmation snackbar
       setVisible(true);

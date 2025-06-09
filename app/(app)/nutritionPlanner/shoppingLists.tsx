@@ -15,7 +15,7 @@ import {
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 import ShoppingListCard from '../../../src/components/NutritionPlanner/ShoppingListCard';
 
-const INGREDIENT_DATA_KEY = 'USER_INGREDIENT_DATA_all';
+const INGREDIENT_DATA_KEY = 'userIngredientDataAll';
 
 // App-wide theme customization
 const theme = {
