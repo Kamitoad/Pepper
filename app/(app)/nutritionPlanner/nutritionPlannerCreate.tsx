@@ -1,5 +1,3 @@
-// src/screens/nutritionplannerCreate.tsx
-
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, FlatList, Text } from 'react-native';
 import {
@@ -13,6 +11,7 @@ import {
   ActivityIndicator,
   DefaultTheme,
 } from 'react-native-paper';
+import { useRouter } from 'expo-router';
 import {
   getQuestionnaire,
   getSavedNutritionPlan,
@@ -31,7 +30,7 @@ const theme = {
   },
 };
 
-const NutritionPlannerCreate: React.FC = () => {
+export default function NutritionPlannerCreate() {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [questionnaire, setQuestionnaire] = useState<Record<
@@ -41,6 +40,7 @@ const NutritionPlannerCreate: React.FC = () => {
   const [mealPlan, setMealPlan] = useState<NutritionPlanItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
+  const router = useRouter();
 
   // New state for calories, servings and max cooking time
   const [caloriesPerServing, setCaloriesPerServing] = useState<string>('');
@@ -56,10 +56,7 @@ const NutritionPlannerCreate: React.FC = () => {
           setMealPlan(saved.meal_plan as NutritionPlanItem[]);
         }
       } catch (error) {
-        console.error(
-          'Fehler beim Laden des gespeicherten Ernährungsplans:',
-          error,
-        );
+        console.error('Error loading saved nutrition plan:', error);
       } finally {
         setInitialLoading(false);
       }
@@ -67,7 +64,6 @@ const NutritionPlannerCreate: React.FC = () => {
     loadSavedPlan();
   }, []);
 
-  // Questionnaire gets fetched
   useEffect(() => {
     const fetchQuestionnaire = async () => {
       try {
@@ -155,7 +151,7 @@ const NutritionPlannerCreate: React.FC = () => {
       title={`${item.day} • ${item.title}`}
       titleStyle={{ color: '#000000' }}
       titleNumberOfLines={2}
-      description={`Category: ${item.category}\n${item.description}\nDuration: ${item.cooking_time_minutes} min | Servings: ${item.servings} \nCalorien pro Portion: ${item.nutrition_per_serving.calories} kcal \nFett pro Portion: ${item.nutrition_per_serving.fat_g} Gramm \nProtein pro Portion: ${item.nutrition_per_serving.protein_g} Gramm \nZucker pro Portion: ${item.nutrition_per_serving.sugar_g} Gramm `}
+      description={`Category: ${item.category}\n${item.description}\nDuration: ${item.cooking_time_minutes} min | Servings: ${item.servings} \nCalories per Serving: ${item.nutrition_per_serving.calories} kcal \nFat per Serving: ${item.nutrition_per_serving.fat_g} g \nProtein per Serving: ${item.nutrition_per_serving.protein_g} g \nSugar per Serving: ${item.nutrition_per_serving.sugar_g} g `}
       descriptionStyle={{ color: '#333333' }}
       descriptionNumberOfLines={10}
       left={props => (
@@ -165,8 +161,27 @@ const NutritionPlannerCreate: React.FC = () => {
           color="#000000"
         />
       )}
+      onPress={() =>
+        router.push({
+          pathname: './nutritionPlannerDetail',
+          params: {
+            item: JSON.stringify(item),
+          },
+        })
+      }
     />
   );
+
+  if (initialLoading) {
+    return (
+      <PaperProvider theme={theme}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#000000" />
+          <Text style={styles.loadingText}>Loading saved meal plan...</Text>
+        </View>
+      </PaperProvider>
+    );
+  }
 
   return (
     <PaperProvider theme={theme}>
@@ -287,7 +302,7 @@ const NutritionPlannerCreate: React.FC = () => {
       </View>
     </PaperProvider>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -319,5 +334,3 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 });
-
-export default NutritionPlannerCreate;
