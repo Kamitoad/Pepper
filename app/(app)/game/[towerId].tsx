@@ -4,6 +4,7 @@ import { View, Text, ActivityIndicator, StyleSheet, ScrollView } from 'react-nat
 import Animated from 'react-native-reanimated';
 import { FAB } from 'react-native-paper';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import {useFloorOps} from "../../../src/hooks/useFloorOps";
 
 import { useAuth } from '../../../src/services/Auth';
 import { useTowerData } from '../../../src/hooks/useTowerData';
@@ -25,14 +26,19 @@ export default function TowerScreen() {
     const { session } = useAuth();
     const userId = session?.user.id;
 
+
     // Tower-Daten
     const {
         tower,
         floors,
         loading: towerLoading,
         error: towerError,
-    } = useTowerData(towerId, userId);
+        refetch,
+    } = useTowerData(towerId, userId );
     const displayedFloors = useMemo(() => [...floors].reverse(), [floors]);
+
+    const { addFloor, loading: floorBuyLoading, error: floorBuyError } =
+        useFloorOps(userId, towerId, tower?.type, refetch); // refetch aus useTowerData
 
     // Inventory
     const allowedType = tower?.type.replace('Tower', 'Floor');
@@ -170,6 +176,31 @@ export default function TowerScreen() {
                 scrollEventThrottle={16}
             >
                 <View
+                    style={{
+                        width: TOWER_WIDTH,
+                        height: FLOOR_HEIGHT,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                    }}
+                >
+                    <FAB
+                        icon="plus"
+                        style={styles.newFloorFab}
+                        loading={floorBuyLoading}
+                        onPress={async () => {
+                            try {
+                                const topLevel = floors[floors.length - 1]?.level ?? 0;
+                                await addFloor(topLevel + 1);
+                                // Scroll ein Stück nach oben, damit man die neue Etage sieht
+                                towerRef.current?.scrollTo({ y: 0, animated: true });
+                            } catch (e) {
+                                alert(e.message);  // simple Fehlermeldung
+                            }
+                        }}
+                    />
+                </View>  
+
+                <View
                     ref={towerRef}
                     onLayout={() =>
                         towerRef.current?.measureInWindow((x, y, w, h) => {
@@ -178,6 +209,7 @@ export default function TowerScreen() {
                     }
                     style={[gameStyles.towerContainer, { width: TOWER_WIDTH }]}
                 >
+
                     {displayedFloors.map((fl, idx) => (
                         <Floor
                             key={fl.id}
@@ -197,6 +229,7 @@ export default function TowerScreen() {
                             onPlaceGesture={createGestureForPlaced}
                         />
                     ))}
+
                     <View style={[gameStyles.ground, { width: TOWER_WIDTH + 20, height: GROUND_HEIGHT }]}>
                         <Text style={gameStyles.groundText}>🌍 Boden</Text>
                     </View>
@@ -255,5 +288,8 @@ const styles = StyleSheet.create({
         borderColor: '#f00',
         justifyContent: 'center',
         alignItems: 'center',
+    },
+    newFloorFab: {
+        backgroundColor: '#4caf50', // grün
     },
 });

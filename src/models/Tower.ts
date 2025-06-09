@@ -32,6 +32,7 @@ export type FurnitureTemplate = {
 // src/models/Floor.ts
 export type Floor = {
   id: string;
+  type:string
   profile_id: string; // FK → profiles(id)
   towerid: string; // FK → towers(id)
   level: number; // Etagen-Nummer (1,2,3,…)
