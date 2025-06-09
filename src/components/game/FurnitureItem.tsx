@@ -1,7 +1,7 @@
-import { Text, View, StyleSheet } from 'react-native';
+// src/components/game/FurnitureItem.tsx
 import React from 'react';
+import { View, Text, StyleSheet, PixelRatio } from 'react-native';
 import { FurnitureTemplate, UserFurniture } from '../../models/Tower';
-
 
 export function FurnitureItem({
                                   item,
@@ -14,29 +14,23 @@ export function FurnitureItem({
     gridCols: number;
     gridRows: number;
 }) {
-    // Wir wollen links/oben/width/height in Prozent relativ zum Floor‐Container
-    // pos_x ∈ [0..gridCols-1], pos_y ∈ [0..gridRows-1]
-    // Möbelbreite ∈ [1..gridCols], Möbelhöhe ∈ [1..gridRows]
-    const leftPerc = (item.pos_x / gridCols) * 100;
-    const topPerc = (item.pos_y / gridRows) * 100;
-    const widthPerc = (item.furniture_templates.width / gridCols) * 100;
-    const heightPerc = (item.furniture_templates.height / gridRows) * 100;
+    // rohe Zellgrößen
+    const rawCellW = layout.width  / gridCols;
+    const rawCellH = layout.height / gridRows;
+
+    // ganzzahlig runden
+    const cellW = PixelRatio.roundToNearestPixel(rawCellW);
+    const cellH = PixelRatio.roundToNearestPixel(rawCellH);
+
+    // Pixel-Koordinaten
+    const left   = cellW * item.pos_x;
+    const top    = cellH * item.pos_y;
+    const w      = cellW * item.furniture_templates.width;
+    const h      = cellH * item.furniture_templates.height;
 
     return (
-        <View
-            style={[
-                styles.container,
-                {
-                    left: `${leftPerc}%`,
-                    top: `${topPerc}%`,
-                    width: `${widthPerc}%`,
-                    height: `${heightPerc}%`,
-                },
-            ]}
-        >
-            <Text style={styles.text}>
-                {item.furniture_templates.name}
-            </Text>
+        <View style={[styles.container, { left, top, width: w, height: h }]}>
+            <Text style={styles.text}>{item.furniture_templates.name}</Text>
         </View>
     );
 }

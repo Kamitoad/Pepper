@@ -1,6 +1,7 @@
 // src/screens/game/[towerId]/index.tsx
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { v4 as uuidv4 } from 'uuid';
 import {
     View,
     Text,
@@ -61,6 +62,13 @@ export default function TowerScreen() {
     const displayedFloors = useMemo(() => [...floors].reverse(), [floors]);
 
     const [buildMode, setBuildMode] = useState(false);
+    const onToggleBuildMode = () => {
+        if (buildMode) {
+            // verlasse Build-Mode → sync starten
+            syncPendingOps();
+        }
+        setBuildMode(b => !b);
+    };
     const [inventory, setInventory] = useState<InventoryItemType[]>([]);
     const [invLoading, setInvLoading] = useState(true);
     const [invError, setInvError] = useState<string | null>(null);
@@ -68,6 +76,12 @@ export default function TowerScreen() {
     const buildMenuLayout = useSharedValue({ y: 0, height: 0 });
     const buildMenuRef = useRef<View>(null);
     const overMenuSV = useSharedValue(false);
+    const [pendingOps, setPendingOps] = useState<FurnitureOp[]>([]);
+    const [syncing, setSyncing] = useState(false);
+    const [syncError, setSyncError] = useState<string | null>(null);
+    const [nextTempId, setNextTempId] = useState(1);
+
+
 
 
 
@@ -87,11 +101,97 @@ export default function TowerScreen() {
     const floorCount = useSharedValue(0);
     const isDragging = useSharedValue(false);
 
+    type FurnitureOp =
+        | {
+        type: 'place';
+        tempId: string;
+        floorId: string;
+        templateId: string;
+        pos_x: number;
+        pos_y: number;
+    }
+        | { type: 'remove'; recordId: string };
+
     // Occupied-Grid [etage][zeile][spalte]
     const occupied = useSharedValue<boolean[][][]>([]);
 
+    const syncPendingOps = async () => {
+        if (pendingOps.length === 0) return;
+        setSyncing(true);
+        setSyncError(null);
+
+        try {
+            // === Inserts ===
+            const placeOps = pendingOps.filter(
+                (o): o is Extract<FurnitureOp, { type: 'place' }> => o.type === 'place'
+            );
+            if (placeOps.length) {
+                const { data: inserted, error: insertErr } = await supabase
+                    .from('user_furniture')
+                    .insert(
+                        placeOps.map(op => ({
+                            floorid:         op.floorId,
+                            profile_id:      userId,
+                            templateid:      op.templateId,
+                            pos_x:           op.pos_x,
+                            pos_y:           op.pos_y,
+                            client_temp_id:  op.tempId,       // optionales Meta-Feld
+                        }))
+                    )
+                    .select('uuid, client_temp_id');
+                if (insertErr) throw insertErr;
+
+                // echte IDs zurückmappen
+                inserted.forEach(row => {
+                    setPlacedItems(prev =>
+                        prev.map(pi =>
+                            // @ts-ignore
+                            pi.tempId === row.client_temp_id ? { ...pi, id: row.uuid } : pi
+                        )
+                    );
+                });
+            }
+
+            // === Deletes ===
+            const removeOps = pendingOps.filter(
+                (o): o is Extract<FurnitureOp, { type: 'remove' }> => o.type === 'remove'
+            );
+            if (removeOps.length) {
+                const { error: delErr } = await supabase
+                    .from('user_furniture')
+                    .delete()
+                    .in('uuid', removeOps.map(o => o.recordId));
+                if (delErr) throw delErr;
+            }
+
+            // alles gut → Queue leeren
+            setPendingOps([]);
+        } catch (err: any) {
+            console.error('Sync-Fehler:', err.message);
+            setSyncError(err.message);
+        } finally {
+            setSyncing(false);
+        }
+    };
+
+
     const towerRef = useRef<View>(null);
-    const onReturnToInventory = (item: InventoryItemType | PlacedItem) => {
+    const onReturnToInventory = (
+        item: InventoryItemType | (PlacedItem & { tempId?: string })
+    ) => {
+        // wenn’s ein gerade erst platziertes Item (tempId) ist:
+        if ('tempId' in item && item.tempId) {
+            setPendingOps(prev =>
+                prev.filter(op => !(op.type === 'place' && op.tempId === item.tempId))
+            );
+        }
+        // sonst: bereits persistent → delete-Op enqueuen
+        else {
+            setPendingOps(prev => [
+                ...prev,
+                { type: 'remove', recordId: item.id },
+            ]);
+        }
         // 1) Falls es ein bereits platziertes Item war, entferne es aus placedItems
         if ('floorId' in item) {
             removePlaced(item.id);
@@ -214,11 +314,14 @@ export default function TowerScreen() {
     const onPlace = (floorIdx: number, cellX: number, cellY: number) => {
         if (!draggingItem) return;
         const item = draggingItem as InventoryItemType | PlacedItem;
-
+        const floorId = displayedFloors[floorIdx].id;
+        const tempId = nextTempId;
+        setNextTempId(tempId + 1);
+        // — Dein bestehender UI-Update:
         if ('floorId' in item) {
             addPlaced({
                 ...item,
-                floorId: displayedFloors[floorIdx].id,
+                floorId,
                 pos_x: cellX,
                 pos_y: cellY,
             });
@@ -226,14 +329,26 @@ export default function TowerScreen() {
             setInventory(prev => prev.filter(i => i.id !== item.id));
             addPlaced({
                 ...item,
-                floorId: displayedFloors[floorIdx].id,
+                floorId,
                 pos_x: cellX,
                 pos_y: cellY,
             });
         }
-
         setDraggingItem(null);
         setHoverPos(null);
+
+        // — Neu: Operation in die Queue packen
+        setPendingOps(prev => [
+            ...prev,
+            {
+                type: 'place',
+                tempId,
+                floorId,
+                templateId: item.furniture_id,
+                pos_x: cellX,
+                pos_y: cellY,
+            },
+        ]);
     };
 
     // 1) Inventory-Gesture
@@ -625,7 +740,7 @@ export default function TowerScreen() {
             <FAB
                 icon={buildMode ? 'eye-outline' : 'hammer'}
                 style={[styles.buildModeFab, { bottom: '18%' }]}
-                onPress={() => setBuildMode(p => !p)}
+                onPress={onToggleBuildMode}
             />
 
             <FAB

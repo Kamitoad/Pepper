@@ -1,3 +1,5 @@
+// src/components/game/GridOverlay.tsx
+
 import React from 'react';
 import { View } from 'react-native';
 
@@ -18,30 +20,34 @@ export default function GridOverlay({
                                         lineColor = 'rgba(0,0,0,0.2)',
                                         lineWidth = 1,
                                     }: GridOverlayProps) {
-    // Generate vertical lines
+    // Zellmaße exakt aus Container-Dimension
+    const cellW = width  / cols;
+    const cellH = height / rows;
+
+    // Vertikale Linien
     const verticalLines = Array.from({ length: cols + 1 }, (_, i) => (
         <View
             key={`v-${i}`}
             style={{
                 position: 'absolute',
-                left: (i / cols) * width,
-                top: 0,
-                width: lineWidth,
-                height,
+                left:   i * cellW,
+                top:    0,
+                width:  lineWidth,
+                height: height,
                 backgroundColor: lineColor,
             }}
         />
     ));
 
-    // Generate horizontal lines
+    // Horizontale Linien
     const horizontalLines = Array.from({ length: rows + 1 }, (_, j) => (
         <View
             key={`h-${j}`}
             style={{
                 position: 'absolute',
-                left: 0,
-                top: (j / rows) * height,
-                width,
+                left:   0,
+                top:    j * cellH,
+                width:  width,
                 height: lineWidth,
                 backgroundColor: lineColor,
             }}
