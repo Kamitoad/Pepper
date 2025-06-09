@@ -3,14 +3,16 @@ import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../utils/supabase';
 import { InventoryItemType } from '../components/game/BuildMenu';
 
-export function useInventory(userId?: string) {
+export function useInventory(userId?: string, templateType?: string) {
     const [inventory, setInventory] = useState<InventoryItemType[]>([]);
     const [loading, setLoading]     = useState(true);
-    const [error, setError]         = useState<string | null>(null);
+    const [error,   setError]       = useState<string | null>(null);
 
     const fetchInventory = useCallback(async () => {
-        if (!userId) return;
+        // warte, bis beide IDs da sind
+        if (!userId || !templateType) return;
         setLoading(true);
+
         const { data, error } = await supabase
             .from('inventory')
             .select(`
@@ -20,29 +22,21 @@ export function useInventory(userId?: string) {
           name,
           position_type,
           width,
-          height
+          height,
+          type            
         )
       `)
-            .eq('profile_id', userId);
+            .eq('profile_id', userId)
+            .eq('furniture_templates.type', templateType);
 
-        if (error) {
-            setError(error.message);
-        } else {
-            setInventory(data as InventoryItemType[]);
-        }
+        if (error) setError(error.message);
+        else       setInventory(data as InventoryItemType[]);
         setLoading(false);
-    }, [userId]);
+    }, [userId, templateType]);       // ⬅️  templateType als Dependency!
 
-    // beim Mount & wenn userId sich ändert
     useEffect(() => {
         fetchInventory();
     }, [fetchInventory]);
 
-    return {
-        inventory,
-        setInventory,
-        loading,
-        error,
-        refetch: fetchInventory,    // <-- hier kommt die neue Funktion
-    };
+    return { inventory, setInventory, loading, error, refetch: fetchInventory };
 }

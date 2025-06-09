@@ -35,12 +35,13 @@ export default function TowerScreen() {
     const displayedFloors = useMemo(() => [...floors].reverse(), [floors]);
 
     // Inventory
+    const allowedType = tower?.type.replace('Tower', 'Floor');
     const {
         inventory,
         setInventory,
         loading: invLoading,
         error: invError,
-    } = useInventory(userId);
+    } = useInventory(userId, allowedType);
 
     const { placeFromInventory, moveExisting, removeToInventory, placedItems, setPlacedItems } =
         useFurnitureOps(userId);
