@@ -42,7 +42,6 @@ export default function ShoppingListCard({
   const { height } = Dimensions.get('window');
   const maxHeight = height * 0.7;
 
-  // Sort items alphabetically by name
   const sortedItems = [...items].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
@@ -60,8 +59,9 @@ export default function ShoppingListCard({
                 const [[unit, reqAmount]] = Object.entries(i.quantities);
                 const boughtAmount = purchased[i.name]?.[unit] || 0;
                 const checked = boughtAmount >= reqAmount;
+
                 const suffix =
-                  boughtAmount > 0 && boughtAmount < reqAmount
+                  boughtAmount > 0 && boughtAmount !== reqAmount
                     ? ` (${boughtAmount} ${unit} gekauft)`
                     : '';
 
