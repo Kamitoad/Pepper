@@ -1,36 +1,29 @@
 // src/components/game/floor.tsx
-
-import React from 'react';
-import { Text, View, PixelRatio } from 'react-native';
-import { gameStyles } from '../../styles/gameStyles';
-import { FurnitureTemplate, UserFurniture } from '../../models/Tower';
-import GridOverlay from './GridOverlay';
-import { GestureDetector, Gesture } from 'react-native-gesture-handler';
-import { FurnitureItem } from './FurnitureItem';
-
-export type PlacedItem = UserFurniture & { furniture_templates: FurnitureTemplate } & {
-    floorId: string;
-    pos_x: number;
-    pos_y: number;
-};
+import React from 'react'
+import { Text, View, PixelRatio } from 'react-native'
+import { gameStyles } from '../../styles/gameStyles'
+import { FurnitureTemplate, UserFurniture } from '../../models/Tower'
+import GridOverlay from './GridOverlay'
+import { GestureDetector, Gesture } from 'react-native-gesture-handler'
+import { FurnitureItem } from './FurnitureItem'
+import {PlacedItem} from "../../hooks/useDragAndDrop";
 
 type HoverPos = {
-    cellX: number;
-    cellY: number;
-    valid: boolean;
-};
+    cellX: number
+    cellY: number
+    valid: boolean
+}
 
 type FloorProps = {
-    floor: any;
-    width: number;
-    height: number;
-    buildMode?: boolean;
-    placedItems?: PlacedItem[];
-    hoverPos?: HoverPos | null;
-    hoverSize?: { w: number; h: number } | null;
-    onCreateGesture: (item: UserFurniture & { furniture_templates: FurnitureTemplate }) => Gesture;
-    onPlaceGesture: (item: PlacedItem) => Gesture;
-};
+    floor: any
+    width: number
+    height: number
+    buildMode?: boolean
+    placedItems?: PlacedItem[]
+    hoverPos?: HoverPos | null
+    hoverSize?: { w: number; h: number } | null
+    onPlaceGesture: (item: PlacedItem) => Gesture
+}
 
 export function Floor({
                           floor,
@@ -40,36 +33,32 @@ export function Floor({
                           placedItems = [],
                           hoverPos,
                           hoverSize,
-                          onCreateGesture,
                           onPlaceGesture,
                       }: FloorProps) {
-    const cols = 10;
-    const rows = 10;
+    const cols = 10
+    const rows = 10
 
-    // Zellgrößen (roh)
-    const rawCellW = width / cols;
-    const rawCellH = height / rows;
-    // Zellgrößen (Pixel-gerundet)
-    const cellW = PixelRatio.roundToNearestPixel(rawCellW);
-    const cellH = PixelRatio.roundToNearestPixel(rawCellH);
-    // Reste zentriert, ebenfalls gerundet
-    const rawExtraX = (width  - cellW * cols) / 2;
-    const rawExtraY = (height - cellH * rows) / 2;
-    const extraX = PixelRatio.roundToNearestPixel(rawExtraX);
-    const extraY = PixelRatio.roundToNearestPixel(rawExtraY);
+    const rawCellW = width / cols
+    const rawCellH = height / rows
+    const cellW = PixelRatio.roundToNearestPixel(rawCellW)
+    const cellH = PixelRatio.roundToNearestPixel(rawCellH)
+    const extraX = PixelRatio.roundToNearestPixel((width - cellW * cols) / 2)
+    const extraY = PixelRatio.roundToNearestPixel((height - cellH * rows) / 2)
 
-    // Highlights bei Drag-&-Drop
+
     const highlights =
-        buildMode && hoverPos && hoverSize
+        buildMode &&
+        hoverPos &&
+        hoverSize
             ? Array.from({ length: hoverSize.h }, (_, dy) =>
                 Array.from({ length: hoverSize.w }, (_, dx) => {
-                    const left = extraX + (hoverPos.cellX + dx) * cellW;
-                    const top = extraY + (hoverPos.cellY + dy) * cellH;
+                    const left = extraX + (hoverPos.cellX + dx) * cellW
+                    const top = extraY + (hoverPos.cellY + dy) * cellH
                     return (
                         <View
                             key={`hl-${dx}-${dy}`}
                             style={{
-                                position: 'absolute',
+                                position: 'absolute' as const,
                                 left,
                                 top,
                                 width: cellW,
@@ -79,34 +68,24 @@ export function Floor({
                                     : 'rgba(255,0,0,0.4)',
                             }}
                         />
-                    );
+                    )
                 })
             ).flat()
-            : [];
+            : []
 
     return (
-        <View
-            style={[
-                gameStyles.floor,
-                { width, height, position: 'relative' },
-            ]}
-        >
+        <View style={[gameStyles.floor, { width, height, position: 'relative' }]}>
             {buildMode && (
                 <View
                     style={{
-                        position: 'absolute',
-                        left:   extraX,             // ← jetzt ganzzahlig
-                        top:    extraY,             // ← jetzt ganzzahlig
-                        width:  cellW * cols,
+                        position: 'absolute' as const,
+                        left: extraX,
+                        top: extraY,
+                        width: cellW * cols,
                         height: cellH * rows,
                     }}
                 >
-                    <GridOverlay
-                        width={cellW * cols}
-                        height={cellH * rows}
-                        cols={cols}
-                        rows={rows}
-                    />
+                    <GridOverlay width={cellW * cols} height={cellH * rows} cols={cols} rows={rows} />
                 </View>
             )}
 
@@ -114,44 +93,24 @@ export function Floor({
 
             <Text style={gameStyles.floorTitle}>Etage {floor.level}</Text>
 
-            {/* Backend-Möbel */}
-            {floor.user_furniture.map((u: any) => {
-                const item = u as UserFurniture & { furniture_templates: FurnitureTemplate };
-                const furnitureProps = {
-                    item,
-                    layout: { width, height },
-                    gridCols: cols,
-                    gridRows: rows,
-                };
-                if (buildMode) {
-                    const gesture = onCreateGesture(item);
-                    return (
-                        <GestureDetector key={`db-${u.id}`} gesture={gesture}>
-                            <FurnitureItem {...furnitureProps} />
-                        </GestureDetector>
-                    );
-                }
-                return <FurnitureItem key={`db-${u.id}`} {...furnitureProps} />;
-            })}
-
-            {/* Lokal platzierte Möbel */}
-            {placedItems.map((pi) => {
+            {placedItems.map(pi => {
+                // **nur** pi.id als Key – bleibt gleich, auch wenn sich pos_x/pos_y ändern
                 const furnitureProps = {
                     item: pi,
                     layout: { width, height },
                     gridCols: cols,
                     gridRows: rows,
-                };
+                }
                 if (buildMode) {
-                    const gesture = onPlaceGesture(pi);
+                    const gesture = onPlaceGesture(pi)
                     return (
-                        <GestureDetector key={`local-${pi.id}`} gesture={gesture}>
+                        <GestureDetector key={pi.id} gesture={gesture}>
                             <FurnitureItem {...furnitureProps} />
                         </GestureDetector>
-                    );
+                    )
                 }
-                return <FurnitureItem key={`local-${pi.id}`} {...furnitureProps} />;
+                return <FurnitureItem key={pi.id} {...furnitureProps} />
             })}
         </View>
-    );
+    )
 }

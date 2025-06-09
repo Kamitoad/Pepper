@@ -1,64 +1,78 @@
-// src/services/furnitureService.ts
+// src/services/game/furnitureService.ts
 import { supabase } from '../../utils/supabase';
 
-export interface PlaceOp {
-  tempId: number;
-  floorId: string;
-  templateId: string;
-  inventoryId: string;
-  pos_x: number;
-  pos_y: number;
-}
-export interface RemoveOp {
-  recordId: string;
-}
-
-export async function insertFurnitureOps(userId: string, ops: PlaceOp[]) {
-    const { data, error } = await supabase
-        .from('user_furniture')
-        .insert(
-            ops.map(op => ({
-                profile_id: userId,
-                floorid:    op.floorId,
-                templateid: op.templateId,
-                pos_x:      op.pos_x,
-                pos_y:      op.pos_y,
-            }))
-        )
-        .select('id');
-    if (error) {
-        console.error('[furnitureService] ERROR', error);
-        throw error;
-    }
-    return data;  // ist jetzt ein Array, nicht null
-}
-
-
+/** Möbel aus Inventar löschen */
 export async function deleteInventoryItems(
     userId: string,
-    inventoryIds: string[]
+    inventoryIds: number[]
 ): Promise<void> {
-    console.log('[furnitureService] deleteInventoryItems', inventoryIds);
     const { error } = await supabase
         .from('inventory')
         .delete()
         .match({ profile_id: userId })
         .in('id', inventoryIds);
-    if (error) {
-        console.error('[furnitureService] deleteInventoryItems ERROR', error);
-        throw error;
-    }
-    console.log('[furnitureService] deleteInventoryItems OK');
+    if (error) throw error;
 }
 
+/** Neues Möbel ins Tower legen; liefert die erzeugten Datensätze mit ID zurück */
+export async function insertFurnitureOps(
+    userId: string,
+    items: { templateId: string; floorId: string; pos_x: number; pos_y: number }[]
+): Promise<{ id: string }[]> {
+    const { data, error } = await supabase
+        .from('user_furniture')
+        .insert(
+            items.map(i => ({
+                profile_id: userId,
+                floorid:    i.floorId,
+                templateid: i.templateId,
+                pos_x:      i.pos_x,
+                pos_y:      i.pos_y,
+            }))
+        )
+        .select('id');
+    if (error) throw error;
+    return data!; // jedes Element hat jetzt .id = UUID
+}
 
-export async function deleteFurnitureOps(ops: RemoveOp[]): Promise<void> {
-  const { error } = await supabase
-    .from('user_furniture')
-    .delete()
-    .in(
-      'uuid',
-      ops.map(o => o.recordId),
-    );
-  if (error) throw error;
+/** Möbel aus Tower entfernen */
+export async function deleteFurnitureOps(
+    furnitureIds: string[]
+): Promise<void> {
+    const { error } = await supabase
+        .from('user_furniture')
+        .delete()
+        .in('id', furnitureIds);
+    if (error) throw error;
+}
+
+/** Möbel zurück ins Inventar legen; liefert die neuen Inventory-IDs */
+export async function insertInventoryItems(
+    userId: string,
+    furnitureIds: string[]
+): Promise<{ id: number }[]> {
+    const { data, error } = await supabase
+        .from('inventory')
+        .insert(
+            furnitureIds.map(fid => ({
+                profile_id:    userId,
+                furniture_id:  fid,
+            }))
+        )
+        .select('id');
+    if (error) throw error;
+    return data!; // jedes Element hat jetzt .id = bigint
+}
+
+/** Möbel verschieben */
+export async function updateFurniturePositions(
+    ops: { recordId: string; floorId: string; pos_x: number; pos_y: number }[]
+): Promise<void> {
+    for (const op of ops) {
+        const { error } = await supabase
+            .from('user_furniture')
+            .update({ floorid: op.floorId, pos_x: op.pos_x, pos_y: op.pos_y })
+            .eq('id', op.recordId);
+        if (error) throw error;
+    }
 }

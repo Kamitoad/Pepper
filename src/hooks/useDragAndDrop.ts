@@ -12,7 +12,7 @@ import { InventoryItemType } from '../components/game/BuildMenu';
 import { FLOOR_HEIGHT } from '../styles/gameStyles';
 
 export type PlacedItem = InventoryItemType & {
-  id: string;
+    id: string;
   floorId: string;
   pos_x: number;
   pos_y: number;

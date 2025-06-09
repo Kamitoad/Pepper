@@ -1,102 +1,112 @@
 // src/hooks/useFurnitureOps.ts
 import { useState, useCallback } from 'react';
 import {
-  insertFurnitureOps,
-  deleteFurnitureOps,
-  PlaceOp,
-  RemoveOp, deleteInventoryItems,
+    insertFurnitureOps,
+    deleteFurnitureOps,
+    updateFurniturePositions,
+    insertInventoryItems,
+    deleteInventoryItems,
 } from '../services/game/furnitureService';
-import { PlacedItem } from '../../app/(app)/game/[towerId]';
-export type FurnitureOp =
-    | ({ type: 'place' } & PlaceOp & { inventoryId: string })
-    | ({ type: 'remove' } & RemoveOp)
-    | ({ type: 'inv_remove'; inventoryId: string });
+import { InventoryItemType } from '../components/game/BuildMenu';
+import { PlacedItem } from './useDragAndDrop';
 
 export function useFurnitureOps(userId?: string) {
-  const [pendingOps, setPendingOps] = useState<FurnitureOp[]>([]);
-  const [placedItems, setPlacedItems] = useState<PlacedItem[]>([]);
-  const [syncing, setSyncing] = useState(false);
-  const [syncError, setSyncError] = useState<string | null>(null);
+    const [placedItems, setPlacedItems] = useState<PlacedItem[]>([]);
+    const [loading, setLoading]         = useState(false);
+    const [error, setError]             = useState<string | null>(null);
 
-  const addPlaced = useCallback((pi: PlacedItem) => {
-    setPlacedItems(prev => [...prev, pi]);
-  }, []);
+    /** Neu aus Inventar → Tower */
+    const placeFromInventory = useCallback(
+        async (inv: InventoryItemType, floorId: string, pos_x: number, pos_y: number) => {
+            if (!userId) return;
+            setLoading(true);
+            setError(null);
+            try {
+                // 1) aus Inventar löschen
+                await deleteInventoryItems(userId, [inv.id]);
+                // 2) in user_furniture einfügen
+                const rows = await insertFurnitureOps(userId, [
+                    { templateId: inv.furniture_id, floorId, pos_x, pos_y },
+                ]);
+                const newId = rows[0].id; // UUID
+                // 3) State updaten
+                const newPlaced: PlacedItem = {
+                    id:                newId,
+                    floorId,
+                    furniture_id:      inv.furniture_id,
+                    pos_x,
+                    pos_y,
+                    furniture_templates: inv.furniture_templates,
+                };
+                setPlacedItems(ps => [...ps, newPlaced]);
+            } catch (e: any) {
+                setError(e.message);
+                throw e;
+            } finally {
+                setLoading(false);
+            }
+        },
+        [userId],
+    );
 
-  const removePlaced = useCallback((id: string) => {
-    setPlacedItems(prev => prev.filter(pi => pi.id !== id));
-  }, []);
+    /** Vorhandenes Möbel verschieben */
+    const moveExisting = useCallback(
+        async (pi: PlacedItem, floorId: string, pos_x: number, pos_y: number) => {
+            setLoading(true);
+            setError(null);
+            try {
+                await updateFurniturePositions([{ recordId: pi.id, floorId, pos_x, pos_y }]);
+                setPlacedItems(ps =>
+                    ps.map(item =>
+                        item.id === pi.id ? { ...item, floorId, pos_x, pos_y } : item
+                    )
+                );
+            } catch (e: any) {
+                setError(e.message);
+                throw e;
+            } finally {
+                setLoading(false);
+            }
+        },
+        [],
+    );
 
-  const enqueueInventoryRemove = useCallback((inventoryId: string) => {
-    console.log('[useFurnitureOps] enqueueInventoryRemove', inventoryId);
-    setPendingOps(prev => [...prev, { type: 'inv_remove', inventoryId }]);
-  }, []);
+    /** Möbel zurück ins Inventar */
+    const removeToInventory = useCallback(
+        async (pi: PlacedItem): Promise<{ id: number; furniture_id: string; furniture_templates: any }> => {
+            if (!userId) return Promise.reject();
+            setLoading(true);
+            setError(null);
+            try {
+                // 1) aus user_furniture löschen
+                await deleteFurnitureOps([pi.id]);
+                // 2) als Inventory-Eintrag anlegen
+                const rows = await insertInventoryItems(userId, [pi.furniture_id]);
+                const newInvId = rows[0].id; // bigint
+                // 3) State updaten
+                setPlacedItems(ps => ps.filter(item => item.id !== pi.id));
+                return {
+                    id: newInvId,
+                    furniture_id: pi.furniture_id,
+                    furniture_templates: pi.furniture_templates,
+                };
+            } catch (e: any) {
+                setError(e.message);
+                throw e;
+            } finally {
+                setLoading(false);
+            }
+        },
+        [userId],
+    );
 
-
-  const enqueuePlace = useCallback((op: PlaceOp) => {
-    console.log('[useFurnitureOps] enqueuePlace', op);
-    setPendingOps(prev => [...prev, { type: 'place', ...op }]);
-  }, []);
-
-  const enqueueRemove = useCallback((recordId: string) => {
-    console.log('[useFurnitureOps] enqueueRemove', recordId);
-    setPendingOps(prev => [...prev, { type: 'remove', recordId }]);
-  }, []);
-
-  const syncPending = useCallback(async () => {
-    console.log('[useFurnitureOps] syncPending, pendingOps=', pendingOps);
-    if (!userId || !pendingOps.length) return;
-    setSyncing(true);
-    setSyncError(null);
-    try {
-      const placeOps = pendingOps.filter(
-        o => o.type === 'place',
-      ) as (PlaceOp & { type: 'place' })[];
-      if (placeOps.length) {
-        const inserted = await insertFurnitureOps(userId, placeOps);
-        inserted.forEach(row => {
-          setPlacedItems(prev =>
-            prev.map(pi =>
-              // @ts-ignore
-              pi.tempId === row.client_temp_id ? { ...pi, id: row.uuid } : pi,
-            ),
-          );
-        });
-      }
-      const removeOps = pendingOps.filter(
-        o => o.type === 'remove',
-      ) as RemoveOp[];
-      if (removeOps.length) {
-        await deleteFurnitureOps(removeOps);
-      }
-      const invRemoves = pendingOps.filter(o => o.type === 'inv_remove') as { inventoryId: string }[];
-      console.warn('[useFurnitureOps] invRemoves=', invRemoves);
-      console.log(invRemoves.length)
-      if (invRemoves.length) {
-        const ids = invRemoves.map(o => o.inventoryId);
-        console.log('[useFurnitureOps] calling deleteInventoryItems with', ids);
-        await deleteInventoryItems(userId, ids);
-        console.log('[useFurnitureOps] deleteInventoryItems done');
-      }
-      setPendingOps([]);
-    } catch (err: any) {
-      console.error('[useFurnitureOps] syncPending ERROR', err);
-      setSyncError(err.message);
-
-    } finally {
-      setSyncing(false);
-    }
-  }, [pendingOps, userId]);
-
-  return {
-    placedItems,
-    removePlaced,
-    addPlaced,
-    pendingOps,
-    enqueueInventoryRemove,
-    enqueuePlace,
-    enqueueRemove,
-    syncPending,
-    syncing,
-    syncError,
-  };
+    return {
+        placedItems,
+        setPlacedItems,
+        loading,
+        error,
+        placeFromInventory,
+        moveExisting,
+        removeToInventory,
+    };
 }

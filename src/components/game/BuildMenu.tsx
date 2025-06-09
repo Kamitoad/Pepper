@@ -1,6 +1,5 @@
 // src/components/game/BuildMenu.tsx
-
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useMemo } from 'react';
 import {
     View,
     Text,
@@ -12,8 +11,8 @@ import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export type InventoryItemType = {
-    id: string;
-    furniture_id: string;
+    id: string;                      // eindeutige Inventory-ID
+    furniture_id: string;            // Template-ID
     furniture_templates: {
         name: string;
         position_type: 'floor' | 'wall' | 'ceiling';
@@ -24,26 +23,37 @@ export type InventoryItemType = {
 
 export type BuildMenuProps = {
     items: InventoryItemType[];
-    onCreateGesture: (item: InventoryItemType) => Gesture;
-    /** ob gerade über dem Menü gedroppt wird */
+    onCreateGesture: (item: InventoryItemType) => typeof Gesture;
     returnZoneActive?: boolean;
-    /** Callback, wenn das Layout (Position/Höhe) des Menüs neu gemessen werden soll */
     onMenuLayout?: () => void;
 };
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
-// Zoomfaktor für Icon-Maßstab: 20px pro Zelle
 const ICON_CELL_SIZE = 20;
 
+// eslint-disable-next-line react/display-name
 const BuildMenu = forwardRef<View, BuildMenuProps>(({
                                                         items,
                                                         onCreateGesture,
                                                         returnZoneActive = false,
                                                         onMenuLayout,
                                                     }, ref) => {
+    // 1️ Items nach furniture_id gruppieren und zählen
+    const grouped = useMemo(() => {
+        const map: Record<string, { sample: InventoryItemType; count: number }> = {};
+        items.forEach(item => {
+            const key = item.furniture_id;
+            if (!map[key]) {
+                map[key] = { sample: item, count: 1 };
+            } else {
+                map[key].count++;
+            }
+        });
+        return Object.values(map);
+    }, [items]);
+
     return (
         <View ref={ref} onLayout={onMenuLayout} style={styles.container}>
-            {/* Overlay-Pfeil, wenn aktiv */}
             {returnZoneActive && (
                 <View style={styles.overlay}>
                     <MaterialCommunityIcons
@@ -54,7 +64,7 @@ const BuildMenu = forwardRef<View, BuildMenuProps>(({
                 </View>
             )}
 
-            {items.length === 0 ? (
+            {grouped.length === 0 ? (
                 <Text style={styles.emptyText}>Dein Inventar ist leer.</Text>
             ) : (
                 <>
@@ -64,21 +74,28 @@ const BuildMenu = forwardRef<View, BuildMenuProps>(({
                         showsHorizontalScrollIndicator={false}
                         contentContainerStyle={styles.scrollContent}
                     >
-                        {items.map(item => {
-                            const gesture = onCreateGesture(item);
-                            const w = item.furniture_templates.width * ICON_CELL_SIZE;
-                            const h = item.furniture_templates.height * ICON_CELL_SIZE;
+                        {grouped.map(({ sample, count }) => {
+                            const gesture = onCreateGesture(sample);
+                            const w = sample.furniture_templates.width * ICON_CELL_SIZE;
+                            const h = sample.furniture_templates.height * ICON_CELL_SIZE;
                             return (
-                                <GestureDetector key={item.id} gesture={gesture}>
+                                <GestureDetector key={sample.furniture_id} gesture={gesture}>
                                     <View style={styles.itemWrapper}>
                                         <View style={[styles.iconPlaceholder, { width: w, height: h }]}>
                                             <Text style={styles.iconText}>
-                                                {`${item.furniture_templates.width}×${item.furniture_templates.height}`}
+                                                {`${sample.furniture_templates.width}×${sample.furniture_templates.height}`}
                                             </Text>
                                         </View>
-                                        <Text style={styles.itemLabel} numberOfLines={1}>
-                                            {item.furniture_templates.name}
-                                        </Text>
+                                        <View style={styles.labelRow}>
+                                            <Text style={styles.itemLabel} numberOfLines={1}>
+                                                {sample.furniture_templates.name}
+                                            </Text>
+                                            {count > 1 && (
+                                                <View style={styles.countBadge}>
+                                                    <Text style={styles.countText}>×{count}</Text>
+                                                </View>
+                                            )}
+                                        </View>
                                     </View>
                                 </GestureDetector>
                             );
@@ -138,11 +155,26 @@ const styles = StyleSheet.create({
         fontSize: 10,
         color: '#666',
     },
-    itemLabel: {
+    labelRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
         marginTop: 4,
+    },
+    itemLabel: {
         fontSize: 12,
         color: '#333',
-        textAlign: 'center',
+        maxWidth: 60,
+    },
+    countBadge: {
+        marginLeft: 4,
+        backgroundColor: '#ddd',
+        borderRadius: 8,
+        paddingHorizontal: 4,
+        paddingVertical: 1,
+    },
+    countText: {
+        fontSize: 10,
+        color: '#333',
     },
     emptyText: {
         color: '#555',
