@@ -1,14 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
-  Button,
   StyleSheet,
-  ActivityIndicator,
   ScrollView,
   ImageBackground,
   Dimensions,
 } from 'react-native';
-import { Text, TextInput } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/services/Auth';
 import { supabase } from '../../src/utils/supabase';
@@ -18,6 +16,7 @@ import { textStyles, bigHighlightedText } from '../../src/styles/fontStyles';
 import SecondaryButton from '../../src/components/SecondaryButton';
 import SelectButton from '../../src/components/SelectButton';
 import CustomInputfield from '../../src/components/FormElements/CustomInputfield';
+import LoadingScreen from '../../src/components/LoadingScreen';
 
 export default function Questionnaire() {
   const { session } = useAuth();
@@ -110,10 +109,7 @@ export default function Questionnaire() {
         style={styles.infoBackground}
       >
         <View style={styles.container}>
-          <ActivityIndicator size="large" />
-          <Text style={styles.statusText}>
-            Deine Antworten werden verarbeitet …
-          </Text>
+          <LoadingScreen />
         </View>
       </ImageBackground>
     );
@@ -155,7 +151,7 @@ export default function Questionnaire() {
   if (!questions) {
     return (
       <View style={styles.container}>
-        <ActivityIndicator size="large" />
+        <LoadingScreen />
       </View>
     );
   }

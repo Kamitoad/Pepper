@@ -72,6 +72,12 @@ export default function TodoTasks({
     }
   };
 
+  const convertTimeToMinutesAndHours = (time: number) => {
+    const hours = Math.floor(time / 60);
+    const minutes = time % 60;
+    return `${hours > 0 ? `${hours} Stunden ` : ''}${minutes} Minuten`;
+  };
+
   const mapPriority = (priority: string) => priorityMap[priority] ?? priority;
   const mapRepeat = (repeatType: string) => repeatMap[repeatType] ?? repeatType;
 
@@ -199,7 +205,10 @@ export default function TodoTasks({
           )}
 
           {item.duration > 0 && (
-            <Text style={styles.meta}>Dauer: {item.duration} Minuten</Text>
+            <Text style={styles.meta}>
+              <Icon source="timer-outline" size={18} />
+              Dauer: {convertTimeToMinutesAndHours(item.duration)}
+            </Text>
           )}
 
           {item.dueDate && (

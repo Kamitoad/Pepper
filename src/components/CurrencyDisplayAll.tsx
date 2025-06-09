@@ -1,8 +1,8 @@
 // src/components/CurrencyDisplayAll.tsx
-
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Chip, ActivityIndicator, Text } from 'react-native-paper';
+import { useFocusEffect } from 'expo-router';
 import { getAllCurrency } from '../services/currency';
 
 /**
@@ -14,21 +14,29 @@ const CurrencyDisplayAll: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    // Load currency amounts on mount
-    const loadAmounts = async (): Promise<void> => {
-      try {
-        const amounts = await getAllCurrency();
-        setCurrencyAmounts(amounts);
-      } catch (err) {
-        setError((err as Error).message);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    void loadAmounts();
-  }, []);
+  // Load currency amounts on mount and whenever this screen regains focus
+  useFocusEffect(
+    React.useCallback(() => {
+      let mounted = true;
+      setIsLoading(true);
+      getAllCurrency()
+        .then(amounts => {
+          if (mounted) {
+            setCurrencyAmounts(amounts);
+            setError(null);
+          }
+        })
+        .catch(err => {
+          if (mounted) setError((err as Error).message);
+        })
+        .finally(() => {
+          if (mounted) setIsLoading(false);
+        });
+      return () => {
+        mounted = false;
+      };
+    }, []),
+  );
 
   if (isLoading) {
     return (
