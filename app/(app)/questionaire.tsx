@@ -44,13 +44,23 @@ export default function Questionnaire() {
         id: q.questionId.toString(),
         question: q.question,
         type: q.type,
-        choices: q.questions_choice
-          ? [
-              { id: `${q.questionId}-1`, text: q.questions_choice.choice1 },
-              { id: `${q.questionId}-2`, text: q.questions_choice.choice2 },
-              { id: `${q.questionId}-3`, text: q.questions_choice.choice3 },
-            ]
-          : undefined,
+        choices:
+          q.questions_choice && q.questions_choice.length > 0
+            ? [
+                {
+                  id: `${q.questionId}-1`,
+                  text: q.questions_choice[0].choice1,
+                },
+                {
+                  id: `${q.questionId}-2`,
+                  text: q.questions_choice[0].choice2,
+                },
+                {
+                  id: `${q.questionId}-3`,
+                  text: q.questions_choice[0].choice3,
+                },
+              ]
+            : undefined,
       }));
       setQuestions(formatted);
     } catch (err: any) {

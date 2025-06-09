@@ -21,7 +21,7 @@ export default function MapScreen() {
   useEffect(() => {
     (async () => {
       const { data, error } = await supabase
-        .from<Tower>('towers')
+        .from('towers')
         .select('*')
         .order('created_at', { ascending: true });
       if (error) {

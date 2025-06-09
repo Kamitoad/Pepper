@@ -267,6 +267,10 @@ const styles = StyleSheet.create({
   cardButton: {
     marginRight: 10,
   },
+  fadingOut: {
+    opacity: 0.3,
+    transform: [{ scale: 0.98 }],
+  },
   button: {
     borderStyle: 'solid',
     borderWidth: 4,

@@ -100,6 +100,7 @@ export default function Profile() {
 
       const { data, error: uploadError } = await supabase.storage
         .from('avatars')
+        // @ts-ignore
         .upload(filePath, file, {
           cacheControl: '3600',
           upsert: true,
@@ -263,7 +264,10 @@ export default function Profile() {
                   />
                 )}
 
-                <CurrencyDisplay currencyId={1} style={{ alignItems: 'flex-start' }} />
+                <CurrencyDisplay
+                  currencyId={1}
+                  style={{ alignItems: 'flex-start' }}
+                />
               </View>
             </View>
             <SecondaryButton
