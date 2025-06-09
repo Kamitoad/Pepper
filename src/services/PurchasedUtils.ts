@@ -1,12 +1,10 @@
-// src/services/PurchasedUtils.ts
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// { [ingredientName]: { [unit]: purchasedAmount } }
 export type PurchaseMap = Record<string, Record<string, number>>;
 
 const KEY = 'globalPurchasedAmounts';
 
-/** Lade die global gekauften Mengen */
+/** Load the globally purchased ingredients */
 export async function loadPurchased(): Promise<PurchaseMap> {
   const raw = await AsyncStorage.getItem(KEY);
   if (!raw) return {};
@@ -17,34 +15,40 @@ export async function loadPurchased(): Promise<PurchaseMap> {
   }
 }
 
-/** Speichere die global gekauften Mengen */
+/** Save the globally purchased ingredients */
 export async function savePurchased(map: PurchaseMap): Promise<void> {
   await AsyncStorage.setItem(KEY, JSON.stringify(map));
 }
 
 /**
- * Toggelt (hinzufügen/entfernen) einer bestimmten Menge
- * @param name Zutatenname
- * @param unit Einheit ("g", "cups", ...)
- * @param amount Menge
+ * Toggle a specific amount for a given ingredient and unit.
+ * If the amount is already marked as purchased, it will be subtracted (unchecked).
+ * If not, it will be added (checked).
+ * @param name Ingredient name
+ * @param unit Unit of the ingredient (e.g., "g", "cups", ...)
+ * @param amount Amount to toggle
+ * @returns Updated PurchaseMap
  */
 export async function togglePurchased(
-  name: string,
-  unit: string,
-  amount: number,
+    name: string,
+    unit: string,
+    amount: number,
 ): Promise<PurchaseMap> {
   const map = await loadPurchased();
   if (!map[name]) map[name] = {};
   const have = map[name][unit] || 0;
-  // wenn bereits >= amount, Entfernen, sonst Hinzufügen
+
+  // If already purchased in required amount or more, subtract it; otherwise add it
   map[name][unit] = have >= amount ? have - amount : have + amount;
-  // falls 0 geworden, löschen
+
+  // Clean up zero values to avoid clutter
   if (map[name][unit] === 0) {
     delete map[name][unit];
     if (Object.keys(map[name]).length === 0) {
       delete map[name];
     }
   }
+
   await savePurchased(map);
   return map;
 }
