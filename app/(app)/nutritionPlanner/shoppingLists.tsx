@@ -14,10 +14,10 @@ import {
   AggregatedIngredient,
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 import ShoppingListCard from '../../../src/components/NutritionPlanner/ShoppingListCard';
+import { usePurchased } from '../../../src/hooks/usePurchased';
 
 const INGREDIENT_DATA_KEY = 'userIngredientDataAll';
 
-// App-wide theme customization
 const theme = {
   ...DefaultTheme,
   colors: {
@@ -32,8 +32,8 @@ const theme = {
 export default function ShoppingListsPage() {
   const router = useRouter();
   const params = useLocalSearchParams<{ plan: string }>();
+  const { purchased, toggle, clearAll } = usePurchased();
 
-  // Parse nutrition plan passed as navigation param
   const raw = params.plan!;
   let plan: NutritionPlanItem[] = [];
   try {
@@ -44,7 +44,6 @@ export default function ShoppingListsPage() {
 
   const [userList, setUserList] = useState<AggregatedIngredient[]>([]);
 
-  // Reload user's shopping list from storage whenever screen gains focus
   useFocusEffect(
     React.useCallback(() => {
       let active = true;
@@ -78,7 +77,6 @@ export default function ShoppingListsPage() {
     }, []),
   );
 
-  // Aggregate ingredients from the full meal plan and from each recipe individually
   const allList = aggregateIngredients(plan) ?? [];
   const perRecipe = plan.map(r => ({
     id: `r-${r.title}`,
@@ -86,17 +84,15 @@ export default function ShoppingListsPage() {
     items: aggregateIngredients([r]) ?? [],
   }));
 
-  // Prepare all cards to display in the horizontal scroll
+  const { width } = Dimensions.get('window');
+  const margin = 0.05 * width;
+  const cardWidth = 0.9 * width;
+
   const cards = [
     { id: 'user', title: 'Deine Einkaufsliste', items: userList ?? [] },
     { id: 'all', title: 'Gesamte Einkaufsliste', items: allList },
     ...perRecipe,
   ];
-
-  // Responsive card layout sizing
-  const { width } = Dimensions.get('window');
-  const margin = 0.05 * width;
-  const cardWidth = 0.9 * width;
 
   return (
     <PaperProvider theme={theme}>
@@ -121,11 +117,14 @@ export default function ShoppingListsPage() {
                 listId={item.id}
                 title={item.title}
                 items={Array.isArray(item.items) ? item.items : []}
+                purchased={purchased}
+                toggle={toggle}
                 onClear={
                   item.id === 'user'
                     ? () => {
                         setUserList([]);
                         AsyncStorage.removeItem(INGREDIENT_DATA_KEY);
+                        clearAll();
                       }
                     : undefined
                 }
