@@ -206,12 +206,12 @@ export default function NutritionPlannerCreate() {
         <Portal>
           <Dialog visible={dialogVisible} onDismiss={closeDialog}>
             <Dialog.Title style={{ color: '#000000' }}>
-              What is important for this nutrition plan?
+              Wie möchtest du deinen nächten Ernährungsplan haben?
             </Dialog.Title>
             <Dialog.Content>
               <TextInput
                 mode="outlined"
-                placeholder="What matters to you?"
+                placeholder="Was ist dir wichtig??"
                 value={prompt}
                 onChangeText={setPrompt}
                 style={styles.simpleInput}
