@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   DefaultTheme,
 } from 'react-native-paper';
+import { useRouter } from 'expo-router';
 import {
   getQuestionnaire,
   getSavedNutritionPlan,
@@ -29,7 +30,7 @@ const theme = {
   },
 };
 
-const NutritionPlannerCreate: React.FC = () => {
+export default function NutritionPlannerCreate() {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [questionnaire, setQuestionnaire] = useState<Record<
@@ -39,8 +40,14 @@ const NutritionPlannerCreate: React.FC = () => {
   const [mealPlan, setMealPlan] = useState<NutritionPlanItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
+  const router = useRouter();
 
-  // Fetches saves MealPlan
+  // New state for calories, servings and max cooking time
+  const [caloriesPerServing, setCaloriesPerServing] = useState<string>('');
+  const [servingsPerDish, setServingsPerDish] = useState<string>('');
+  const [maxCookingTime, setMaxCookingTime] = useState<string>('');
+
+  // Fetches saved MealPlan
   useEffect(() => {
     const loadSavedPlan = async () => {
       try {
@@ -49,10 +56,7 @@ const NutritionPlannerCreate: React.FC = () => {
           setMealPlan(saved.meal_plan as NutritionPlanItem[]);
         }
       } catch (error) {
-        console.error(
-          'Fehler beim Laden des gespeicherten Ernährungsplans:',
-          error,
-        );
+        console.error('Error loading saved nutrition plan:', error);
       } finally {
         setInitialLoading(false);
       }
@@ -60,7 +64,6 @@ const NutritionPlannerCreate: React.FC = () => {
     loadSavedPlan();
   }, []);
 
-  // Questionnaire gets fetched
   useEffect(() => {
     const fetchQuestionnaire = async () => {
       try {
@@ -83,11 +86,23 @@ const NutritionPlannerCreate: React.FC = () => {
     }
     setLoading(true);
     try {
-      const plan = await generateMealPlan(questionnaire, prompt);
+      // pass new parameters to generateMealPlan
+      const plan = await generateMealPlan(
+        questionnaire,
+        prompt,
+        parseInt(caloriesPerServing, 10),
+        parseInt(servingsPerDish, 10),
+        parseInt(maxCookingTime, 10),
+      );
       setMealPlan(plan);
     } catch (error) {
       console.error('Error generating meal plan:', error);
     } finally {
+      // clear input fields after pressing "Generieren"
+      setPrompt('');
+      setCaloriesPerServing('');
+      setServingsPerDish('');
+      setMaxCookingTime('');
       setLoading(false);
       closeDialog();
     }
@@ -103,6 +118,7 @@ const NutritionPlannerCreate: React.FC = () => {
       </PaperProvider>
     );
   }
+
   const getIconName = (category: string) => {
     switch (category) {
       case 'Salad':
@@ -135,7 +151,7 @@ const NutritionPlannerCreate: React.FC = () => {
       title={`${item.day} • ${item.title}`}
       titleStyle={{ color: '#000000' }}
       titleNumberOfLines={2}
-      description={`Category: ${item.category}\n${item.description}\nDuration: ${item.cooking_time_minutes} min | Servings: ${item.servings} \nCalorien pro Portion: ${item.nutrition_per_serving.calories} kcal \nFett pro Portion: ${item.nutrition_per_serving.fat_g} Gramm \nProtein pro Portion: ${item.nutrition_per_serving.protein_g} Gramm \nZucker pro Portion: ${item.nutrition_per_serving.sugar_g} Gramm `}
+      description={`Category: ${item.category}\n${item.description}\nDuration: ${item.cooking_time_minutes} min | Servings: ${item.servings} \nCalories per Serving: ${item.nutrition_per_serving.calories} kcal \nFat per Serving: ${item.nutrition_per_serving.fat_g} g \nProtein per Serving: ${item.nutrition_per_serving.protein_g} g \nSugar per Serving: ${item.nutrition_per_serving.sugar_g} g `}
       descriptionStyle={{ color: '#333333' }}
       descriptionNumberOfLines={10}
       left={props => (
@@ -145,8 +161,27 @@ const NutritionPlannerCreate: React.FC = () => {
           color="#000000"
         />
       )}
+      onPress={() =>
+        router.push({
+          pathname: './nutritionPlannerDetail',
+          params: {
+            item: JSON.stringify(item),
+          },
+        })
+      }
     />
   );
+
+  if (initialLoading) {
+    return (
+      <PaperProvider theme={theme}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#000000" />
+          <Text style={styles.loadingText}>Loading saved meal plan...</Text>
+        </View>
+      </PaperProvider>
+    );
+  }
 
   return (
     <PaperProvider theme={theme}>
@@ -186,6 +221,60 @@ const NutritionPlannerCreate: React.FC = () => {
                   },
                 }}
               />
+
+              {/* TextInput for approximate calories per serving */}
+              <TextInput
+                mode="outlined"
+                label="Calorien pro Portion (kcal)"
+                value={caloriesPerServing}
+                onChangeText={setCaloriesPerServing}
+                keyboardType="numeric"
+                style={styles.simpleInput}
+                theme={{
+                  colors: {
+                    text: '#000000',
+                    primary: '#000000',
+                    placeholder: '#666666',
+                    background: '#FFFFFF',
+                  },
+                }}
+              />
+
+              {/* TextInput for number of servings per dish */}
+              <TextInput
+                mode="outlined"
+                label="Portionen pro Rezept"
+                value={servingsPerDish}
+                onChangeText={setServingsPerDish}
+                keyboardType="numeric"
+                style={styles.simpleInput}
+                theme={{
+                  colors: {
+                    text: '#000000',
+                    primary: '#000000',
+                    placeholder: '#666666',
+                    background: '#FFFFFF',
+                  },
+                }}
+              />
+
+              {/* TextInput for max cooking time in minutes */}
+              <TextInput
+                mode="outlined"
+                label="Max. Kochzeit (min)"
+                value={maxCookingTime}
+                onChangeText={setMaxCookingTime}
+                keyboardType="numeric"
+                style={styles.simpleInput}
+                theme={{
+                  colors: {
+                    text: '#000000',
+                    primary: '#000000',
+                    placeholder: '#666666',
+                    background: '#FFFFFF',
+                  },
+                }}
+              />
             </Dialog.Content>
             <Dialog.Actions>
               <Button onPress={closeDialog} color="#000000">
@@ -213,7 +302,7 @@ const NutritionPlannerCreate: React.FC = () => {
       </View>
     </PaperProvider>
   );
-};
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -231,6 +320,7 @@ const styles = StyleSheet.create({
   },
   simpleInput: {
     backgroundColor: '#FFFFFF',
+    marginTop: 16,
   },
   loadingContainer: {
     flex: 1,
@@ -244,5 +334,3 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
 });
-
-export default NutritionPlannerCreate;
