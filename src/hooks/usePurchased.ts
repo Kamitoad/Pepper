@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
-import { togglePurchased, loadPurchased } from '../services/PurchasedUtils';
-import type { PurchaseMap } from '../services/PurchasedUtils';
+import { togglePurchased, loadPurchased } from '../services/nutritionPlanner/PurchasedUtils';
+import type { PurchaseMap } from '../services/nutritionPlanner/PurchasedUtils';
 
 export function usePurchased() {
   const [purchased, setPurchased] = useState<PurchaseMap>({});

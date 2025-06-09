@@ -30,9 +30,9 @@ export async function savePurchased(map: PurchaseMap): Promise<void> {
  * @returns Updated PurchaseMap
  */
 export async function togglePurchased(
-    name: string,
-    unit: string,
-    amount: number,
+  name: string,
+  unit: string,
+  amount: number,
 ): Promise<PurchaseMap> {
   const map = await loadPurchased();
   if (!map[name]) map[name] = {};

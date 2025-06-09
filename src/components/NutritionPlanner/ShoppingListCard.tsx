@@ -9,7 +9,7 @@ import {
   Button,
 } from 'react-native-paper';
 import { AggregatedIngredient } from '../../services/nutritionPlanner/nutritionPlannerUtils';
-import type { PurchaseMap } from '../../services/PurchasedUtils';
+import type { PurchaseMap } from '../../services/nutritionPlanner/PurchasedUtils';
 
 interface Props {
   listId: string;
