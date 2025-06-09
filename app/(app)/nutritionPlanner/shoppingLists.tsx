@@ -1,8 +1,13 @@
-// app/shoppingLists.tsx
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, FlatList, Dimensions } from 'react-native';
-import { Provider as PaperProvider, DefaultTheme } from 'react-native-paper';
-import { useLocalSearchParams } from 'expo-router';
+import {
+  Provider as PaperProvider,
+  Appbar,
+  DefaultTheme,
+} from 'react-native-paper';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import { NutritionPlanItem } from '../../../src/models/NutritionPlanItem';
 import {
   aggregateIngredients,
@@ -10,6 +15,9 @@ import {
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 import ShoppingListCard from '../../../src/components/NutritionPlanner/ShoppingListCard';
 
+const INGREDIENT_DATA_KEY = 'USER_INGREDIENT_DATA_all';
+
+// App-wide theme customization
 const theme = {
   ...DefaultTheme,
   colors: {
@@ -22,7 +30,10 @@ const theme = {
 };
 
 export default function ShoppingListsPage() {
+  const router = useRouter();
   const params = useLocalSearchParams<{ plan: string }>();
+
+  // Parse nutrition plan passed as navigation param
   const raw = params.plan!;
   let plan: NutritionPlanItem[] = [];
   try {
@@ -31,30 +42,69 @@ export default function ShoppingListsPage() {
     plan = [];
   }
 
-  // 1. gesamte Einkaufsliste
-  const allList: AggregatedIngredient[] = aggregateIngredients(plan);
-  // 2. pro Rezept einzelne Liste
+  const [userList, setUserList] = useState<AggregatedIngredient[]>([]);
+
+  // Reload user's shopping list from storage whenever screen gains focus
+  useFocusEffect(
+    React.useCallback(() => {
+      let active = true;
+
+      const loadUserList = async () => {
+        const rawStored = await AsyncStorage.getItem(INGREDIENT_DATA_KEY);
+        if (!active) return;
+
+        if (rawStored) {
+          try {
+            const parsed = JSON.parse(rawStored);
+            if (Array.isArray(parsed)) {
+              setUserList(parsed);
+            } else {
+              console.warn('Stored ingredient data is not an array:', parsed);
+              setUserList([]);
+            }
+          } catch {
+            setUserList([]);
+          }
+        } else {
+          setUserList([]);
+        }
+      };
+
+      loadUserList();
+
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+
+  // Aggregate ingredients from the full meal plan and from each recipe individually
+  const allList = aggregateIngredients(plan) ?? [];
   const perRecipe = plan.map(r => ({
+    id: `r-${r.title}`,
     title: r.title,
-    items: aggregateIngredients([r]),
+    items: aggregateIngredients([r]) ?? [],
   }));
 
-  // kombiniere: erstes Element = Gesamt, dann jeweils pro Rezept
+  // Prepare all cards to display in the horizontal scroll
   const cards = [
+    { id: 'user', title: 'Deine Einkaufsliste', items: userList ?? [] },
     { id: 'all', title: 'Gesamte Einkaufsliste', items: allList },
-    ...perRecipe.map((r, idx) => ({
-      id: `r${idx}`,
-      title: r.title,
-      items: r.items,
-    })),
+    ...perRecipe,
   ];
 
+  // Responsive card layout sizing
   const { width } = Dimensions.get('window');
-  const margin = 16;
-  const cardWidth = width - margin * 2;
+  const margin = 0.05 * width;
+  const cardWidth = 0.9 * width;
 
   return (
     <PaperProvider theme={theme}>
+      <Appbar.Header>
+        <Appbar.BackAction onPress={() => router.back()} />
+        <Appbar.Content title="Einkaufslisten" />
+      </Appbar.Header>
+
       <View style={styles.container}>
         <FlatList
           data={cards}
@@ -70,7 +120,15 @@ export default function ShoppingListsPage() {
               <ShoppingListCard
                 listId={item.id}
                 title={item.title}
-                items={item.items}
+                items={Array.isArray(item.items) ? item.items : []}
+                onClear={
+                  item.id === 'user'
+                    ? () => {
+                        setUserList([]);
+                        AsyncStorage.removeItem(INGREDIENT_DATA_KEY);
+                      }
+                    : undefined
+                }
               />
             </View>
           )}
@@ -84,6 +142,5 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    justifyContent: 'center',
   },
 });
