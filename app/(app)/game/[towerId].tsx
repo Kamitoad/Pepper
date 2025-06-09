@@ -52,6 +52,7 @@ export default function TowerScreen() {
     removePlaced,
     enqueuePlace,
     enqueueRemove,
+    enqueueInventoryRemove,
     syncPending,
     syncing,
     syncError,
@@ -62,8 +63,10 @@ export default function TowerScreen() {
 
   // Build-Mode
   const [buildMode, setBuildMode] = useState(false);
-  const onToggleBuildMode = () => {
-    if (buildMode) syncPending();
+  const onToggleBuildMode = async () => {
+    if (buildMode) {
+      await syncPending();
+    }
     setBuildMode(b => !b);
   };
 
@@ -90,6 +93,7 @@ export default function TowerScreen() {
     occupiedGrid,
     (item: InventoryItemType | PlacedItem, floorIdx, cellX, cellY) => {
       // onPlace
+      const inventoryId = item.id; // das ist die ID in deiner inventory-Tabelle
       const floorId = displayedFloors[floorIdx].id;
       const tempId = nextTempId;
       setNextTempId(id => id + 1);
@@ -103,7 +107,8 @@ export default function TowerScreen() {
 
       const newItem: PlacedItem = { ...item, floorId, pos_x: cellX, pos_y: cellY, id: item.id, tempId };
       addPlaced(newItem);
-      enqueuePlace({ tempId, floorId, templateId: item.furniture_id, pos_x: cellX, pos_y: cellY });
+      enqueuePlace({ tempId, floorId, templateId: item.furniture_id, pos_x: cellX, pos_y: cellY, inventoryId });
+      enqueueInventoryRemove(inventoryId);
     },
     (item: InventoryItemType | PlacedItem) => {
       // onReturnToInventory
