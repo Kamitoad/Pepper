@@ -168,7 +168,7 @@ export default function NutritionPlannerCreate() {
       title={`${item.day} • ${item.title}`}
       titleStyle={{ color: '#000000' }}
       titleNumberOfLines={2}
-      description={`Category: ${item.category}\n${item.description}\nDuration: ${item.cooking_time_minutes} min | Servings: ${item.servings} \nCalories per Serving: ${item.nutrition_per_serving.calories} kcal \nFat per Serving: ${item.nutrition_per_serving.fat_g} g \nProtein per Serving: ${item.nutrition_per_serving.protein_g} g \nSugar per Serving: ${item.nutrition_per_serving.sugar_g} g`}
+      description={`Kategorie: ${item.category}\n${item.description}\nKochdauer: ${item.cooking_time_minutes} min | Poritonen: ${item.servings} \nKalorien pro Portion: ${item.nutrition_per_serving.calories} kcal \nFett pro Portion: ${item.nutrition_per_serving.fat_g} gr \nProtein pro Portion: ${item.nutrition_per_serving.protein_g} gr \nZucker pro Portion: ${item.nutrition_per_serving.sugar_g} gr`}
       descriptionStyle={{ color: '#333333' }}
       descriptionNumberOfLines={10}
       left={props => (
