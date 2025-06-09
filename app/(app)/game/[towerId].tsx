@@ -1,10 +1,10 @@
 // src/screens/game/[towerId]/TowerScreen.tsx
 
-import React, { useMemo, useRef, useEffect, useState } from 'react';
+import React, {useMemo, useRef, useEffect, useState, useCallback} from 'react';
 import { View, Text, ActivityIndicator, StyleSheet, ScrollView } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { FAB } from 'react-native-paper';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import {useRouter, useLocalSearchParams, useFocusEffect} from 'expo-router';
 import { useFloorOps } from '../../../src/hooks/useFloorOps';
 
 import { useAuth } from '../../../src/services/Auth';
@@ -57,6 +57,7 @@ export default function TowerScreen() {
         setInventory,
         loading: invLoading,
         error: invError,
+        refetch: refetchInventory,
     } = useInventory(userId, allowedType);
 
     // Hooks for placing, moving, and removing furniture
@@ -97,6 +98,16 @@ export default function TowerScreen() {
             setPlacedItems(initial);
         }
     }, [towerLoading, invLoading, floors]);
+
+    useFocusEffect(
+        useCallback(() => {
+            if (userId && allowedType) {
+                refetchInventory();
+            }
+        }, [userId, allowedType, refetchInventory])
+    );
+
+
 
     // Handler for dropping an item into the grid
     const handlePlace = async (

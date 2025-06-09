@@ -36,7 +36,7 @@ export function useInventory(userId?: string, templateType?: string) {
      * - Filters by profile_id and by templateType
      * - Updates loading, inventory, and error state accordingly
      */
-    const fetchInventory = useCallback(async () => {
+   const fetchInventory = useCallback(async () => {
         // Do nothing until we have both the user ID and the templateType to filter by
         if (!userId || !templateType) {
             return;
