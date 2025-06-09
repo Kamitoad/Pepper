@@ -1,17 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, Text } from 'react-native';
 import {
   Provider as PaperProvider,
   Button,
   Card,
-  Title,
   Paragraph,
   List,
   DefaultTheme,
+  Snackbar,
+  Appbar,
 } from 'react-native-paper';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { NutritionPlanItem } from '../../../src/models/NutritionPlanItem';
+import {
+  aggregateIngredients,
+  AggregatedIngredient,
+} from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 
+const userIngredientsKey = 'userIngredientDataAll';
+
+// Custom theme to match app styling
 const theme = {
   ...DefaultTheme,
   colors: {
@@ -26,13 +35,15 @@ const theme = {
 export default function NutritionPlannerDetail() {
   const router = useRouter();
   const params = useLocalSearchParams<{ item: string }>();
-  const rawItem = params.item;
-  let item: NutritionPlanItem;
+  const rawItem = params.item!;
+  const [visible, setVisible] = useState(false);
 
+  // Parse the recipe item from query params
+  let item: NutritionPlanItem;
   try {
     item = JSON.parse(rawItem);
-  } catch (error) {
-    console.error('Failed to parse item params:', error);
+  } catch {
+    // Fallback to empty object if parsing fails
     item = {
       day: '',
       title: '',
@@ -51,6 +62,48 @@ export default function NutritionPlannerDetail() {
     };
   }
 
+  // Add this recipe's ingredients to the user's saved shopping list
+  const handleAddToList = async () => {
+    try {
+      const current = aggregateIngredients([item]);
+
+      const rawStored = await AsyncStorage.getItem(userIngredientsKey);
+      let existing: AggregatedIngredient[] = [];
+
+      if (rawStored) {
+        const parsed = JSON.parse(rawStored);
+        if (Array.isArray(parsed)) {
+          existing = parsed;
+        }
+      }
+
+      // Merge quantities of same ingredients and units
+      const map: Record<string, Record<string, number>> = {};
+      existing.forEach(i => {
+        map[i.name] = { ...i.quantities };
+      });
+      current.forEach(i => {
+        if (!map[i.name]) map[i.name] = {};
+        Object.entries(i.quantities).forEach(([unit, qty]) => {
+          map[i.name][unit] = (map[i.name][unit] || 0) + qty;
+        });
+      });
+
+      const merged: AggregatedIngredient[] = Object.entries(map).map(
+        ([name, quantities]) => ({ name, quantities }),
+      );
+
+      // Save updated list
+      await AsyncStorage.setItem(userIngredientsKey, JSON.stringify(merged));
+
+      // Show confirmation snackbar
+      setVisible(true);
+    } catch (err) {
+      console.error('Failed to add to shopping list:', err);
+    }
+  };
+
+  // Get an appropriate icon for the recipe's category
   const getIconName = (category: string) => {
     switch (category) {
       case 'Salad':
@@ -80,26 +133,24 @@ export default function NutritionPlannerDetail() {
 
   return (
     <PaperProvider theme={theme}>
+      <Appbar.Header>
+        <Appbar.BackAction onPress={() => router.back()} />
+        <Appbar.Content title="Rezept" />
+      </Appbar.Header>
       <View style={styles.container}>
-        <Button onPress={() => router.back()} color="#000000">
-          Back
-        </Button>
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <Card style={styles.card}>
             <Card.Content>
-              {/* Dish Icon and Title */}
+              {/* Title and Icon */}
               <View style={styles.dishRow}>
-                <List.Icon
-                  icon={getIconName(item.category)}
-                  color="#000000"
-                />
+                <List.Icon icon={getIconName(item.category)} color="#000000" />
                 <Text style={styles.dishTitle}>{item.title}</Text>
               </View>
 
-              {/* Info Row: Calories, Time, Servings */}
+              {/* Metadata row (calories, time, servings) */}
               <View style={styles.infoRow}>
                 <View style={styles.infoItem}>
-                  <List.Icon icon="fire"color="#000000" />
+                  <List.Icon icon="fire" color="#000000" />
                   <Text style={styles.infoText}>
                     {`${item.nutrition_per_serving.calories} kcal`}
                   </Text>
@@ -111,58 +162,60 @@ export default function NutritionPlannerDetail() {
                   </Text>
                 </View>
                 <View style={styles.infoItem}>
-                  <List.Icon
-                    icon="silverware-fork-knife"
-
-                    color="#000000"
-                  />
+                  <List.Icon icon="silverware-fork-knife" color="#000000" />
                   <Text style={styles.infoText}>
                     {`${item.servings} Portionen`}
                   </Text>
                 </View>
               </View>
 
-              {/* Description */}
+              {/* Add to shopping list button */}
+              <Button
+                mode="outlined"
+                onPress={handleAddToList}
+                style={styles.addButton}
+                color="#000000"
+              >
+                Zur Einkaufsliste hinzufügen
+              </Button>
+
+              {/* Recipe description */}
               <Paragraph style={styles.paragraph}>{item.description}</Paragraph>
 
-              {/* Accordion Sections */}
+              {/* Expandable sections: Nutrition, Ingredients, Steps */}
               <List.Section>
                 <List.Accordion
-                  title="Nutrition per Serving"
+                  title="Nährwerte pro Portion"
                   titleStyle={styles.accordionTitle}
                 >
-                  <View style={styles.nutritionRow}>
-                    <Text style={styles.nutritionLabel}>Calories:</Text>
-                    <Text style={styles.nutritionValue}>
-                      {`${item.nutrition_per_serving.calories} kcal`}
-                    </Text>
-                  </View>
-                  <View style={styles.nutritionRow}>
-                    <Text style={styles.nutritionLabel}>Fat:</Text>
-                    <Text style={styles.nutritionValue}>
-                      {`${item.nutrition_per_serving.fat_g} g`}
-                    </Text>
-                  </View>
-                  <View style={styles.nutritionRow}>
-                    <Text style={styles.nutritionLabel}>Protein:</Text>
-                    <Text style={styles.nutritionValue}>
-                      {`${item.nutrition_per_serving.protein_g} g`}
-                    </Text>
-                  </View>
-                  <View style={styles.nutritionRow}>
-                    <Text style={styles.nutritionLabel}>Sugar:</Text>
-                    <Text style={styles.nutritionValue}>
-                      {`${item.nutrition_per_serving.sugar_g} g`}
-                    </Text>
-                  </View>
+                  {['calories', 'fat_g', 'protein_g', 'sugar_g'].map(key => {
+                    const label =
+                      key === 'calories'
+                        ? 'Kalorien'
+                        : key === 'fat_g'
+                          ? 'Fett'
+                          : key === 'protein_g'
+                            ? 'Protein'
+                            : 'Zucker';
+                    return (
+                      <View key={key} style={styles.nutritionRow}>
+                        <Text style={styles.nutritionLabel}>{label}:</Text>
+                        <Text style={styles.nutritionValue}>
+                          {`${(item.nutrition_per_serving as any)[key]}${
+                            key === 'calories' ? ' kcal' : ' g'
+                          }`}
+                        </Text>
+                      </View>
+                    );
+                  })}
                 </List.Accordion>
 
                 <List.Accordion
-                  title="Ingredients"
+                  title="Zutaten"
                   titleStyle={styles.accordionTitle}
                 >
-                  {item.ingredients.map((ing, index) => (
-                    <View key={index} style={styles.ingredientRow}>
+                  {item.ingredients.map((ing, idx) => (
+                    <View key={idx} style={styles.ingredientRow}>
                       <Text style={styles.ingredientName}>{ing.name}</Text>
                       <Text style={styles.ingredientQuantity}>
                         {ing.quantity}
@@ -172,12 +225,12 @@ export default function NutritionPlannerDetail() {
                 </List.Accordion>
 
                 <List.Accordion
-                  title="Steps"
+                  title="Schritte"
                   titleStyle={styles.accordionTitle}
                 >
-                  {item.steps.map((step, index) => (
-                    <View key={index} style={styles.stepRow}>
-                      <Text style={styles.stepIndex}>{`${index + 1}.`}</Text>
+                  {item.steps.map((step, idx) => (
+                    <View key={idx} style={styles.stepRow}>
+                      <Text style={styles.stepIndex}>{`${idx + 1}.`}</Text>
                       <Text style={styles.stepText}>{step}</Text>
                     </View>
                   ))}
@@ -186,30 +239,36 @@ export default function NutritionPlannerDetail() {
             </Card.Content>
           </Card>
         </ScrollView>
+
+        {/* Snackbar for success feedback */}
+        <Snackbar
+          visible={visible}
+          onDismiss={() => setVisible(false)}
+          duration={3000}
+          style={{ backgroundColor: '#000000' }}
+        >
+          Erfolgreich zur Einkaufsliste hinzugefügt
+        </Snackbar>
       </View>
     </PaperProvider>
   );
 }
 
+// Layout and styling
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
+  addButton: {
+    margin: 16,
+  },
   scrollContent: {
-    padding: 16,
+    paddingHorizontal: 16,
   },
   card: {
     backgroundColor: '#FFFFFF',
-  },
-  headerContainer: {
-    alignItems: 'center',
     marginBottom: 16,
-  },
-  sectionLabel: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#000000',
   },
   dishRow: {
     flexDirection: 'row',

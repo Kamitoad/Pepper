@@ -365,7 +365,9 @@ export default function CalendarPage() {
                     <SecondaryButton title="Bearbeiten" onPress={onStartEdit} />
                   </View>
                 )}
-                <ConfirmButton onPress={editResult ? onSaveEdit : onStartEdit} />
+                <ConfirmButton
+                  onPress={editResult ? onSaveEdit : onStartEdit}
+                />
               </View>
             ) : (
               <>
@@ -374,7 +376,9 @@ export default function CalendarPage() {
                     <WeeklyPlanDisplay plan={weeklyPlan} />
                   </View>
                 ) : (
-                  <Text style={styles.infoText}>Kein Wochenplan vorhanden.</Text>
+                  <Text style={styles.infoText}>
+                    Kein Wochenplan vorhanden.
+                  </Text>
                 )}
               </>
             )}
