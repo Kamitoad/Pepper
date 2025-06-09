@@ -92,13 +92,16 @@ export default function Profile() {
       const fileName = `${Date.now()}.${fileExt}`;
       const filePath = fileName;
 
-      // Convert local image URI to Blob for Supabase upload
-      const response = await fetch(uploadUri);
-      const blob = await response.blob();
+      const file = {
+        uri: uploadUri,
+        name: fileName,
+        type: `image/${fileExt}`,
+      };
 
       const { data, error: uploadError } = await supabase.storage
         .from('avatars')
-        .upload(filePath, blob, {
+        // @ts-ignore
+        .upload(filePath, file, {
           cacheControl: '3600',
           upsert: true,
         });
