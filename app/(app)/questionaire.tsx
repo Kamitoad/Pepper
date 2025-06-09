@@ -1,23 +1,22 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
-  Button,
   StyleSheet,
-  ActivityIndicator,
   ScrollView,
   ImageBackground,
   Dimensions,
 } from 'react-native';
-import { Text, TextInput } from 'react-native-paper';
+import { Text } from 'react-native-paper';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/services/Auth';
 import { supabase } from '../../src/utils/supabase';
 import { submitQuestionnaire } from '../../src/services/questionaire';
-import { RawQuestion, Question } from '../../src/models/question';
+import { RawQuestion, Question } from '../../src/models/Question';
 import { textStyles, bigHighlightedText } from '../../src/styles/fontStyles';
 import SecondaryButton from '../../src/components/SecondaryButton';
 import SelectButton from '../../src/components/SelectButton';
 import CustomInputfield from '../../src/components/FormElements/CustomInputfield';
+import LoadingScreen from '../../src/components/LoadingScreen';
 
 export default function Questionnaire() {
   const { session } = useAuth();
@@ -45,13 +44,23 @@ export default function Questionnaire() {
         id: q.questionId.toString(),
         question: q.question,
         type: q.type,
-        choices: q.questions_choice
-          ? [
-              { id: `${q.questionId}-1`, text: q.questions_choice.choice1 },
-              { id: `${q.questionId}-2`, text: q.questions_choice.choice2 },
-              { id: `${q.questionId}-3`, text: q.questions_choice.choice3 },
-            ]
-          : undefined,
+        choices:
+          q.questions_choice && q.questions_choice.length > 0
+            ? [
+                {
+                  id: `${q.questionId}-1`,
+                  text: q.questions_choice[0].choice1,
+                },
+                {
+                  id: `${q.questionId}-2`,
+                  text: q.questions_choice[0].choice2,
+                },
+                {
+                  id: `${q.questionId}-3`,
+                  text: q.questions_choice[0].choice3,
+                },
+              ]
+            : undefined,
       }));
       setQuestions(formatted);
     } catch (err: any) {
@@ -93,7 +102,7 @@ export default function Questionnaire() {
       const { error: updateError } = await supabase
         .from('profiles')
         .update({ questionnaire_completed: true })
-        .eq('profileId', session.user.id);
+        .eq('profile_id', session.user.id);
       if (updateError) throw updateError;
       setPhase('success');
     } catch (err: any) {
@@ -110,10 +119,7 @@ export default function Questionnaire() {
         style={styles.infoBackground}
       >
         <View style={styles.container}>
-          <ActivityIndicator size="large" />
-          <Text style={styles.statusText}>
-            Deine Antworten werden verarbeitet …
-          </Text>
+          <LoadingScreen />
         </View>
       </ImageBackground>
     );
@@ -155,7 +161,7 @@ export default function Questionnaire() {
   if (!questions) {
     return (
       <View style={styles.container}>
-        <ActivityIndicator size="large" />
+        <LoadingScreen />
       </View>
     );
   }
@@ -174,7 +180,7 @@ export default function Questionnaire() {
       >
         <View style={styles.header}>
           <Text variant="headlineLarge" style={textStyles.subtitle}>
-            Questionaire
+            Kennenlernbogen
           </Text>
         </View>
         <View style={styles.container}>

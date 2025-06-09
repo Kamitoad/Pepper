@@ -1,7 +1,8 @@
 export type unifiedEvent = {
   source: 'google' | 'task' | 'habit';
   title: string;
-  start?: Date;
+  start: Date;
   end?: Date;
   todoId?: number;
+  raw?: any;
 };

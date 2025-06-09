@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
+import { View } from 'react-native';
+import { useRouter } from 'expo-router';
 import {
   GoogleSignin,
-  GoogleSigninButton,
   statusCodes,
 } from '@react-native-google-signin/google-signin';
-import { supabase } from '../utils/supabase';
-import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { supabase } from '../utils/supabase';
+import PrimaryButton from './PrimaryButton'; // adjust path if needed
 
 export default function GoogleAuth() {
   const router = useRouter();
@@ -41,10 +41,12 @@ export default function GoogleAuth() {
         provider: 'google',
         token: idToken,
       });
+
       if (error) {
         console.error('Supabase sign-in error:', error.message);
         return;
       }
+
       // If profile is already done, AuthGate will bounce you home;
       // otherwise it’ll send you to /questionaire
       router.replace('/');
@@ -62,16 +64,31 @@ export default function GoogleAuth() {
   };
 
   return (
-    <View style={styles.container}>
-      <GoogleSigninButton
-        size={GoogleSigninButton.Size.Wide}
-        color={GoogleSigninButton.Color.Dark}
-        onPress={signInWithGoogle}
-      />
+    <View>
+      <PrimaryButton title="Los!" onPress={signInWithGoogle} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {},
-});
+export async function refreshAccessToken(): Promise<string> {
+  const tokens = await GoogleSignin.getTokens();
+  const accessToken = tokens.accessToken;
+
+  if (!accessToken) {
+    throw new Error('Failed to refresh Google access token');
+  }
+
+  await AsyncStorage.setItem('google_access_token', accessToken);
+  return accessToken;
+}
+
+export async function getCalendarAccessToken(): Promise<string> {
+  await refreshAccessToken();
+  let accessTokens = await AsyncStorage.getItem('google_access_token');
+
+  if (!accessTokens) {
+    accessTokens = await refreshAccessToken();
+  }
+
+  return accessTokens;
+}

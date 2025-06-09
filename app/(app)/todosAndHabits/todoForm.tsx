@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Alert, ScrollView } from 'react-native';
+import { View, StyleSheet, Alert, ScrollView, TextInput } from 'react-native';
 import { Text } from 'react-native-paper';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as Notifications from 'expo-notifications';
@@ -26,10 +26,12 @@ import TabSwitch from '../../../src/components/FormElements/TabSwitch';
 import BackButton from '../../../src/components/Navigation/BackButton';
 import { Task } from '../../../src/models/Task';
 import { Habit } from '../../../src/models/Habit';
+import { supabase } from '../../../src/utils/supabase';
+import { NotificationTriggerInput } from 'expo-notifications';
 
 export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
 
-export default function todoForm() {
+export default function TodoForm() {
   const params = useLocalSearchParams();
   const { todoId } = useLocalSearchParams<{ todoId?: string }>();
   const { activeTabParam } = useLocalSearchParams<{
@@ -63,7 +65,9 @@ export default function todoForm() {
 
   const [editMode, setEditMode] = useState(false);
   const [editTaskBool, setEditTaskBool] = useState(false);
-  const [initializing, setInitializing] = useState<boolean>(!!todoId);
+  const [initializing, setInitializing] = useState(
+    process.env.NODE_ENV !== 'test' && !!todoId,
+  );
 
   const priorityOptions = [
     { label: 'niedrig', value: 'easy' },
@@ -112,32 +116,42 @@ export default function todoForm() {
     const permissionGranted = await NotificationsService.requestPermissions();
     if (!permissionGranted) return;
 
-    let trigger: Notifications.NotificationTriggerInput | undefined;
+    let trigger;
 
     switch (type) {
       case 'none': {
         if (!date) return;
-        trigger = { type: 'date', date };
+        trigger = { type: 'date', date } as const;
         break;
       }
       case 'daily': {
         const d = date ?? new Date();
-        trigger = { hour: d.getHours(), minute: d.getMinutes(), repeats: true };
+        trigger = {
+          type: 'daily',
+          hour: d.getHours(),
+          minute: d.getMinutes(),
+          repeats: true,
+        } as const;
         break;
       }
       case 'weekly': {
         const w = date ?? new Date();
-        const weekday = ((w.getDay() + 6) % 7) + 1; // 1‑7 (Mo–So)
+        const weekday = ((w.getDay() + 6) % 7) + 1;
         trigger = {
+          type: 'calendar',
           weekday,
           hour: w.getHours(),
           minute: w.getMinutes(),
           repeats: true,
-        } as any;
+        } as const;
         break;
       }
       case 'monthly': {
-        trigger = { seconds: 30 * 24 * 60 * 60, repeats: true };
+        trigger = {
+          type: 'interval',
+          seconds: 30 * 24 * 60 * 60,
+          repeats: true,
+        } as const;
         break;
       }
     }
@@ -177,7 +191,7 @@ export default function todoForm() {
           priority,
           isDone: false,
           isPlanableByAI,
-          profileId: session?.user.id ?? '',
+          profile_id: session?.user.id ?? '',
           repeatType: repeatType,
           dueDate: dueDate ? dueDate.toISOString() : undefined,
           duration: hours * 60 + minutes,
@@ -197,7 +211,7 @@ export default function todoForm() {
           type: 'habit',
           isDone: false,
           isPlanableByAI,
-          profileId: session?.user.id ?? '',
+          profile_id: session?.user.id ?? '',
           repeatType: repeatType,
           dueDate: dueDate ? dueDate.toISOString() : undefined,
           duration: hours * 60 + minutes,
@@ -369,6 +383,7 @@ export default function todoForm() {
           )}
 
           <ConfirmButton
+            testID="submit-todo"
             onPress={editMode ? handleEditTodo : handleCreateTodo}
           />
         </View>

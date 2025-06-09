@@ -1,5 +1,6 @@
 import { OpenAI } from 'openai';
 import { supabase } from '../utils/supabase';
+import type { TextContentBlock } from 'openai/resources/beta/threads/messages';
 
 const openai = new OpenAI({
   apiKey:
@@ -34,8 +35,14 @@ export async function submitQuestionnaire(
     //reverse messages array to display messages in the right order
     for (const message of messages.data.reverse()) {
       if (message.role === 'assistant') {
-        assistantReply = message.content[0].text.value;
-        break;
+        const textBlock = message.content.find(
+          (block): block is TextContentBlock => block.type === 'text',
+        );
+
+        if (textBlock) {
+          assistantReply = textBlock.text.value;
+          break;
+        }
       }
     }
 
@@ -50,7 +57,7 @@ export async function submitQuestionnaire(
   const { error } = await supabase
     .from('profiles')
     .update({ question_responses: assistantReply })
-    .eq('profileId', userId);
+    .eq('profile_id', userId);
 
   if (error) throw error;
 }

@@ -1,6 +1,6 @@
 import { OpenAI } from 'openai';
-import { unifiedEvent } from '../models/unifiedEvent';
 import { supabase } from '../utils/supabase';
+import { TextContentBlock } from 'openai/resources/beta/threads/messages';
 
 export type DayPlan = {
   title: string;
@@ -9,7 +9,25 @@ export type DayPlan = {
   duration: string;
   todoId?: number;
 };
+
 export type WeeklyPlan = Record<string, DayPlan[]>;
+
+export type unifiedEvent = {
+  title: string;
+  start: Date;
+  end?: Date;
+  source: 'task' | 'habit' | 'calendar' | 'google';
+  raw?: {
+    todoId?: number;
+    dueDate?: string;
+    duration?: number;
+    priority?: string;
+    repeatType?: string;
+    interval?: number;
+    startDate?: string;
+    endDate?: string;
+  };
+};
 
 const openai = new OpenAI({
   apiKey:
@@ -53,7 +71,7 @@ export async function generateWeeklyPlan(
   allEvents: unifiedEvent[],
   userPrompt: string,
 ): Promise<WeeklyPlan> {
-  console.log('🟡 Starting generateWeeklyPlan…');
+  console.log('Starting generateWeeklyPlan…');
   const thread = await openai.beta.threads.create();
 
   console.log(thread.id);
@@ -72,41 +90,42 @@ export async function generateWeeklyPlan(
     ],
   });
   console.log(formatEvents(allEvents));
-  console.log('📩 Payload sent.');
+  console.log('Payload sent.');
 
   const run = await openai.beta.threads.runs.create(thread.id, {
     assistant_id: 'asst_g0eOh5lKLIQZzxiI39v5DwMb',
     response_format: { type: 'json_object' },
   });
-  console.log('⚙️ Run started:', run.id);
+  console.log('Run started:', run.id);
 
   let status;
   do {
     status = await openai.beta.threads.runs.retrieve(thread.id, run.id);
-    console.log(`⏳ Status: ${status.status}`);
+    console.log(`Status: ${status.status}`);
     await new Promise(r => setTimeout(r, 1000));
   } while (!['completed', 'failed', 'cancelled'].includes(status.status));
 
   if (status.status !== 'completed')
     throw new Error(`Run failed: ${status.status}`);
 
-  console.log('✅ Run completed.');
+  console.log('un completed.');
   saveThreadId(thread.id);
 
   const msgs = await openai.beta.threads.messages.list(thread.id);
   const reply = msgs.data.find(m => m.role === 'assistant');
   if (!reply?.content?.length) throw new Error('Keine Antwort erhalten.');
 
-  console.log('💬 Raw Assistant-Reply:', JSON.stringify(reply, null, 2));
+  console.log('Raw Assistant-Reply:', JSON.stringify(reply, null, 2));
 
-  const jsonBlk = reply.content.find(b => b.type === 'json');
-  let raw: any;
-  if (jsonBlk) {
-    raw = jsonBlk.json;
-  } else {
-    const txt = reply.content.find(b => b.type === 'text')!.text.value;
-    raw = JSON.parse(txt.trim());
+  const textBlock = reply.content.find(
+    (b): b is TextContentBlock => b.type === 'text',
+  );
+
+  if (!textBlock) {
+    throw new Error('Keine Text-Antwort erhalten.');
   }
+
+  const raw = JSON.parse(textBlock.text.value.trim());
 
   return Array.isArray(raw.schedule)
     ? scheduleArrayToPlan(raw.schedule)
@@ -180,7 +199,7 @@ export async function editWeeklyPlan(editPrompt: string): Promise<WeeklyPlan> {
   let status;
   do {
     status = await openai.beta.threads.runs.retrieve(threadId, run.id);
-    console.log('⏳ Status:', status.status);
+    console.log('Status:', status.status);
     await new Promise(r => setTimeout(r, 1000));
   } while (!['completed', 'failed', 'cancelled'].includes(status.status));
 
@@ -194,10 +213,15 @@ export async function editWeeklyPlan(editPrompt: string): Promise<WeeklyPlan> {
     throw new Error('Keine Antwort erhalten.');
   }
 
-  const jsonBlk = reply.content.find(b => b.type === 'json');
-  const raw = jsonBlk
-    ? jsonBlk.json
-    : JSON.parse(reply.content.find(b => b.type === 'text')!.text.value.trim());
+  const textBlock = reply.content.find(
+    (b): b is TextContentBlock => b.type === 'text',
+  );
+
+  if (!textBlock) {
+    throw new Error('Keine Text-Antwort erhalten.');
+  }
+
+  const raw = JSON.parse(textBlock.text.value.trim());
 
   // 5) In WeeklyPlan umwandeln
   return Array.isArray(raw.schedule)
@@ -218,7 +242,7 @@ export async function saveThreadId(threadId: string): Promise<void> {
   const { error: updateError } = await supabase
     .from('profiles')
     .update({ threadId })
-    .eq('profileId', user.id);
+    .eq('profile_id', user.id);
 
   if (updateError) {
     console.error(
@@ -242,7 +266,7 @@ export async function getThreadId(): Promise<any> {
   const { data, error } = await supabase
     .from('profiles')
     .select('threadId')
-    .eq('profileId', user.id)
+    .eq('profile_id', user.id)
     .single();
 
   if (error) {
@@ -267,7 +291,7 @@ export async function saveWeeklyPlan(weeklyPlan: WeeklyPlan): Promise<void> {
   const { error: updateError } = await supabase
     .from('profiles')
     .update({ weeklyPlan })
-    .eq('profileId', user.id);
+    .eq('profile_id', user.id);
 
   if (updateError) {
     console.error(
@@ -291,7 +315,7 @@ export async function getWeeklyPlan(): Promise<any> {
   const { data, error } = await supabase
     .from('profiles')
     .select('weeklyPlan')
-    .eq('profileId', user.id)
+    .eq('profile_id', user.id)
     .single();
 
   if (error) {

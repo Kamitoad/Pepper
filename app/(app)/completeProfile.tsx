@@ -85,15 +85,13 @@ export default function CompleteProfile() {
       const fileName = `${Date.now()}.${fileExt}`;
       const filePath = fileName;
 
-      const file = {
-        uri: uploadUri,
-        name: fileName,
-        type: `image/${fileExt}`,
-      };
+      // Convert local file to Blob for upload
+      const response = await fetch(uploadUri);
+      const blob = await response.blob();
 
       const { data, error: uploadError } = await supabase.storage
         .from('avatars')
-        .upload(filePath, file, {
+        .upload(filePath, blob, {
           cacheControl: '3600',
           upsert: true,
         });
@@ -118,7 +116,7 @@ export default function CompleteProfile() {
 
       // Update profile
       const { error } = await supabase.from('profiles').upsert({
-        profileId: user.id,
+        profile_id: user.id,
         username: user.email,
         fullName: user.identities[0].identity_data.full_name,
         profile_name: ProfileName,

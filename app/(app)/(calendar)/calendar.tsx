@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   BackHandler,
   Platform,
+  Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -18,7 +19,8 @@ import BackButton from '../../../src/components/Navigation/BackButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
-import WeeklyPlanDisplay from '../../../src/components/weeklyPlanDisplay';
+import WeeklyPlanDisplay from '../../../src/components/WeeklyPlanDisplay';
+import { IconButton, Button, Icon } from 'react-native-paper';
 
 import {
   getFurthestDueDate,
@@ -33,7 +35,15 @@ import {
   saveThreadId,
 } from '../../../src/services/weekplanner';
 import type { unifiedEvent } from '../../../src/models/unifiedEvent';
-import { Icon } from 'react-native-paper';
+
+import { refreshAccessToken } from '../../../src/components/GoogleAuth';
+import {
+  pushPlanToGoogleCalendar,
+  deletePlanFromGoogleCalendar,
+} from '../../../src/services/GoogleCalendarUtils';
+
+import ContextBarButton from '../../../src/components/ContextBarButton';
+import LoadingScreen from '../../../src/components/LoadingScreen';
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -57,6 +67,7 @@ export default function CalendarPage() {
   useEffect(() => {
     (async () => {
       try {
+        await refreshAccessToken();
         const token = await AsyncStorage.getItem('google_access_token');
         if (!token) throw new Error('Bitte zuerst mit Google einloggen.');
         setAccessToken(token);
@@ -66,6 +77,13 @@ export default function CalendarPage() {
         setError(e.message);
       }
     })();
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 2000);
+    return () => clearTimeout(timer);
   }, []);
 
   // refresh & generate if navigated with ?refresh=1
@@ -95,6 +113,66 @@ export default function CalendarPage() {
       return () => sub.remove();
     }, [editMode]),
   );
+
+  /**
+   * Handler to delete only the app-created tasks & habits
+   * from Google Calendar (now…+1 Woche).
+   */
+  async function handleDeleteFromGoogleCalendar(): Promise<void> {
+    try {
+      setLoading(true);
+      await deletePlanFromGoogleCalendar();
+      Alert.alert(
+        'Gelöscht',
+        'Alle Tasks und Habits wurden erfolgreich aus dem Google Kalender gelöscht.',
+      );
+    } catch (error) {
+      console.error('Google Calendar Delete Error:', error);
+      Alert.alert(
+        'Error',
+        'Ups, etwas ist schiefgelaufen. Bitte versuche es später nochmal.',
+      );
+    }
+  }
+
+  function confirmPush() {
+    Alert.alert(
+      'Hochladen bestätigen',
+      'Willst du alle Tasks/Habit der nächsten Woche in deinen Google Kalender hochladen?',
+      [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'OK', onPress: handlePushToGoogleCalendar },
+      ],
+    );
+  }
+
+  function confirmDelete() {
+    Alert.alert(
+      'Löschen bestätigen',
+      'Willst du alle Tasks/Habits aus dem Google Kalender löschen?',
+      [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'OK', onPress: handleDeleteFromGoogleCalendar },
+      ],
+    );
+  }
+
+  async function handlePushToGoogleCalendar(): Promise<void> {
+    try {
+      setLoading(true);
+      await pushPlanToGoogleCalendar();
+      Alert.alert(
+        'Erfolg',
+        'Deine Tasks und Habits wurden im Google Kalender hinzugefügt.',
+      );
+    } catch (error) {
+      console.error('Google Calendar Push Error:', error);
+      Alert.alert(
+        'Error',
+        'Ups, etwas ist schiefgelaufen. Bitte versuche es später nochmal.',
+      );
+    }
+  }
 
   // fetch Google calendars, events, tasks/habits, then generate plan
   async function fetchCalendarAndGenerate(promptStr: string) {
@@ -187,11 +265,10 @@ export default function CalendarPage() {
       const plan = await generateWeeklyPlan(combined, promptStr);
       setWeeklyPlan(plan);
       await saveWeeklyPlan(plan);
+      setLoading(false);
     } catch (e: any) {
       console.error('Fehler beim Abrufen/Planen:', e);
       setError(e.message);
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -202,6 +279,8 @@ export default function CalendarPage() {
   }
 
   async function onStartEdit() {
+    await refreshAccessToken();
+
     setLoading(true);
     setError(null);
     try {
@@ -210,8 +289,6 @@ export default function CalendarPage() {
     } catch (e: any) {
       console.error('🔴 onStartEdit error:', e);
       setError(e.message);
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -229,71 +306,100 @@ export default function CalendarPage() {
     });
   }
 
-  if (loading) {
+  if (loading || !weeklyPlan) {
     return (
       <CustomImageBackground imageUrl="bg">
         <View style={styles.center}>
-          <ActivityIndicator />
+          <LoadingScreen />
         </View>
       </CustomImageBackground>
     );
   }
 
   return (
-    <CustomImageBackground imageUrl="bg">
-      {!editMode ? (
-        <BackButton />
+    <>
+      {loading ? (
+        <CustomImageBackground imageUrl="bgLong">
+          <LoadingScreen />
+        </CustomImageBackground>
       ) : (
-        <BackButton onPress={() => setEditMode(false)} />
-      )}
-
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.container}
-      >
-        {editMode ? (
-          <View style={!editResult && styles.editCenter}>
-            {editResult && <WeeklyPlanDisplay plan={editResult} />}
-            <Text style={styles.editLabel}>Was möchtest du ändern?</Text>
-            <CustomInputfield
-              placeholder="Änderungs-Prompt"
-              value={editPrompt}
-              onChangeText={setEditPrompt}
-              multiline
-              style={styles.editInput}
-            />
-            {editResult && (
-              <View style={{ marginBottom: 60 }}>
-                <SecondaryButton title="Bearbeiten" onPress={onStartEdit} />
-              </View>
-            )}
-            <ConfirmButton onPress={editResult ? onSaveEdit : onStartEdit} />
-          </View>
-        ) : (
-          <>
-            {weeklyPlan ? (
-              <WeeklyPlanDisplay plan={weeklyPlan} />
+        <CustomImageBackground imageUrl="bg">
+          <View style={styles.headerContainer}>
+            {!editMode ? (
+              <BackButton />
             ) : (
-              <Text style={styles.infoText}>Kein Wochenplan vorhanden.</Text>
+              <BackButton onPress={() => setEditMode(false)} />
             )}
-          </>
-        )}
+            <View style={styles.headerIcons}>
+              <ContextBarButton
+                icon={'trash-can'}
+                iconColor={'black'}
+                onPress={confirmDelete}
+              />
 
-        {error && <Text style={styles.error}>{error}</Text>}
-      </ScrollView>
+              <ContextBarButton
+                icon={'upload'}
+                iconColor={'black'}
+                onPress={confirmPush}
+              />
+            </View>
+          </View>
 
-      {/* Floating Action Buttons */}
-      {!editMode && (
-        <View style={styles.fabContainer}>
-          <SecondaryButton
-            title="Bearbeiten"
-            onPress={onEdit}
-            disabled={!weeklyPlan}
-          />
-          <SecondaryButton title="Erstellen" onPress={onCreateNew} />
-        </View>
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.container}
+          >
+            {editMode ? (
+              <View style={!editResult && styles.editCenter}>
+                {editResult && <WeeklyPlanDisplay plan={editResult} />}
+                <Text style={styles.editLabel}>Was möchtest du ändern?</Text>
+                <CustomInputfield
+                  placeholder="Änderungs-Prompt"
+                  value={editPrompt}
+                  onChangeText={setEditPrompt}
+                  multiline
+                  style={styles.editInput}
+                />
+                {editResult && (
+                  <View style={{ marginBottom: 60 }}>
+                    <SecondaryButton title="Bearbeiten" onPress={onStartEdit} />
+                  </View>
+                )}
+                <ConfirmButton
+                  onPress={editResult ? onSaveEdit : onStartEdit}
+                />
+              </View>
+            ) : (
+              <>
+                {weeklyPlan ? (
+                  <View>
+                    <WeeklyPlanDisplay plan={weeklyPlan} />
+                  </View>
+                ) : (
+                  <Text style={styles.infoText}>
+                    Kein Wochenplan vorhanden.
+                  </Text>
+                )}
+              </>
+            )}
+
+            {error && <Text style={styles.error}>{error}</Text>}
+          </ScrollView>
+
+          {/* Floating Action Buttons */}
+          {!editMode && (
+            <View style={styles.fabContainer}>
+              <SecondaryButton
+                title="Bearbeiten"
+                onPress={onEdit}
+                disabled={!weeklyPlan}
+              />
+              <SecondaryButton title="Erstellen" onPress={onCreateNew} />
+            </View>
+          )}
+        </CustomImageBackground>
       )}
-    </CustomImageBackground>
+    </>
   );
 }
 
@@ -301,7 +407,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   container: {
     padding: 24,
-    paddingTop: 80,
+    paddingTop: 16,
     paddingBottom: 120,
     alignItems: 'stretch',
   },
@@ -331,4 +437,12 @@ const styles = StyleSheet.create({
     left: 10,
     zIndex: 1000,
   },
+  headerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: Platform.OS === 'ios' ? 50 : 20,
+  },
+  headerIcons: { flexDirection: 'row', marginLeft: 'auto' },
 });

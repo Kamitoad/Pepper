@@ -8,7 +8,7 @@ export interface Habit {
   dueDate: string;
   isDone: boolean;
   isPlanableByAI: boolean;
-  profileId: string;
+  profile_id: string;
   repeatType: repeatType;
   duration: number;
   interval?: number;

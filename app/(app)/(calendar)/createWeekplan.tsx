@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   Animated,
   Pressable,
+  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
@@ -18,6 +19,7 @@ import { readTask, readHabit } from '../../../src/services/Todos';
 import { supabase } from '../../../src/utils/supabase';
 import type { Task } from '../../../src/models/Task';
 import type { Habit } from '../../../src/models/Habit';
+import LoadingScreen from '../../../src/components/LoadingScreen';
 
 interface Item {
   id: number | undefined;
@@ -148,7 +150,7 @@ export default function CreateWeekplanPage() {
     router.push({ pathname: '/calendar', params: { refresh: '1', prompt } });
   }
 
-  if (loading) return <ActivityIndicator style={{ marginTop: 50 }} />;
+  if (loading) return <LoadingScreen />;
 
   const items: Item[] = [
     ...tasks.map(t => ({
@@ -156,14 +158,14 @@ export default function CreateWeekplanPage() {
       title: t.title,
       description: t.description,
       selected: t.isPlanableByAI,
-      type: 'task',
+      type: 'task' as const,
     })),
     ...habits.map(h => ({
       id: h.todoId,
       title: h.title,
       description: h.description,
       selected: h.isPlanableByAI,
-      type: 'habit',
+      type: 'habit' as const,
     })),
   ];
 
