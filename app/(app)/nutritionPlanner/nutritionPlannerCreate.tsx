@@ -108,12 +108,10 @@ export default function NutritionPlannerCreate() {
     }
   };
 
-  // navigate to ShoppingList page with aggregated ingredients
-  const handleShoppingListPress = () => {
-    const aggregated: AggregatedIngredient[] = aggregateIngredients(mealPlan);
+  const handleShoppingListsPress = () => {
     router.push({
-      pathname: './shoppingList',
-      params: { items: JSON.stringify(aggregated) },
+      pathname: './shoppingLists',
+      params: { plan: JSON.stringify(mealPlan) },
     });
   };
 
@@ -198,7 +196,7 @@ export default function NutritionPlannerCreate() {
             <Button
               mode="contained"
               style={styles.shoppingButton}
-              onPress={handleShoppingListPress}
+              onPress={handleShoppingListsPress}
             >
               Gesamte Einkaufsliste
             </Button>
