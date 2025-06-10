@@ -80,6 +80,7 @@ export function useTowerData(towerId?: string, userId?: string) {
           )
         `)
           .eq('towerid', towerId)
+          .eq('profile_id', userId)
           .order('level', { ascending: true });
       if (floorsErr) throw floorsErr;
 
