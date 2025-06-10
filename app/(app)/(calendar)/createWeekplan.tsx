@@ -158,14 +158,14 @@ export default function CreateWeekplanPage() {
       title: t.title,
       description: t.description,
       selected: t.isPlanableByAI,
-      type: 'task',
+      type: 'task' as const,
     })),
     ...habits.map(h => ({
       id: h.todoId,
       title: h.title,
       description: h.description,
       selected: h.isPlanableByAI,
-      type: 'habit',
+      type: 'habit' as const,
     })),
   ];
 

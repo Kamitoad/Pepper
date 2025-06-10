@@ -1,6 +1,7 @@
 import { OpenAI } from 'openai';
 import { NutritionPlanItem } from '../../models/NutritionPlanItem';
 import { saveNutritionPlan } from './nutritionPlannerUtils';
+import { TextContentBlock } from 'openai/resources/beta/threads/messages';
 
 const openai = new OpenAI({
   apiKey:
@@ -72,13 +73,19 @@ export async function generateMealPlan(
 
   console.log('Raw Assistant-Reply:', JSON.stringify(reply, null, 2));
 
-  const jsonBlock = reply.content.find(b => b.type === 'json');
+  const textBlock = reply.content.find(
+    (b): b is TextContentBlock => b.type === 'text',
+  );
+
+  if (!textBlock) {
+    throw new Error('No text content found in assistant reply.');
+  }
+
   let raw: any;
-  if (jsonBlock) {
-    raw = jsonBlock.json;
-  } else {
-    const textBlock = reply.content.find(b => b.type === 'text')!;
+  try {
     raw = JSON.parse(textBlock.text.value.trim());
+  } catch (err) {
+    throw new Error('Invalid JSON in assistant reply');
   }
 
   // Expect raw to be an object with a "meal_plan" array

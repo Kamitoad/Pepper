@@ -1,5 +1,8 @@
 import { useState, useCallback, useEffect } from 'react';
-import { togglePurchased, loadPurchased } from '../services/nutritionPlanner/PurchasedUtils';
+import {
+  togglePurchased,
+  loadPurchased,
+} from '../services/nutritionPlanner/PurchasedUtils';
 import type { PurchaseMap } from '../services/nutritionPlanner/PurchasedUtils';
 
 export function usePurchased() {

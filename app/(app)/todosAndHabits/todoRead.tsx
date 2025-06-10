@@ -11,7 +11,12 @@ import {
   LayoutAnimation,
 } from 'react-native';
 import { Text } from 'react-native-paper';
-import { readTask, readHabit } from '../../../src/services/Todos';
+import {
+  readTask,
+  readHabit,
+  updateTask,
+  updateHabit,
+} from '../../../src/services/Todos';
 import { Task } from '../../../src/models/Task';
 import TabSwitch from '../../../src/components/FormElements/TabSwitch';
 import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
@@ -27,10 +32,7 @@ import ContextBarMultiSelect from '../../../src/components/ContextBarMultiSelect
 import { supabase } from '../../../src/utils/supabase';
 import { addTaskStatistic } from '../../../src/services/statistic';
 import { addTodoCurrency } from '../../../src/services/currency';
-import {
-  updateTask,
-  updateHabit,
-} from '../../../src/services/Todos';
+
 import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
 import LoadingScreen from '../../../src/components/LoadingScreen';
 
@@ -88,7 +90,6 @@ export default function TodoRead() {
   const [dueDateASC, setDueDateASC] = useState<boolean>(true);
   const [currencyTrigger, setCurrencyTrigger] = useState<number>(0);
 
-
   // Toggle done-status
   const handleToggleStatus = async (todoId: number, newStatus: boolean) => {
     const list = activeTab === 'aufgabe' ? tasks : habits;
@@ -120,7 +121,6 @@ export default function TodoRead() {
     }
   };
 
-
   // Tower-ID für direct jump
   const [todoTowerId, setTodoTowerId] = useState<string | null>(null);
   useEffect(() => {
@@ -139,7 +139,7 @@ export default function TodoRead() {
     if (todoTowerId) {
       router.push(
         `/game/${todoTowerId}` +
-        `?from=module&towerType=todoTower&moduleRoute=/todosAndHabits/todoRead`,
+          `?from=module&towerType=todoTower&moduleRoute=/todosAndHabits/todoRead`,
       );
     }
   };
@@ -294,7 +294,10 @@ export default function TodoRead() {
             onDelete={() => handleSoftDelete(Array.from(selectedTodos))}
           />
 
-          <BackButton onPress={() => router.push('/')} disabled={selectionMode} />
+          <BackButton
+            onPress={() => router.push('/')}
+            disabled={selectionMode}
+          />
 
           <ScrollView contentContainerStyle={styles.scrollContainer}>
             <View style={styles.container}>
@@ -308,7 +311,10 @@ export default function TodoRead() {
                 <TabSwitch active={activeTab} onChange={setActiveTab} plural />
               </View>
 
-              <CurrencyDisplay currencyId={1} refreshTrigger={currencyTrigger} />
+              <CurrencyDisplay
+                currencyId={1}
+                refreshTrigger={currencyTrigger}
+              />
 
               <Text style={textStyles.label}>Sortieren:</Text>
 
@@ -325,7 +331,9 @@ export default function TodoRead() {
                   <SecondaryButton
                     onPress={sortTodoPrio}
                     title={
-                      prioSort ? `Priorität ${prioASC ? '▲' : '▼'}` : 'Priorität'
+                      prioSort
+                        ? `Priorität ${prioASC ? '▲' : '▼'}`
+                        : 'Priorität'
                     }
                     paddingX={0}
                     color={prioSort ? '#b58763' : '#ecdfd8'}
@@ -348,7 +356,8 @@ export default function TodoRead() {
               <View style={{ flex: 1, minHeight: 100 }}>
                 {loading ? null : error ? (
                   <Text style={styles.error}>Fehler: {error}</Text>
-                ) : !loadedTabs[activeTab] ? null : displayedTodos.length === 0 ? (
+                ) : !loadedTabs[activeTab] ? null : displayedTodos.length ===
+                  0 ? (
                   <Text style={{ textAlign: 'center', marginTop: 20 }}>
                     Keine {labels[activeTab].plural} gefunden.
                   </Text>
@@ -374,7 +383,9 @@ export default function TodoRead() {
                           toggleSelection={id => {
                             setSelectedTodos(prev => {
                               const newSet = new Set(prev);
-                              newSet.has(id) ? newSet.delete(id) : newSet.add(id);
+                              newSet.has(id)
+                                ? newSet.delete(id)
+                                : newSet.add(id);
                               return newSet;
                             });
                           }}
@@ -402,7 +413,9 @@ export default function TodoRead() {
                           toggleSelection={id => {
                             setSelectedTodos(prev => {
                               const newSet = new Set(prev);
-                              newSet.has(id) ? newSet.delete(id) : newSet.add(id);
+                              newSet.has(id)
+                                ? newSet.delete(id)
+                                : newSet.add(id);
                               return newSet;
                             });
                           }}

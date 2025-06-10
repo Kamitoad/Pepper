@@ -1,6 +1,5 @@
 import { supabase } from '../../utils/supabase';
-import {NutritionPlanItem} from "../../models/NutritionPlanItem";
-
+import { NutritionPlanItem } from '../../models/NutritionPlanItem';
 
 export interface AggregatedIngredient {
   name: string;
@@ -12,7 +11,7 @@ export interface AggregatedIngredient {
  * aggregated by name and unit. Quantities are summed when the unit matches.
  */
 export function aggregateIngredients(
-    planItems: NutritionPlanItem[]
+  planItems: NutritionPlanItem[],
 ): AggregatedIngredient[] {
   // Map<ingredientName, Map<unit, totalAmount>>
   const aggregationMap: Map<string, Map<string, number>> = new Map();
@@ -58,7 +57,6 @@ export function aggregateIngredients(
 
   return result;
 }
-
 
 export async function getQuestionnaire(): Promise<Record<string, any> | null> {
   // Fetch the authenticated user

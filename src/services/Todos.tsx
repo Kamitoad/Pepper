@@ -204,10 +204,7 @@ export async function getSingleTodo(todoId: string): Promise<Task> {
 }
 
 export async function deleteTodo(todoId: string): Promise<void> {
-  const { error } = await supabase
-    .from('todos')
-    .delete()
-    .eq('todoId', todoId);
+  const { error } = await supabase.from('todos').delete().eq('todoId', todoId);
 
   if (error) {
     console.error('Fehler beim Löschen des Tasks:', error);
@@ -216,10 +213,7 @@ export async function deleteTodo(todoId: string): Promise<void> {
 }
 
 export async function deleteTodos(todoIds: number[]): Promise<void> {
-  const { error } = await supabase
-    .from('todos')
-    .delete()
-    .in('todoId', todoIds);
+  const { error } = await supabase.from('todos').delete().in('todoId', todoIds);
 
   if (error) {
     console.error('Fehler beim Löschen der Tasks:', error);
