@@ -24,17 +24,18 @@ export type FurnitureTemplate = {
   id: string;
   name: string;
   type: 'todoFloor' | 'nutritionFloor' | 'mentalHealthFloor';
-  width: number; // Einheiten im Floor-Coordinate-System
-  height: number; // Einheiten im Floor-Coordinate-System
-  asset_url?: string; // Bild-Pfad
+  width: number;
+  height: number;
+  asset_url?: string;
 };
 
 // src/models/Floor.ts
 export type Floor = {
   id: string;
-  profile_id: string; // FK → profiles(id)
-  towerid: string; // FK → towers(id)
-  level: number; // Etagen-Nummer (1,2,3,…)
+  type:string
+  profile_id: string;
+  towerid: string;
+  level: number;
 };
 
 export type FloorWithFurniture = Floor & {
