@@ -103,6 +103,7 @@ export default function TowerScreen() {
         useCallback(() => {
             if (userId && allowedType) {
                 refetchInventory();
+                refetch();
             }
         }, [userId, allowedType, refetchInventory])
     );
