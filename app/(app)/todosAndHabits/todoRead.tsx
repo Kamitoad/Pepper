@@ -2,12 +2,9 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   StyleSheet,
-  ActivityIndicator,
-  ImageBackground,
   Dimensions,
   ScrollView,
   BackHandler,
-  Button,
   LayoutAnimation,
 } from 'react-native';
 import { Text } from 'react-native-paper';

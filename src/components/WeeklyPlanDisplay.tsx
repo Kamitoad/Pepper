@@ -120,7 +120,7 @@ const COLORS = {
   secondary: '#111c2d',
   accent: '#b58763',
   taskBackground: '#ecdfd8',
-  habitBackground: '#d8ecdf',
+  habitBackground: '#D4B8A8',
   dayBackground: '#f3e6dd',
   border: '#111c2d',
 };

@@ -122,6 +122,7 @@ export default function CalendarPage() {
     try {
       setLoading(true);
       await deletePlanFromGoogleCalendar();
+      setLoading(false);
       Alert.alert(
         'Gelöscht',
         'Alle Tasks und Habits wurden erfolgreich aus dem Google Kalender gelöscht.',
@@ -161,6 +162,7 @@ export default function CalendarPage() {
     try {
       setLoading(true);
       await pushPlanToGoogleCalendar();
+      setLoading(false);
       Alert.alert(
         'Erfolg',
         'Deine Tasks und Habits wurden im Google Kalender hinzugefügt.',
@@ -281,7 +283,6 @@ export default function CalendarPage() {
   async function onStartEdit() {
     await refreshAccessToken();
 
-    setLoading(true);
     setError(null);
     try {
       const result = await editWeeklyPlan(editPrompt);

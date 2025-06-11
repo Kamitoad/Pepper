@@ -1,14 +1,8 @@
-import {
-  View,
-  StyleSheet,
-  Button,
-  ImageBackground,
-  Dimensions,
-} from 'react-native';
+import { View, StyleSheet, ImageBackground, Dimensions } from 'react-native';
 import { useAuth } from '../../src/services/Auth';
 import { Text } from 'react-native-paper';
 import { supabase } from '../../src/utils/supabase';
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { textStyles } from '../../src/styles/fontStyles';
 import SecondaryButton from '../../src/components/SecondaryButton';
 import DashboardIcon from '../../src/components/DashboardIcon';
