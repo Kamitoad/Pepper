@@ -7,7 +7,7 @@ export async function createTask(task: Task) {
   const { data, error } = await supabase
     .from('todos')
     .insert(task)
-    .select('todoId:todo_id, title, dueDate')
+    .select('todoId, title, dueDate')
     .single();
   if (error) throw error;
 
@@ -139,7 +139,7 @@ export async function updateTask(
   const { data, error } = await supabase
     .from('todos')
     .update(updates)
-    .eq('todo_id', todoId)
+    .eq('todoId', todoId)
     .select()
     .single();
 
@@ -158,7 +158,7 @@ export async function updateHabit(
   const { data, error } = await supabase
     .from('todos')
     .update(updates)
-    .eq('todo_id', todoId)
+    .eq('todoId', todoId)
     .select()
     .single();
 
@@ -174,7 +174,7 @@ export async function doneTodo(todoId: number, isDone: boolean) {
   const { data, error } = await supabase
     .from('todos')
     .update({ isDone: isDone })
-    .eq('todo_id', todoId);
+    .eq('todoId', todoId);
 
   if (error) {
     console.error('Fehler beim Aktualisieren des Tasks:', error);
@@ -197,14 +197,23 @@ export async function getSingleTodo(todoId: string): Promise<Task> {
   const { data, error } = await supabase
     .from('todos')
     .select('*')
-    .eq('todo_id', todoId);
+    .eq('todoId', todoId);
 
   if (error) throw error;
   return data[0];
 }
 
+export async function deleteTodo(todoId: string): Promise<void> {
+  const { error } = await supabase.from('todos').delete().eq('todoId', todoId);
+
+  if (error) {
+    console.error('Fehler beim Löschen des Tasks:', error);
+    throw error;
+  }
+}
+
 export async function deleteTodos(todoIds: number[]): Promise<void> {
-  const { error } = await supabase.from('todos').delete().in('todo_id', todoIds);
+  const { error } = await supabase.from('todos').delete().in('todoId', todoIds);
 
   if (error) {
     console.error('Fehler beim Löschen der Tasks:', error);

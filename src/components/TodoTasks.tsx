@@ -84,7 +84,7 @@ export default function TodoTasks({
   const pressedTask = async (task: Task) => {
     const newStatus = !task.isDone;
 
-    onToggle?.(task.todo_id, newStatus);
+    onToggle?.(task.todoId, newStatus);
 
     let priority: number = 0;
     switch (task.priority) {
@@ -104,11 +104,11 @@ export default function TodoTasks({
     }
 
     try {
-      await doneTodo(task.todo_id, newStatus);
+      await doneTodo(task.todoId, newStatus);
       await addTaskStatistic(priority, task.isDone);
     } catch (err) {
       console.error('Fehler beim toggeln:', err);
-      onToggle?.(task.todo_id, task.isDone);
+      onToggle?.(task.todoId, task.isDone);
     }
   };
 
@@ -144,16 +144,16 @@ export default function TodoTasks({
     <TouchableOpacity
       onLongPress={() => {
         if (selectionMode) {
-          toggleSelection?.(item.todo_id);
+          toggleSelection?.(item.todoId);
         } else {
-          onLongSelect?.(item.todo_id);
+          onLongSelect?.(item.todoId);
         }
       }}
       onPress={() => {
         if (selectionMode) {
-          toggleSelection?.(item.todo_id);
+          toggleSelection?.(item.todoId);
         } else {
-          toggleExpanded(item.todo_id);
+          toggleExpanded(item.todoId);
         }
       }}
     >
@@ -161,7 +161,7 @@ export default function TodoTasks({
         style={[
           styles.card,
           item.isDone && styles.cardDone,
-          selectedTodos?.has(item.todo_id) && styles.cardSelected,
+          selectedTodos?.has(item.todoId) && styles.cardSelected,
           item.fadingOut && styles.fadingOut,
         ]}
       >
@@ -181,7 +181,7 @@ export default function TodoTasks({
         <View style={styles.cardBody}>
           <Text
             style={styles.title}
-            numberOfLines={expandedItems.has(item.todo_id) ? undefined : 2}
+            numberOfLines={expandedItems.has(item.todoId) ? undefined : 2}
             ellipsizeMode="tail"
           >
             {item.title}
@@ -190,7 +190,7 @@ export default function TodoTasks({
           {item.description && (
             <Text
               style={styles.description}
-              numberOfLines={expandedItems.has(item.todo_id) ? undefined : 4}
+              numberOfLines={expandedItems.has(item.todoId) ? undefined : 4}
               ellipsizeMode="tail"
             >
               {item.description}

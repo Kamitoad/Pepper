@@ -93,7 +93,7 @@ export default function TodoRead() {
   // Toggle done-status
   const handleToggleStatus = async (todoId: number, newStatus: boolean) => {
     const list = activeTab === 'aufgabe' ? tasks : habits;
-    const oldTask = list.find(t => t.todo_id === todoId);
+    const oldTask = list.find(t => t.todoId === todoId);
     if (!oldTask) return;
 
     const updatedTask: Task = { ...oldTask, isDone: newStatus };
@@ -102,12 +102,12 @@ export default function TodoRead() {
       if (activeTab === 'aufgabe') {
         await updateTask(todoId, { isDone: newStatus });
         setTasks(prev =>
-          prev.map(t => (t.todo_id === todoId ? updatedTask : t)),
+          prev.map(t => (t.todoId === todoId ? updatedTask : t)),
         );
       } else {
         await updateHabit(todoId, { isDone: newStatus });
         setHabits(prev =>
-          prev.map(t => (t.todo_id === todoId ? updatedTask : t)),
+          prev.map(t => (t.todoId === todoId ? updatedTask : t)),
         );
       }
 
@@ -254,19 +254,19 @@ export default function TodoRead() {
 
     setTasks(prev =>
       prev.map(task =>
-        fadeOutIds.has(task.todo_id) ? { ...task, fadingOut: true } : task,
+        fadeOutIds.has(task.todoId) ? { ...task, fadingOut: true } : task,
       ),
     );
     setHabits(prev =>
       prev.map(habit =>
-        fadeOutIds.has(habit.todo_id) ? { ...habit, fadingOut: true } : habit,
+        fadeOutIds.has(habit.todoId) ? { ...habit, fadingOut: true } : habit,
       ),
     );
 
     setTimeout(() => {
       LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-      setTasks(prev => prev.filter(task => !fadeOutIds.has(task.todo_id)));
-      setHabits(prev => prev.filter(habit => !fadeOutIds.has(habit.todo_id)));
+      setTasks(prev => prev.filter(task => !fadeOutIds.has(task.todoId)));
+      setHabits(prev => prev.filter(habit => !fadeOutIds.has(habit.todoId)));
     }, 300);
   }
 

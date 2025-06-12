@@ -132,7 +132,7 @@ export default function CreateWeekplanPage() {
       if (table === 'task')
         setTasks(prev =>
           prev.map(x =>
-            x.todo_id === id ? { ...x, isPlanableByAI: value } : x,
+            x.todoId === id ? { ...x, isPlanableByAI: value } : x,
           ),
         );
       else
@@ -154,7 +154,7 @@ export default function CreateWeekplanPage() {
 
   const items: Item[] = [
     ...tasks.map(t => ({
-      id: t.todo_id,
+      id: t.todoId,
       title: t.title,
       description: t.description,
       selected: t.isPlanableByAI,
