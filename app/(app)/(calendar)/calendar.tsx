@@ -72,18 +72,12 @@ export default function CalendarPage() {
         if (!token) throw new Error('Bitte zuerst mit Google einloggen.');
         setAccessToken(token);
         const saved = await getWeeklyPlan();
+        setLoading(false);
         setWeeklyPlan(saved);
       } catch (e: any) {
         setError(e.message);
       }
     })();
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 2000);
-    return () => clearTimeout(timer);
   }, []);
 
   // refresh & generate if navigated with ?refresh=1
