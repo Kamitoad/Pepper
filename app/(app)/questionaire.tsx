@@ -30,41 +30,58 @@ export default function Questionnaire() {
   >('questions');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // fetchQuestions.tsx
   const fetchQuestions = useCallback(async () => {
     try {
-      const { data, error } = await supabase
-        .from<'questions', RawQuestion>('questions')
-        .select(
-          'questionId, question, type, questions_choice(choice1, choice2, choice3)',
-        );
-      if (error) throw error;
-      if (!data) throw new Error('Keine Fragen geladen.');
+      const { data, error } = await supabase.from('questions').select(`
+        questionId,
+        question,
+        type,
+        questions_choice:questions_choice(
+          choice1,
+          choice2,
+          choice3
+        )
+      `);
 
-      const formatted: Question[] = data.map(q => ({
-        id: q.questionId.toString(),
-        question: q.question,
-        type: q.type,
-        choices:
-          q.questions_choice && q.questions_choice.length > 0
-            ? [
-                {
-                  id: `${q.questionId}-1`,
-                  text: q.questions_choice[0].choice1,
-                },
-                {
-                  id: `${q.questionId}-2`,
-                  text: q.questions_choice[0].choice2,
-                },
-                {
-                  id: `${q.questionId}-3`,
-                  text: q.questions_choice[0].choice3,
-                },
-              ]
-            : undefined,
-      }));
+      if (error) {
+        throw error;
+      }
+
+      if (!data) {
+        throw new Error('No questions loaded');
+      }
+
+      const formatted: Question[] = data.map(q => {
+        // normalize to an object even if Supabase returns an array
+        let choiceSource = q.questions_choice as
+          | { choice1: string; choice2: string; choice3: string }
+          | { choice1: string; choice2: string; choice3: string }[]
+          | null;
+
+        if (Array.isArray(choiceSource)) {
+          choiceSource = choiceSource[0] ?? null;
+        }
+
+        const choices = choiceSource
+          ? [
+              { id: `${q.questionId}-1`, text: choiceSource.choice1 },
+              { id: `${q.questionId}-2`, text: choiceSource.choice2 },
+              { id: `${q.questionId}-3`, text: choiceSource.choice3 },
+            ]
+          : undefined;
+
+        return {
+          id: q.questionId.toString(),
+          question: q.question,
+          type: q.type,
+          choices,
+        };
+      });
+
       setQuestions(formatted);
     } catch (err: any) {
-      console.warn('Error loading questions:', err.message);
+      console.error('>> fetchQuestions: Error loading questions:', err.message);
       setErrorMsg(err.message);
       setPhase('error');
     }
