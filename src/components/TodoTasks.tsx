@@ -180,7 +180,10 @@ export default function TodoTasks({
 
         <View style={styles.cardBody}>
           <Text
-            style={styles.title}
+            style={[
+              styles.title,
+              selectedTodos?.has(item.todoId) && styles.textSelected,
+            ]}
             numberOfLines={expandedItems.has(item.todoId) ? undefined : 2}
             ellipsizeMode="tail"
           >
@@ -189,7 +192,10 @@ export default function TodoTasks({
 
           {item.description && (
             <Text
-              style={styles.description}
+              style={[
+                styles.description,
+                selectedTodos?.has(item.todoId) && styles.textSelected,
+              ]}
               numberOfLines={expandedItems.has(item.todoId) ? undefined : 4}
               ellipsizeMode="tail"
             >
@@ -198,22 +204,45 @@ export default function TodoTasks({
           )}
 
           {item.type === 'task' && (
-            <Text style={styles.meta}>
-              <Icon source={getPriorityIcon(item.priority)} size={18} />
+            <Text
+              style={[
+                styles.meta,
+                selectedTodos?.has(item.todoId) && styles.textSelected,
+              ]}
+            >
+              <Icon
+                color={selectedTodos?.has(item.todoId) ? 'white' : '#111c2d'}
+                source={getPriorityIcon(item.priority)}
+                size={18}
+              />
               Priorität: {mapPriority(item.priority)}
             </Text>
           )}
 
           {item.duration > 0 && (
-            <Text style={styles.meta}>
+            <Text
+              style={[
+                styles.meta,
+                selectedTodos?.has(item.todoId) && styles.textSelected,
+              ]}
+            >
               <Icon source="timer-outline" size={18} />
               Dauer: {convertTimeToMinutesAndHours(item.duration)}
             </Text>
           )}
 
           {item.dueDate && (
-            <Text style={styles.meta}>
-              <Icon source="calendar-month" size={18} />
+            <Text
+              style={[
+                styles.meta,
+                selectedTodos?.has(item.todoId) && styles.textSelected,
+              ]}
+            >
+              <Icon
+                color={selectedTodos?.has(item.todoId) ? 'white' : '#111c2d'}
+                source="calendar-month"
+                size={18}
+              />
               {new Date(item.dueDate).toLocaleString('de-DE', {
                 day: '2-digit',
                 month: '2-digit',
@@ -263,6 +292,9 @@ const styles = StyleSheet.create({
   cardSelected: {
     borderColor: '#111c2d',
     backgroundColor: '#617782',
+  },
+  textSelected: {
+    color: '#ffffff',
   },
   cardButton: {
     marginRight: 10,

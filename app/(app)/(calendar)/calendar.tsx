@@ -72,18 +72,12 @@ export default function CalendarPage() {
         if (!token) throw new Error('Bitte zuerst mit Google einloggen.');
         setAccessToken(token);
         const saved = await getWeeklyPlan();
+        setLoading(false);
         setWeeklyPlan(saved);
       } catch (e: any) {
         setError(e.message);
       }
     })();
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 2000);
-    return () => clearTimeout(timer);
   }, []);
 
   // refresh & generate if navigated with ?refresh=1
@@ -122,6 +116,7 @@ export default function CalendarPage() {
     try {
       setLoading(true);
       await deletePlanFromGoogleCalendar();
+      setLoading(false);
       Alert.alert(
         'Gelöscht',
         'Alle Tasks und Habits wurden erfolgreich aus dem Google Kalender gelöscht.',
@@ -161,6 +156,7 @@ export default function CalendarPage() {
     try {
       setLoading(true);
       await pushPlanToGoogleCalendar();
+      setLoading(false);
       Alert.alert(
         'Erfolg',
         'Deine Tasks und Habits wurden im Google Kalender hinzugefügt.',
@@ -281,7 +277,6 @@ export default function CalendarPage() {
   async function onStartEdit() {
     await refreshAccessToken();
 
-    setLoading(true);
     setError(null);
     try {
       const result = await editWeeklyPlan(editPrompt);
