@@ -1,5 +1,3 @@
-// src/hooks/useTowerData.ts
-
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '../utils/supabase';
 import { Tower, FloorWithFurniture } from '../models/Tower';
@@ -79,7 +77,7 @@ export function useTowerData(towerId?: string, userId?: string) {
             )
           )
         `)
-          .eq('towerid', towerId)
+          .eq('tower_id', towerId)
           .eq('profile_id', userId)
           .order('level', { ascending: true });
       if (floorsErr) throw floorsErr;

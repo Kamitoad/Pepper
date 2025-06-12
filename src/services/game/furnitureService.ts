@@ -11,21 +11,21 @@ import { supabase } from '../../utils/supabase';
  * @param inventoryIds – array of inventory record IDs to delete
  */
 export async function deleteInventoryItems(
-    userId: string,
-    inventoryIds: string[]
+  userId: string,
+  inventoryIds: string[],
 ): Promise<void> {
-    const { error } = await supabase
-        .from('inventory')
-        .delete()
-        // ensure we only delete rows belonging to this user
-        .match({ profile_id: userId })
-        // filter by the specified inventory record IDs
-        .in('id', inventoryIds);
+  const { error } = await supabase
+    .from('inventory')
+    .delete()
+    // ensure we only delete rows belonging to this user
+    .match({ profile_id: userId })
+    // filter by the specified inventory record IDs
+    .in('id', inventoryIds);
 
-    if (error) {
-        // propagate any error to caller
-        throw error;
-    }
+  if (error) {
+    // propagate any error to caller
+    throw error;
+  }
 }
 
 /**
@@ -42,29 +42,34 @@ export async function deleteInventoryItems(
  * @returns      – array of { id } where id is the new UUID for each record
  */
 export async function insertFurnitureOps(
-    userId: string,
-    items: { templateId: string; floorId: string; pos_x: number; pos_y: number }[]
+  userId: string,
+  items: {
+    templateId: string;
+    floorId: string;
+    pos_x: number;
+    pos_y: number;
+  }[],
 ): Promise<{ id: string }[]> {
-    const { data, error } = await supabase
-        .from('user_furniture')
-        .insert(
-            // map each item into the DB column names
-            items.map(i => ({
-                profile_id: userId,
-                floorid:    i.floorId,
-                templateid: i.templateId,
-                pos_x:      i.pos_x,
-                pos_y:      i.pos_y,
-            }))
-        )
-        // return only the generated 'id' column for each inserted row
-        .select('id');
+  const { data, error } = await supabase
+    .from('user_furniture')
+    .insert(
+      // map each item into the DB column names
+      items.map(i => ({
+        profile_id: userId,
+        floorid: i.floorId,
+        templateid: i.templateId,
+        pos_x: i.pos_x,
+        pos_y: i.pos_y,
+      })),
+    )
+    // return only the generated 'id' column for each inserted row
+    .select('id');
 
-    if (error) {
-        throw error;
-    }
-    // data is non-null by virtue of throwing on error
-    return data;
+  if (error) {
+    throw error;
+  }
+  // data is non-null by virtue of throwing on error
+  return data;
 }
 
 /**
@@ -75,17 +80,17 @@ export async function insertFurnitureOps(
  * @param furnitureIds – array of user_furniture record IDs to delete
  */
 export async function deleteFurnitureOps(
-    furnitureIds: string[]
+  furnitureIds: string[],
 ): Promise<void> {
-    const { error } = await supabase
-        .from('user_furniture')
-        .delete()
-        // delete all rows whose id is in the provided array
-        .in('id', furnitureIds);
+  const { error } = await supabase
+    .from('user_furniture')
+    .delete()
+    // delete all rows whose id is in the provided array
+    .in('id', furnitureIds);
 
-    if (error) {
-        throw error;
-    }
+  if (error) {
+    throw error;
+  }
 }
 
 /**
@@ -99,24 +104,24 @@ export async function deleteFurnitureOps(
  * @returns            – array of { id } where id is the new bigint inventory record ID
  */
 export async function insertInventoryItems(
-    userId: string,
-    furnitureIds: string[]
+  userId: string,
+  furnitureIds: string[],
 ): Promise<{ id: number }[]> {
-    const { data, error } = await supabase
-        .from('inventory')
-        .insert(
-            furnitureIds.map(fid => ({
-                profile_id:   userId,
-                furniture_id: fid,
-            }))
-        )
-        // return only the generated 'id' for each new inventory record
-        .select('id');
+  const { data, error } = await supabase
+    .from('inventory')
+    .insert(
+      furnitureIds.map(fid => ({
+        profile_id: userId,
+        furniture_id: fid,
+      })),
+    )
+    // return only the generated 'id' for each new inventory record
+    .select('id');
 
-    if (error) {
-        throw error;
-    }
-    return data;
+  if (error) {
+    throw error;
+  }
+  return data;
 }
 
 /**
@@ -130,21 +135,21 @@ export async function insertInventoryItems(
  *                - pos_x, pos_y: new grid coordinates
  */
 export async function updateFurniturePositions(
-    ops: { recordId: string; floorId: string; pos_x: number; pos_y: number }[]
+  ops: { recordId: string; floorId: string; pos_x: number; pos_y: number }[],
 ): Promise<void> {
-    // apply each update in sequence
-    for (const op of ops) {
-        const { error } = await supabase
-            .from('user_furniture')
-            .update({
-                floorid: op.floorId,
-                pos_x:   op.pos_x,
-                pos_y:   op.pos_y,
-            })
-            .eq('id', op.recordId);
+  // apply each update in sequence
+  for (const op of ops) {
+    const { error } = await supabase
+      .from('user_furniture')
+      .update({
+        floorid: op.floorId,
+        pos_x: op.pos_x,
+        pos_y: op.pos_y,
+      })
+      .eq('id', op.recordId);
 
-        if (error) {
-            throw error;
-        }
+    if (error) {
+      throw error;
     }
+  }
 }

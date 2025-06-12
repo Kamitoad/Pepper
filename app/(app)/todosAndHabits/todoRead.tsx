@@ -324,18 +324,21 @@ export default function TodoRead() {
               </View>
 
               <View style={styles.sortRow}>
-                <View style={styles.sortButtonWrapper}>
-                  <SecondaryButton
-                    onPress={sortTodoPrio}
-                    title={
-                      prioSort
-                        ? `Priorität ${prioASC ? '▲' : '▼'}`
-                        : 'Priorität'
-                    }
-                    paddingX={0}
-                    color={prioSort ? '#b58763' : '#ecdfd8'}
-                  />
-                </View>
+                {activeTab === 'aufgabe' && (
+                  <View style={styles.sortButtonWrapper}>
+                    <SecondaryButton
+                      onPress={sortTodoPrio}
+                      title={
+                        prioSort
+                          ? `Priorität ${prioASC ? '▲' : '▼'}`
+                          : 'Priorität'
+                      }
+                      paddingX={0}
+                      color={prioSort ? '#b58763' : '#ecdfd8'}
+                    />
+                  </View>
+                )}
+
                 <View style={styles.sortButtonWrapper}>
                   <SecondaryButton
                     onPress={sortTodoDueDate}
