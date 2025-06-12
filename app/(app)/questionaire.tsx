@@ -33,15 +33,16 @@ export default function Questionnaire() {
   // fetchQuestions.tsx
   const fetchQuestions = useCallback(async () => {
     try {
-      // alias snake_case column to camelCase field
-      const { data, error } = await supabase.from('questions').select(`
+      const { data, error } = await supabase
+          .from('questions')
+          .select(`
         questionId:question_id,
         question,
         type,
         questions_choice:questions_choice(
-          choice1,
-          choice2,
-          choice3
+          choice1:choice_1,
+          choice2:choice_2,
+          choice3:choice_3
         )
       `);
 
