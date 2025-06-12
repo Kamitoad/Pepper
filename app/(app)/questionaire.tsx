@@ -33,8 +33,9 @@ export default function Questionnaire() {
   // fetchQuestions.tsx
   const fetchQuestions = useCallback(async () => {
     try {
+      // alias snake_case column to camelCase field
       const { data, error } = await supabase.from('questions').select(`
-        questionId,
+        questionId:question_id,
         question,
         type,
         questions_choice:questions_choice(
@@ -47,13 +48,12 @@ export default function Questionnaire() {
       if (error) {
         throw error;
       }
-
       if (!data) {
         throw new Error('No questions loaded');
       }
 
+      /* rest of your mapping logic stays exactly the same */
       const formatted: Question[] = data.map(q => {
-        // normalize to an object even if Supabase returns an array
         let choiceSource = q.questions_choice as
           | { choice1: string; choice2: string; choice3: string }
           | { choice1: string; choice2: string; choice3: string }[]
