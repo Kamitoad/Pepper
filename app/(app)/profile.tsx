@@ -53,7 +53,7 @@ export default function Profile() {
     const fetchUserData = async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('avatarUrl')
+        .select('avatar_url')
         .eq('profile_id', session.user.id)
         .single();
 
@@ -62,7 +62,7 @@ export default function Profile() {
         return;
       }
 
-      setAvatarUrl(data.avatarUrl);
+      setAvatarUrl(data.avatar_url);
     };
 
     fetchProfileName();
@@ -123,10 +123,10 @@ export default function Profile() {
       // Update profile
       const { error } = await supabase.from('profiles').upsert({
         profile_id: session?.user?.id,
-        avatarUrl: imageUrl,
+        avatar_url: imageUrl,
         username: session?.user?.email,
         profile_name: profileName,
-        fullName: session?.user?.identities[0].identity_data.full_name,
+        full_name: session?.user?.identities[0].identity_data.full_name,
       });
 
       if (error) {
