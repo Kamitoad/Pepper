@@ -1,7 +1,7 @@
 import { todoType, repeatType, priorityType } from './todoTypes';
 
 export interface Task {
-  todoId?: number;
+  todo_id?: number;
   title: string;
   dueDate?: string;
   description?: string;
