@@ -118,7 +118,7 @@ export default function CompleteProfile() {
       const { error } = await supabase.from('profiles').upsert({
         profile_id: user.id,
         username: user.email,
-        fullName: user.identities[0].identity_data.full_name,
+        full_name: user.identities[0].identity_data.full_name,
         profile_name: ProfileName,
         avatarUrl: imageUrl,
         profile_completed: true,
