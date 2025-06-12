@@ -33,9 +33,7 @@ export default function Questionnaire() {
   // fetchQuestions.tsx
   const fetchQuestions = useCallback(async () => {
     try {
-      const { data, error } = await supabase
-          .from('questions')
-          .select(`
+      const { data, error } = await supabase.from('questions').select(`
         questionId:question_id,
         question,
         type,
