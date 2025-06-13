@@ -2,7 +2,7 @@ import {
   View,
   StyleSheet,
   ActivityIndicator,
-  ImageBackground,
+  Keyboard,
   Dimensions,
   TouchableOpacity,
   Image,
@@ -28,6 +28,7 @@ export default function Profile() {
   const [isEditingName, setIsEditingName] = useState<boolean>(false);
   const [editedName, setEditedName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [editMode, setEditMode] = useState<boolean>(false);
   const router = useRouter();
   const { session } = useAuth();
 
@@ -195,6 +196,10 @@ export default function Profile() {
     }
   };
 
+  const enableEditMode = () => {
+    setEditMode(true); //todo go on
+  };
+
   return (
     <>
       {loading ? (
@@ -256,11 +261,15 @@ export default function Profile() {
                   <TextInput
                     style={styles.editName}
                     value={editedName}
+                    onSubmitEditing={Keyboard.dismiss}
                     onChangeText={setEditedName}
                     selectionColor="#b58763"
                     outlineColor="#111c2d"
                     activeOutlineColor="#617782"
-                    onBlur={handleNameChange}
+                    onBlur={() => {
+                      handleNameChange();
+                      Keyboard.dismiss();
+                    }}
                   />
                 )}
 
@@ -280,6 +289,7 @@ export default function Profile() {
               onPress={handleLogout}
               style={{ marginTop: 100 }}
             />
+            <SecondaryButton title="Profil ändern" onPress={enableEditMode} />
           </View>
         </CustomImageBackground>
       )}

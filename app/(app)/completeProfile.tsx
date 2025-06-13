@@ -6,6 +6,8 @@ import {
   StyleSheet,
   Alert,
   Dimensions,
+  ScrollView,
+  Keyboard
 } from 'react-native';
 import { TextInput, Text } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
@@ -20,7 +22,22 @@ export default function CompleteProfile() {
   const [ProfileName, setProfileName] = useState('');
   const [avatarUrl, setAvatarUrl] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [keyboardStatus, setKeyboardStatus] = useState('Keyboard Hidden');
   const router = useRouter();
+
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener('keyboardDidShow', () => {
+      setKeyboardStatus('Keyboard Shown');
+    });
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardStatus('Keyboard Hidden');
+    });
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -120,7 +137,7 @@ export default function CompleteProfile() {
         username: user.email,
         full_name: user.identities[0].identity_data.full_name,
         profile_name: ProfileName,
-        avatarUrl: imageUrl,
+        avatar_url: imageUrl,
         profile_completed: true,
       });
 
@@ -143,7 +160,7 @@ export default function CompleteProfile() {
       source={require('../../src/assets/bgLong.png')}
       style={styles.background}
     >
-      <View style={styles.container}>
+      <ScrollView style={styles.container}>
         <Text variant="headlineMedium" style={textStyles.title}>
           Registrieren
         </Text>
@@ -167,6 +184,9 @@ export default function CompleteProfile() {
         </View>
         <TextInput
           value={ProfileName}
+          placeholder="Nutzername"
+          onSubmitEditing={Keyboard.dismiss}
+          onBlur={Keyboard.dismiss}
           onChangeText={setProfileName}
           style={styles.input}
           mode="outlined"
@@ -195,7 +215,7 @@ export default function CompleteProfile() {
           onPress={saveProfile}
           disabled={loading}
         />
-      </View>
+      </ScrollView>
     </ImageBackground>
   );
 }
@@ -210,7 +230,7 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   container: {
-    width: '90%',
+    width: '100%',
     maxWidth: 400,
     padding: 20,
     marginTop: 30,
@@ -231,6 +251,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   avatarSection: {
+    padding: 10,
     marginTop: 40,
     flexDirection: 'row',
     alignItems: 'center',
