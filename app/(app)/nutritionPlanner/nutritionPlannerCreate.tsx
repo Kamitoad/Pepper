@@ -17,15 +17,15 @@ import {
   ActivityIndicator,
   DefaultTheme,
   Appbar,
+  Snackbar,
 } from 'react-native-paper';
 import { useRouter } from 'expo-router';
 import {
   getQuestionnaire,
   getSavedNutritionPlan,
-  aggregateIngredients,
-  AggregatedIngredient,
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 import { generateMealPlan } from '../../../src/services/nutritionPlanner/nutritionPlanner';
+import { addItemsToShoppingList } from '../../../src/services/nutritionPlanner/shoppingList';
 import { NutritionPlanItem } from '../../../src/models/NutritionPlanItem';
 
 const theme = {
@@ -40,11 +40,11 @@ const theme = {
 };
 
 export default function NutritionPlannerCreate() {
-  // UI state for dialog and input fields
+  // dialog visibility and user prompt
   const [dialogVisible, setDialogVisible] = useState(false);
   const [prompt, setPrompt] = useState('');
 
-  // State for fetched data and user selections
+  // fetched data and loading states
   const [questionnaire, setQuestionnaire] = useState<Record<
     string,
     any
@@ -52,18 +52,22 @@ export default function NutritionPlannerCreate() {
   const [mealPlan, setMealPlan] = useState<NutritionPlanItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
-  const router = useRouter();
 
-  // User input for constraints
-  const [caloriesPerServing, setCaloriesPerServing] = useState<string>('');
-  const [servingsPerDish, setServingsPerDish] = useState<string>('');
-  const [maxCookingTime, setMaxCookingTime] = useState<string>('');
+  // user constraints inputs
+  const [caloriesPerServing, setCaloriesPerServing] = useState('');
+  const [servingsPerDish, setServingsPerDish] = useState('');
+  const [maxCookingTime, setMaxCookingTime] = useState('');
 
-  // Selection mode state
+  // selection mode and selected indices
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
 
-  // Load previously saved plan from local storage
+  // snackbar visibility for batch add feedback
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
+
+  const router = useRouter();
+
+  // load any saved nutrition plan
   useEffect(() => {
     const loadSavedPlan = async () => {
       try {
@@ -80,7 +84,7 @@ export default function NutritionPlannerCreate() {
     loadSavedPlan();
   }, []);
 
-  // Fetch questionnaire data once on mount
+  // fetch questionnaire data on mount
   useEffect(() => {
     const fetchQuestionnaire = async () => {
       try {
@@ -96,7 +100,7 @@ export default function NutritionPlannerCreate() {
   const openDialog = () => setDialogVisible(true);
   const closeDialog = () => setDialogVisible(false);
 
-  // Handle generation of a new meal plan based on user input
+  // generate a new meal plan based on user input
   const onGeneratePress = async () => {
     if (!questionnaire) {
       console.warn('No questionnaire available');
@@ -115,7 +119,6 @@ export default function NutritionPlannerCreate() {
     } catch (error) {
       console.error('Error generating meal plan:', error);
     } finally {
-      // Reset form and state
       setPrompt('');
       setCaloriesPerServing('');
       setServingsPerDish('');
@@ -125,7 +128,22 @@ export default function NutritionPlannerCreate() {
     }
   };
 
-  // Navigate to shopping list page with current plan
+  // add all selected items to the shopping list
+  const handleAddSelectedToList = async () => {
+    try {
+      const itemsToAdd = Array.from(selectedItems).map(i => mealPlan[i]);
+      await addItemsToShoppingList(itemsToAdd);
+      // show confirmation snackbar
+      setSnackbarVisible(true);
+      // exit selection mode
+      setSelectionMode(false);
+      setSelectedItems(new Set());
+    } catch (error) {
+      console.error('Error adding selected items to shopping list:', error);
+    }
+  };
+
+  // navigate to shopping lists screen
   const handleShoppingListsPress = () => {
     router.push({
       pathname: './shoppingLists',
@@ -144,7 +162,7 @@ export default function NutritionPlannerCreate() {
     );
   }
 
-  // Return icon name based on category
+  // get icon name based on category
   const getIconName = (category: string) => {
     switch (category) {
       case 'Salad':
@@ -172,7 +190,7 @@ export default function NutritionPlannerCreate() {
     }
   };
 
-  // Render a single meal plan item
+  // render a meal plan item with long press selection
   const renderItem = ({
     item,
     index,
@@ -240,8 +258,8 @@ export default function NutritionPlannerCreate() {
               }}
             />
             <Appbar.Content title={`${selectedItems.size} ausgewählt`} />
-            <Appbar.Action icon="cart-plus" onPress={() => {}} />
             <Appbar.Action icon="pencil" onPress={() => {}} />
+            <Appbar.Action icon="cart-plus" onPress={handleAddSelectedToList} />
           </>
         ) : (
           <>
@@ -260,7 +278,7 @@ export default function NutritionPlannerCreate() {
           <>
             <FlatList
               data={mealPlan}
-              keyExtractor={(item, index) => `${item.day}-${index}`}
+              keyExtractor={(_, index) => `${index}`}
               renderItem={renderItem}
               contentContainerStyle={styles.listContent}
             />
@@ -275,7 +293,6 @@ export default function NutritionPlannerCreate() {
             )}
           </>
         )}
-
         <Portal>
           <Dialog visible={dialogVisible} onDismiss={closeDialog}>
             <Dialog.Title style={{ color: '#000000' }}>
@@ -334,8 +351,6 @@ export default function NutritionPlannerCreate() {
             </Dialog.Actions>
           </Dialog>
         </Portal>
-
-        {/* Positioned above the bottom button to avoid overlap */}
         {!selectionMode && (
           <FAB
             style={styles.fab}
@@ -344,6 +359,15 @@ export default function NutritionPlannerCreate() {
             onPress={openDialog}
           />
         )}
+        <Snackbar
+          visible={snackbarVisible}
+          onDismiss={() => setSnackbarVisible(false)}
+          duration={3000}
+          wrapperStyle={{ bottom: 48 }}
+          style={{ backgroundColor: '#000000' }}
+        >
+          Erfolgreich zur Einkaufsliste hinzugefügt
+        </Snackbar>
       </View>
     </PaperProvider>
   );
