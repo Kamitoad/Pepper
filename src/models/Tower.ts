@@ -32,7 +32,7 @@ export type FurnitureTemplate = {
 // src/models/Floor.ts
 export type Floor = {
   id: string;
-  type:string
+  type: string;
   profile_id: string;
   towerid: string;
   level: number;
