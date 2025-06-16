@@ -25,8 +25,7 @@ import ContextBarButton from '../../src/components/ContextBarButton';
 export default function Profile() {
   const [avatarUrl, setAvatarUrl] = useState(null);
   const [profileName, setProfileName] = useState<string | null>(null);
-  const [isEditingName, setIsEditingName] = useState<boolean>(false);
-  let [editedName, setEditedName] = useState<string | null>(null);
+  const [editedName, setEditedName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [editMode, setEditMode] = useState<boolean>(false);
   const router = useRouter();
@@ -48,7 +47,10 @@ export default function Profile() {
         .single();
 
       if (error) console.error(error);
-      else setProfileName(data.profile_name);
+      else {
+        setProfileName(data.profile_name);
+        setEditedName(data.profile_name);
+      }
     };
 
     const fetchUserData = async () => {
@@ -174,7 +176,6 @@ export default function Profile() {
     else {
       setEditedName(editedName);
       setProfileName(editedName);
-      setIsEditingName(false);
       setEditMode(false);
     }
   };
@@ -282,7 +283,6 @@ export default function Profile() {
                 ) : (
                   <TextInput
                     style={styles.editName}
-                    placeholder={profileName}
                     value={editedName}
                     onSubmitEditing={Keyboard.dismiss}
                     onChangeText={setEditedName}
