@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, FlatList, Text } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  Text,
+  TouchableOpacity,
+} from 'react-native';
 import {
   Provider as PaperProvider,
   FAB,
@@ -52,6 +58,10 @@ export default function NutritionPlannerCreate() {
   const [caloriesPerServing, setCaloriesPerServing] = useState<string>('');
   const [servingsPerDish, setServingsPerDish] = useState<string>('');
   const [maxCookingTime, setMaxCookingTime] = useState<string>('');
+
+  // Selection mode state
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
 
   // Load previously saved plan from local storage
   useEffect(() => {
@@ -163,35 +173,82 @@ export default function NutritionPlannerCreate() {
   };
 
   // Render a single meal plan item
-  const renderItem = ({ item }: { item: NutritionPlanItem }) => (
-    <List.Item
-      title={`${item.day} • ${item.title}`}
-      titleStyle={{ color: '#000000' }}
-      titleNumberOfLines={2}
-      description={`Kategorie: ${item.category}\n${item.description}\nKochdauer: ${item.cooking_time_minutes} min | Poritonen: ${item.servings} \nKalorien pro Portion: ${item.nutrition_per_serving.calories} kcal \nFett pro Portion: ${item.nutrition_per_serving.fat_g} gr \nProtein pro Portion: ${item.nutrition_per_serving.protein_g} gr \nZucker pro Portion: ${item.nutrition_per_serving.sugar_g} gr`}
-      descriptionStyle={{ color: '#333333' }}
-      descriptionNumberOfLines={10}
-      left={props => (
-        <List.Icon
-          {...props}
-          icon={getIconName(item.category)}
-          color="#000000"
+  const renderItem = ({
+    item,
+    index,
+  }: {
+    item: NutritionPlanItem;
+    index: number;
+  }) => {
+    const isSelected = selectedItems.has(index);
+
+    return (
+      <TouchableOpacity
+        onLongPress={() => {
+          setSelectionMode(true);
+          setSelectedItems(prev => new Set(prev).add(index));
+        }}
+        onPress={() => {
+          if (selectionMode) {
+            const newSet = new Set(selectedItems);
+            if (newSet.has(index)) {
+              newSet.delete(index);
+            } else {
+              newSet.add(index);
+            }
+            if (newSet.size === 0) {
+              setSelectionMode(false);
+            }
+            setSelectedItems(newSet);
+          } else {
+            router.push({
+              pathname: './nutritionPlannerDetail',
+              params: { item: JSON.stringify(item) },
+            });
+          }
+        }}
+      >
+        <List.Item
+          title={`${item.day} • ${item.title}`}
+          titleStyle={{ color: '#000000' }}
+          titleNumberOfLines={2}
+          description={`Kategorie: ${item.category}\n${item.description}\nKochdauer: ${item.cooking_time_minutes} min | Poritonen: ${item.servings} \nKalorien pro Portion: ${item.nutrition_per_serving.calories} kcal \nFett pro Portion: ${item.nutrition_per_serving.fat_g} gr \nProtein pro Portion: ${item.nutrition_per_serving.protein_g} gr \nZucker pro Portion: ${item.nutrition_per_serving.sugar_g} gr`}
+          descriptionStyle={{ color: '#333333' }}
+          descriptionNumberOfLines={10}
+          left={props => (
+            <List.Icon
+              {...props}
+              icon={getIconName(item.category)}
+              color={isSelected ? '#FF0000' : '#000000'}
+            />
+          )}
         />
-      )}
-      onPress={() =>
-        router.push({
-          pathname: './nutritionPlannerDetail',
-          params: { item: JSON.stringify(item) },
-        })
-      }
-    />
-  );
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <PaperProvider theme={theme}>
       <Appbar.Header>
-        <Appbar.BackAction onPress={() => router.back()} />
-        <Appbar.Content title="Dein Ernährungsplan" />
+        {selectionMode ? (
+          <>
+            <Appbar.Action
+              icon="close"
+              onPress={() => {
+                setSelectionMode(false);
+                setSelectedItems(new Set());
+              }}
+            />
+            <Appbar.Content title={`${selectedItems.size} ausgewählt`} />
+            <Appbar.Action icon="cart-plus" onPress={() => {}} />
+            <Appbar.Action icon="pencil" onPress={() => {}} />
+          </>
+        ) : (
+          <>
+            <Appbar.BackAction onPress={() => router.back()} />
+            <Appbar.Content title="Dein Ernährungsplan" />
+          </>
+        )}
       </Appbar.Header>
       <View style={styles.container}>
         {loading ? (
@@ -207,13 +264,15 @@ export default function NutritionPlannerCreate() {
               renderItem={renderItem}
               contentContainerStyle={styles.listContent}
             />
-            <Button
-              mode="contained"
-              style={styles.shoppingButton}
-              onPress={handleShoppingListsPress}
-            >
-              Deine Einkaufslisten
-            </Button>
+            {!selectionMode && (
+              <Button
+                mode="contained"
+                style={styles.shoppingButton}
+                onPress={handleShoppingListsPress}
+              >
+                Deine Einkaufslisten
+              </Button>
+            )}
           </>
         )}
 
@@ -277,12 +336,14 @@ export default function NutritionPlannerCreate() {
         </Portal>
 
         {/* Positioned above the bottom button to avoid overlap */}
-        <FAB
-          style={styles.fab}
-          icon="plus"
-          color="#FFFFFF"
-          onPress={openDialog}
-        />
+        {!selectionMode && (
+          <FAB
+            style={styles.fab}
+            icon="plus"
+            color="#FFFFFF"
+            onPress={openDialog}
+          />
+        )}
       </View>
     </PaperProvider>
   );
@@ -299,7 +360,7 @@ const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
     right: 16,
-    bottom: 60, // leave space for shopping list button
+    bottom: 60,
     backgroundColor: '#000000',
   },
   simpleInput: {
