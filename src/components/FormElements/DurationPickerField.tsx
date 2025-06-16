@@ -54,7 +54,7 @@ export default function DurationPickerField({
           value={time}
           mode="time"
           is24Hour
-          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          display="spinner"
           onChange={handleChange}
         />
       )}
