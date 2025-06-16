@@ -7,7 +7,7 @@ import {
   Alert,
   Dimensions,
   ScrollView,
-  Keyboard
+  Keyboard,
 } from 'react-native';
 import { TextInput, Text } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';

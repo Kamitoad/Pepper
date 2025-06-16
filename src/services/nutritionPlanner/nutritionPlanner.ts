@@ -1,3 +1,5 @@
+// src/services/nutritionPlanner/nutritionPlanner.ts
+
 import { OpenAI } from 'openai';
 import { NutritionPlanItem } from '../../models/NutritionPlanItem';
 import { saveNutritionPlan } from './nutritionPlannerUtils';
@@ -8,98 +10,159 @@ const openai = new OpenAI({
     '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',
 });
 
+/**
+ * Creates a brand-new 7-Day-Plan in a fresh Thread.
+ */
 export async function generateMealPlan(
   questionnaire: Record<string, any>,
   userPrompt: string,
   calories: number,
   portions: number,
   maxCookingTime: number,
-): Promise<NutritionPlanItem[]> {
+): Promise<{ plan: NutritionPlanItem[]; threadId: string }> {
   console.log('Starting generateMealPlan…');
-
   const thread = await openai.beta.threads.create();
-  console.log(`Thread ID: ${thread.id}`);
+  console.log('Created thread with id:', thread.id);
 
   const today = new Date().toISOString().split('T')[0];
+  const payloadText =
+    'Date: ' +
+    today +
+    '\nQuestionnaire:\n' +
+    JSON.stringify(questionnaire) +
+    '\n\nUser prompt:\n' +
+    userPrompt +
+    `\nCalories: ${calories}` +
+    `\nPortions: ${portions}` +
+    `\nMax cooking time: ${maxCookingTime}`;
 
-  // Construct the payload by stringifying questionnaire and user prompt
+  console.log('Payload prepared:', payloadText);
+
   await openai.beta.threads.messages.create(thread.id, {
     role: 'user',
     content: [
       {
         type: 'text',
-        text:
-          'Date: ' +
-          today +
-          '\\n' +
-          'Questionnaire data:\n' +
-          JSON.stringify(questionnaire, null, 0) +
-          '\n\nUser prompt:\n' +
-          userPrompt +
-          '\nAmount of Calories:' +
-          calories +
-          '\n\namount of portions:\n" ' +
-          portions +
-          '\n\nMaximum Cooking time:\n" ' +
-          maxCookingTime,
+        text: payloadText,
       },
     ],
   });
-  console.log('Payload sent to OpenAI.');
+  console.log('User payload sent.');
 
   const run = await openai.beta.threads.runs.create(thread.id, {
     assistant_id: 'asst_sWXPp2NDmUVnbHJSL3FVKYgf',
     response_format: { type: 'json_object' },
   });
-  console.log(`Run started: ${run.id}`);
+  console.log('Run started:', run.id);
 
   let status;
   do {
     status = await openai.beta.threads.runs.retrieve(thread.id, run.id);
-    console.log(`Status: ${status.status}`);
-    await new Promise(r => setTimeout(r, 1000));
-  } while (!['completed', 'failed', 'cancelled'].includes(status.status));
+    console.log(`Run status: ${status.status}`);
+    // wait before polling again
 
-  if (status.status !== 'completed') {
-    throw new Error(`Run failed: ${status.status}`);
-  }
+    await new Promise(r => setTimeout(r, 1000));
+  } while (status.status !== 'completed');
+
   console.log('Run completed.');
 
   const msgs = await openai.beta.threads.messages.list(thread.id);
   const reply = msgs.data.find(m => m.role === 'assistant');
-  if (!reply?.content?.length) {
-    throw new Error('No assistant reply received.');
-  }
-
-  console.log('Raw Assistant-Reply:', JSON.stringify(reply, null, 2));
-
-  const textBlock = reply.content.find(
-    (b): b is TextContentBlock => b.type === 'text',
+  const textBlock = (reply?.content as TextContentBlock[]).find(
+    b => b.type === 'text',
   );
-
   if (!textBlock) {
-    throw new Error('No text content found in assistant reply.');
+    throw new Error('No text response received from assistant.');
   }
 
-  let raw: any;
-  try {
-    raw = JSON.parse(textBlock.text.value.trim());
-  } catch (err) {
-    throw new Error('Invalid JSON in assistant reply');
+  console.log('Raw assistant reply:', textBlock.text.value);
+
+  const raw = JSON.parse(textBlock.text.value.trim());
+
+  console.log('Saving nutrition plan…');
+  await saveNutritionPlan(raw, thread.id);
+  console.log('Nutrition plan saved with thread id:', thread.id);
+
+  return { plan: raw.meal_plan as NutritionPlanItem[], threadId: thread.id };
+}
+
+/**
+ * Edits selected recipes in an existing Thread.
+ */
+export async function editMealPlan(
+  threadId: string,
+  existingPlan: NutritionPlanItem[],
+  recipesToEdit: string[],
+  editPrompt: string,
+): Promise<NutritionPlanItem[]> {
+  console.log('Starting editMealPlan…');
+  console.log('Using thread id:', threadId);
+
+  console.log('Posting system context message.');
+  await openai.beta.threads.messages.create(threadId, {
+    role: 'user',
+    content: [
+      {
+        type: 'text',
+        text: 'You are the same Nutrition Plan Assistant. Now edit only the selected recipes in the existing meal_plan as per user instructions. Return the full updated meal_plan JSON only.',
+      },
+    ],
+  });
+  console.log('System context message sent.');
+
+  const payloadText =
+    'Existing meal_plan:\n' +
+    JSON.stringify({ meal_plan: existingPlan }) +
+    '\n\nRecipes to edit: ' +
+    JSON.stringify(recipesToEdit) +
+    '\n\nEdit prompt:\n' +
+    editPrompt;
+
+  console.log('Payload prepared:', payloadText);
+
+  await openai.beta.threads.messages.create(threadId, {
+    role: 'user',
+    content: [
+      {
+        type: 'text',
+        text: payloadText,
+      },
+    ],
+  });
+  console.log('User edit payload sent.');
+
+  const run = await openai.beta.threads.runs.create(threadId, {
+    assistant_id: 'asst_sWXPp2NDmUVnbHJSL3FVKYgf',
+    response_format: { type: 'json_object' },
+  });
+  console.log('Run started:', run.id);
+
+  let status;
+  do {
+    status = await openai.beta.threads.runs.retrieve(threadId, run.id);
+    console.log(`Run status: ${status.status}`);
+
+    await new Promise(r => setTimeout(r, 1000));
+  } while (status.status !== 'completed');
+
+  console.log('Run completed.');
+
+  const msgs = await openai.beta.threads.messages.list(threadId);
+  const reply = msgs.data.find(m => m.role === 'assistant');
+  const textBlock = (reply?.content as TextContentBlock[]).find(
+    b => b.type === 'text',
+  );
+  if (!textBlock) {
+    throw new Error('No text response received from assistant.');
   }
 
-  // Expect raw to be an object with a "meal_plan" array
-  if (!Array.isArray(raw.meal_plan)) {
-    throw new Error('Invalid response format from assistant.');
-  }
+  console.log('Raw assistant reply:', textBlock.text.value);
 
-  // Save the entire returned object under "nutrition_plan" in profiles table
-  try {
-    await saveNutritionPlan(raw);
-    console.log('Nutrition plan saved to database.');
-  } catch (error) {
-    console.error('Failed to save nutrition plan:', error);
-  }
+  const raw = JSON.parse(textBlock.text.value.trim());
+
+  console.log('Saving updated nutrition plan…');
+  await saveNutritionPlan(raw, threadId);
+  console.log('Updated nutrition plan saved.');
 
   return raw.meal_plan as NutritionPlanItem[];
 }
