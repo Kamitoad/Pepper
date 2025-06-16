@@ -216,8 +216,8 @@ export default function NutritionPlannerDetail() {
           visible={dupDialogVisible}
           onConfirm={confirmDupDetail}
           onCancel={cancelDupDetail}
-          title="Duplicate Recipe"
-          message="You are about to add a recipe that is already in your shopping list. Do you want to proceed?"
+          title="Bereits in der Einkaufsliste"
+          message="Dieses Rezepte ist bereits in deiner Einkaufsliste. Möchtest du es trotzdem hinzufügen?"
         />
 
         <Snackbar

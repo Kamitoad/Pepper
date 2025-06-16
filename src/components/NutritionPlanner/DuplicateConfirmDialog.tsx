@@ -15,7 +15,7 @@ export default function DuplicateConfirmDialog({
   visible,
   onConfirm,
   onCancel,
-  title = 'Doppelte Rezepte',
+  title = 'Doppeltes Rezept',
   message = 'Dieses Rezept ist bereits in deiner Einkaufsliste. Möchtest du es trotzdem hinzufügen?',
 }: Props) {
   return (

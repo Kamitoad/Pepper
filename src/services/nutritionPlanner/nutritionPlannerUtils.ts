@@ -1,3 +1,5 @@
+// src/services/nutritionPlanner/nutritionPlannerUtils.ts
+
 import { supabase } from '../../utils/supabase';
 import { NutritionPlanItem } from '../../models/NutritionPlanItem';
 
@@ -7,50 +9,45 @@ export interface AggregatedIngredient {
 }
 
 /**
- * Takes an array of NutritionPlanItem objects and returns a list of ingredients
- * aggregated by name and unit. Quantities are summed when the unit matches.
+ * Aggregates ingredients from multiple plan items.
+ * Returns a list of ingredients with summed quantities per unit.
  */
 export function aggregateIngredients(
   planItems: NutritionPlanItem[],
 ): AggregatedIngredient[] {
-  // Map<ingredientName, Map<unit, totalAmount>>
   const aggregationMap: Map<string, Map<string, number>> = new Map();
 
   for (const item of planItems) {
     for (const ing of item.ingredients) {
-      // Try to parse quantity into a number and unit.
-      // Example formats: "2 cups", "150 g", "3 tbsp"
-      const rawQuantity = ing.quantity.trim();
-      const [amountStr, ...unitParts] = rawQuantity.split(' ');
-      const parsedAmount = parseFloat(amountStr.replace(',', '.'));
+      // parse quantity into number and unit, fallback to count=1 if parsing fails
+      const raw = ing.quantity.trim();
+      const [amtStr, ...unitParts] = raw.split(' ');
+      const parsed = parseFloat(amtStr.replace(',', '.'));
+
       let amount: number;
       let unit: string;
-
-      if (!isNaN(parsedAmount) && unitParts.length > 0) {
-        amount = parsedAmount;
+      if (!isNaN(parsed) && unitParts.length > 0) {
+        amount = parsed;
         unit = unitParts.join(' ').trim();
       } else {
-        // Fallback: treat entire rawQuantity as unit, with a count of 1
         amount = 1;
-        unit = rawQuantity;
+        unit = raw;
       }
 
       if (!aggregationMap.has(ing.name)) {
         aggregationMap.set(ing.name, new Map());
       }
-
       const unitMap = aggregationMap.get(ing.name)!;
-      const existingAmount = unitMap.get(unit) ?? 0;
-      unitMap.set(unit, existingAmount + amount);
+      const prev = unitMap.get(unit) ?? 0;
+      unitMap.set(unit, prev + amount);
     }
   }
 
-  // Convert to array of AggregatedIngredient
   const result: AggregatedIngredient[] = [];
-  for (const [name, unitMap] of aggregationMap.entries()) {
+  for (const [name, unitMap] of aggregationMap) {
     const quantities: Record<string, number> = {};
-    for (const [unit, totalAmt] of unitMap.entries()) {
-      quantities[unit] = totalAmt;
+    for (const [unit, total] of unitMap) {
+      quantities[unit] = total;
     }
     result.push({ name, quantities });
   }
@@ -58,18 +55,20 @@ export function aggregateIngredients(
   return result;
 }
 
+/**
+ * Fetches the current user's questionnaire responses.
+ * Returns null if no data is found or on error.
+ */
 export async function getQuestionnaire(): Promise<Record<string, any> | null> {
-  // Fetch the authenticated user
   const {
     data: { user },
-    error: userError,
+    error: authError,
   } = await supabase.auth.getUser();
 
-  if (userError || !user) {
+  if (authError || !user) {
     throw new Error('User not authenticated');
   }
 
-  // Replace 'questionnaire' with the actual table name if different
   const { data, error } = await supabase
     .from('profiles')
     .select('question_responses')
@@ -84,64 +83,72 @@ export async function getQuestionnaire(): Promise<Record<string, any> | null> {
   return data;
 }
 
-/**
- * Saves the generated nutrition plan (JSON object) to the "profiles" table
- * under the "nutrition_plan" (jsonb) column.
- *
- * @param nutritionPlan The JSON object that should be saved as the nutrition plan.
- * @returns Promise<void> – throws an exception on error.
- */
-export async function saveNutritionPlan(
-  nutritionPlan: Record<string, any>,
-  threadId: string,
-): Promise<void> {
-  // 1. Fetch the authenticated user
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError || !user) {
-    throw new Error('User not authenticated');
-  }
-
-  // 2. Update the "nutrition_plan" field in the "profiles" table
-  const { error } = await supabase
-    .from('profiles')
-    .update({ nutrition_plan: nutritionPlan, nutrition_thread_id: threadId })
-    .eq('profile_id', user.id);
-
-  if (error) {
-    console.error('Fehler beim Speichern des Ernährungsplans:', error);
-    throw error;
-  }
-
+export interface SavedPlan {
+  plan: { meal_plan: NutritionPlanItem[] };
+  threadId: string;
 }
 
-export async function getSavedNutritionPlan(): Promise<Record<
-  string,
-  any
-> | null> {
+/**
+ * Retrieves the saved nutrition plan and thread ID from the user's profile.
+ * Returns null if no plan or thread ID is set.
+ */
+export async function getSavedNutritionPlan(): Promise<SavedPlan | null> {
   const {
     data: { user },
-    error: userError,
+    error: authError,
   } = await supabase.auth.getUser();
 
-  if (userError || !user) {
+  if (authError || !user) {
     throw new Error('User not authenticated');
   }
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('nutrition_plan')
+    .select('nutrition_plan, nutrition_thread_id')
     .eq('profile_id', user.id)
     .single();
 
   if (error) {
-    console.error('Fehler beim Laden des Ernährungsplans:', error);
+    console.error('Error loading nutrition plan:', error);
     throw error;
   }
 
-  // If no nutrition_plan is set, return null
-  return data?.nutrition_plan ?? null;
+  if (!data?.nutrition_plan || !data.nutrition_thread_id) {
+    return null;
+  }
+
+  return {
+    plan: data.nutrition_plan,
+    threadId: data.nutrition_thread_id,
+  };
+}
+
+/**
+ * Saves the generated or edited nutrition plan and thread ID to the user's profile.
+ */
+export async function saveNutritionPlan(
+  nutritionPlan: Record<string, any>,
+  threadId: string,
+): Promise<void> {
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    throw new Error('User not authenticated');
+  }
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({
+      nutrition_plan: nutritionPlan,
+      nutrition_thread_id: threadId,
+    })
+    .eq('profile_id', user.id);
+
+  if (error) {
+    console.error('Error saving nutrition plan:', error);
+    throw error;
+  }
 }

@@ -22,9 +22,9 @@ export async function loadShoppingList(): Promise<ShoppingListData> {
   }
   try {
     const parsed = JSON.parse(raw);
-    // support legacy format (array of AggregatedIngredient)
+    // legacy support
     if (Array.isArray(parsed)) {
-      return { items: parsed as AggregatedIngredient[], recipeKeys: [] };
+      return { items: parsed, recipeKeys: [] };
     }
     return parsed as ShoppingListData;
   } catch {
@@ -33,7 +33,9 @@ export async function loadShoppingList(): Promise<ShoppingListData> {
 }
 
 /** Save shopping list data */
-export async function saveShoppingList(data: ShoppingListData): Promise<void> {
+export async function saveShoppingList(
+    data: ShoppingListData,
+): Promise<void> {
   await AsyncStorage.setItem(KEY, JSON.stringify(data));
 }
 
@@ -42,7 +44,7 @@ export async function saveShoppingList(data: ShoppingListData): Promise<void> {
  * Associates the recipeKey with the shopping list.
  */
 export const addItemToShoppingList = async (
-  item: NutritionPlanItem,
+    item: NutritionPlanItem,
 ): Promise<void> => {
   const recipeKey = `${item.day}-${item.title}`;
   const data = await loadShoppingList();
@@ -53,11 +55,11 @@ export const addItemToShoppingList = async (
   const current = aggregateIngredients([item]);
   const map: Record<string, Record<string, number>> = {};
 
-  data.items.forEach(i => {
+  data.items.forEach((i) => {
     map[i.name] = { ...i.quantities };
   });
 
-  current.forEach(i => {
+  current.forEach((i) => {
     if (!map[i.name]) map[i.name] = {};
     Object.entries(i.quantities).forEach(([unit, qty]) => {
       map[i.name][unit] = (map[i.name][unit] || 0) + qty;
@@ -74,14 +76,13 @@ export const addItemToShoppingList = async (
 
 /**
  * Adds ingredients from multiple recipes to the shopping list.
- * Associates each recipeKey with the shopping list.
  */
 export const addItemsToShoppingList = async (
-  items: NutritionPlanItem[],
+    items: NutritionPlanItem[],
 ): Promise<void> => {
-  const recipeKeys = items.map(item => `${item.day}-${item.title}`);
+  const recipeKeys = items.map((item) => `${item.day}-${item.title}`);
   const data = await loadShoppingList();
-  recipeKeys.forEach(key => {
+  recipeKeys.forEach((key) => {
     if (!data.recipeKeys.includes(key)) {
       data.recipeKeys.push(key);
     }
@@ -90,11 +91,11 @@ export const addItemsToShoppingList = async (
   const current = aggregateIngredients(items);
   const map: Record<string, Record<string, number>> = {};
 
-  data.items.forEach(i => {
+  data.items.forEach((i) => {
     map[i.name] = { ...i.quantities };
   });
 
-  current.forEach(i => {
+  current.forEach((i) => {
     if (!map[i.name]) map[i.name] = {};
     Object.entries(i.quantities).forEach(([unit, qty]) => {
       map[i.name][unit] = (map[i.name][unit] || 0) + qty;

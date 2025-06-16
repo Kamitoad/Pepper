@@ -26,7 +26,10 @@ import {
   getQuestionnaire,
   getSavedNutritionPlan,
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
-import { generateMealPlan } from '../../../src/services/nutritionPlanner/nutritionPlanner';
+import {
+  generateMealPlan,
+  editMealPlan,
+} from '../../../src/services/nutritionPlanner/nutritionPlanner';
 import {
   addItemsToShoppingList,
   loadShoppingList,
@@ -48,12 +51,17 @@ const theme = {
 export default function NutritionPlannerCreate() {
   const [dialogVisible, setDialogVisible] = useState(false);
   const [prompt, setPrompt] = useState('');
+  const [editDialogVisible, setEditDialogVisible] = useState(false);
+  const [newRecipeEditDialogVisible, setNewRecipeEditDialogVisible] =
+    useState(false);
+  const [editPrompt, setEditPrompt] = useState('');
 
   const [questionnaire, setQuestionnaire] = useState<Record<
     string,
     any
   > | null>(null);
   const [mealPlan, setMealPlan] = useState<NutritionPlanItem[]>([]);
+  const [threadId, setThreadId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
 
@@ -65,6 +73,7 @@ export default function NutritionPlannerCreate() {
   const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
 
   const [snackbarVisible, setSnackbarVisible] = useState(false);
+  const [fabVisible, setFabVisible] = useState(true);
   const [dupDialogVisible, setDupDialogVisible] = useState(false);
   const [pendingIndices, setPendingIndices] = useState<number[]>([]);
 
@@ -74,8 +83,9 @@ export default function NutritionPlannerCreate() {
     async function loadSavedPlan() {
       try {
         const saved = await getSavedNutritionPlan();
-        if (saved && Array.isArray(saved.meal_plan)) {
-          setMealPlan(saved.meal_plan as NutritionPlanItem[]);
+        if (saved) {
+          setMealPlan(saved.plan.meal_plan as NutritionPlanItem[]);
+          setThreadId(saved.threadId);
         }
       } catch (error) {
         console.error('Error loading saved nutrition plan:', error);
@@ -101,14 +111,21 @@ export default function NutritionPlannerCreate() {
   const openDialog = () => setDialogVisible(true);
   const closeDialog = () => setDialogVisible(false);
 
+  const openEditDialog = () => setEditDialogVisible(true);
+  const openNewRecipeEditDialog = () => setNewRecipeEditDialogVisible(true);
+  const closeEditDialog = () => setEditDialogVisible(false);
+  const closeNewRecipeEditDialog = () => setNewRecipeEditDialogVisible(false);
+
   const onGeneratePress = async () => {
     if (!questionnaire) {
       console.warn('No questionnaire available');
       return;
     }
     setLoading(true);
+    closeDialog();
+    setFabVisible(false);
     try {
-      const plan = await generateMealPlan(
+      const { plan, threadId: tid } = await generateMealPlan(
         questionnaire,
         prompt,
         parseInt(caloriesPerServing, 10),
@@ -116,6 +133,7 @@ export default function NutritionPlannerCreate() {
         parseInt(maxCookingTime, 10),
       );
       setMealPlan(plan);
+      setThreadId(tid);
     } catch (error) {
       console.error('Error generating meal plan:', error);
     } finally {
@@ -124,7 +142,60 @@ export default function NutritionPlannerCreate() {
       setServingsPerDish('');
       setMaxCookingTime('');
       setLoading(false);
-      closeDialog();
+      setFabVisible(true);
+    }
+  };
+
+  const confirmEdit = async () => {
+    setSelectionMode(false);
+    setFabVisible(false);
+    closeEditDialog();
+    if (!threadId) return;
+    const keys = Array.from(selectedItems).map(
+      i => `${mealPlan[i].day}-${mealPlan[i].title}`,
+    );
+    setLoading(true);
+    try {
+      const updated = await editMealPlan(threadId, mealPlan, keys, editPrompt);
+      setMealPlan(updated);
+      setSnackbarVisible(true);
+    } catch (error) {
+      console.error('Error editing meal plan:', error);
+    } finally {
+      setEditPrompt('');
+      setSelectionMode(false);
+      setSelectedItems(new Set());
+      setLoading(false);
+      setFabVisible(true);
+    }
+  };
+
+  const confirmNewRecipeEdit = async () => {
+    setSelectionMode(false);
+    setFabVisible(false);
+    closeNewRecipeEditDialog();
+    if (!threadId) return;
+    const keys = Array.from(selectedItems).map(
+      i => `${mealPlan[i].day}-${mealPlan[i].title}`,
+    );
+    setLoading(true);
+    try {
+      const updated = await editMealPlan(
+        threadId,
+        mealPlan,
+        keys,
+        'neues Rezept',
+      );
+      setMealPlan(updated);
+      setSnackbarVisible(true);
+    } catch (error) {
+      console.error('Error editing meal plan:', error);
+    } finally {
+      setEditPrompt('');
+      setSelectionMode(false);
+      setSelectedItems(new Set());
+      setLoading(false);
+      setFabVisible(true);
     }
   };
 
@@ -215,7 +286,6 @@ export default function NutritionPlannerCreate() {
     index: number;
   }) => {
     const isSelected = selectedItems.has(index);
-
     return (
       <TouchableOpacity
         onLongPress={() => {
@@ -274,7 +344,8 @@ export default function NutritionPlannerCreate() {
               }}
             />
             <Appbar.Content title={`${selectedItems.size} ausgewählt`} />
-            <Appbar.Action icon="pencil" onPress={() => {}} />
+            <Appbar.Action icon="refresh" onPress={openNewRecipeEditDialog} />
+            <Appbar.Action icon="pencil" onPress={openEditDialog} />
             <Appbar.Action icon="cart-plus" onPress={handleAddSelectedToList} />
           </>
         ) : (
@@ -284,6 +355,7 @@ export default function NutritionPlannerCreate() {
           </>
         )}
       </Appbar.Header>
+
       <View style={styles.container}>
         {loading ? (
           <View style={styles.loadingContainer}>
@@ -294,7 +366,7 @@ export default function NutritionPlannerCreate() {
           <>
             <FlatList
               data={mealPlan}
-              keyExtractor={(_, index) => `${index}`}
+              keyExtractor={(_, idx) => idx.toString()}
               renderItem={renderItem}
               contentContainerStyle={styles.listContent}
             />
@@ -310,9 +382,8 @@ export default function NutritionPlannerCreate() {
           </>
         )}
         <Portal>
-          {/* existing generate plan dialog */}
           <Dialog visible={dialogVisible} onDismiss={closeDialog}>
-            <Dialog.Title style={{ color: '#000000' }}>
+            <Dialog.Title>
               Wie möchtest du deinen nächsten Ernährungsplan haben?
             </Dialog.Title>
             <Dialog.Content>
@@ -353,29 +424,53 @@ export default function NutritionPlannerCreate() {
               />
             </Dialog.Content>
             <Dialog.Actions>
-              <Button onPress={closeDialog} color="#000000">
-                Cancel
-              </Button>
-              <Button
-                onPress={() => {
-                  closeDialog();
-                  onGeneratePress();
-                }}
-                color="#000000"
-              >
-                Generate
-              </Button>
+              <Button onPress={closeDialog}>Abbrechen</Button>
+              <Button onPress={onGeneratePress}>Erstellen</Button>
             </Dialog.Actions>
           </Dialog>
+
+          <Dialog visible={editDialogVisible} onDismiss={closeEditDialog}>
+            <Dialog.Title>Rezepte bearbeiten</Dialog.Title>
+            <Dialog.Content>
+              <TextInput
+                mode="outlined"
+                placeholder="Bearbeitungswunsch"
+                value={editPrompt}
+                onChangeText={setEditPrompt}
+                style={styles.simpleInput}
+                theme={theme}
+              />
+            </Dialog.Content>
+            <Dialog.Actions>
+              <Button onPress={closeEditDialog}>Abbrechen</Button>
+              <Button onPress={confirmEdit}>Anwenden</Button>
+            </Dialog.Actions>
+          </Dialog>
+
+          <Dialog
+            visible={newRecipeEditDialogVisible}
+            onDismiss={closeNewRecipeEditDialog}
+          >
+            <Dialog.Title>Rezepte ersetzen</Dialog.Title>
+            <Dialog.Content>
+              <Text>
+                Möchtest du die ausgewählten Rezepte komplett ersetzten lassen?
+              </Text>
+            </Dialog.Content>
+            <Dialog.Actions>
+              <Button onPress={closeNewRecipeEditDialog}>Abbrechen</Button>
+              <Button onPress={confirmNewRecipeEdit}>Anwenden</Button>
+            </Dialog.Actions>
+          </Dialog>
+
+          <DuplicateConfirmDialog
+            visible={dupDialogVisible}
+            onConfirm={confirmDupAdd}
+            onCancel={cancelDupAdd}
+          />
         </Portal>
 
-        <DuplicateConfirmDialog
-          visible={dupDialogVisible}
-          onConfirm={confirmDupAdd}
-          onCancel={cancelDupAdd}
-        />
-
-        {!selectionMode && (
+        {!selectionMode && fabVisible && (
           <FAB
             style={styles.fab}
             icon="plus"
@@ -389,7 +484,6 @@ export default function NutritionPlannerCreate() {
           onDismiss={() => setSnackbarVisible(false)}
           duration={3000}
           wrapperStyle={{ bottom: 48 }}
-          style={{ backgroundColor: '#000000' }}
         >
           Erfolgreich zur Einkaufsliste hinzugefügt
         </Snackbar>
