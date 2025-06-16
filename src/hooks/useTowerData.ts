@@ -48,17 +48,18 @@ export function useTowerData(towerId?: string, userId?: string) {
     try {
       // 1) Fetch the Tower record
       const { data: towerData, error: towerErr } = await supabase
-          .from('towers')
-          .select('*')
-          .eq('id', towerId)
-          .single();
+        .from('towers')
+        .select('*')
+        .eq('id', towerId)
+        .single();
       if (towerErr) throw towerErr;
       setTower(towerData);
 
       // 2) Fetch Floors and their nested user_furniture records
       const { data: floorsData, error: floorsErr } = await supabase
-          .from('floors')
-          .select(`
+        .from('floors')
+        .select(
+          `
           *,
           user_furniture (
             id,
@@ -76,10 +77,11 @@ export function useTowerData(towerId?: string, userId?: string) {
               asseturl
             )
           )
-        `)
-          .eq('tower_id', towerId)
-          .eq('profile_id', userId)
-          .order('level', { ascending: true });
+        `,
+        )
+        .eq('tower_id', towerId)
+        .eq('profile_id', userId)
+        .order('level', { ascending: true });
       if (floorsErr) throw floorsErr;
 
       // 3) Filter out any furniture entries not owned by this user
@@ -88,7 +90,6 @@ export function useTowerData(towerId?: string, userId?: string) {
         user_furniture: fl.user_furniture.filter(u => u.profile_id === userId),
       }));
       setFloors(enriched);
-
     } catch (err) {
       // Log and capture any errors
       console.error('Error fetching tower data in useTowerData:', err);
@@ -97,7 +98,7 @@ export function useTowerData(towerId?: string, userId?: string) {
       // Always clear loading flag
       setLoading(false);
     }
-  }, [towerId, userId]);  // Recreate fetchData if towerId or userId change
+  }, [towerId, userId]); // Recreate fetchData if towerId or userId change
 
   // Trigger initial fetch and any time fetchData callback changes
   useEffect(() => {
