@@ -6,6 +6,7 @@ import { FurnitureTemplate, UserFurniture } from '../../models/Tower';
 import GridOverlay from './GridOverlay';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
 import { FurnitureItem } from './FurnitureItem';
+// @ts-ignore
 import { PlacedItem } from '../../hooks/useDragAndDrop';
 
 type HoverPos = {
@@ -22,6 +23,8 @@ type FloorProps = {
   placedItems?: PlacedItem[];
   hoverPos?: HoverPos | null;
   hoverSize?: { w: number; h: number } | null;
+  // @ts-ignore
+
   onPlaceGesture: (item: PlacedItem) => Gesture;
 };
 

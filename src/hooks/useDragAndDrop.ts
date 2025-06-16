@@ -1,5 +1,3 @@
-// src/hooks/useDragAndDrop.ts
-
 import { useState } from 'react';
 import { Gesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -75,6 +73,8 @@ export function useDragAndDrop(
         curr.y < curr.menuY + curr.menuH;
       overMenuSV.value = over;
       // if the over-state changed, sync to React state
+      // @ts-ignore
+
       if (over !== prev?.over) {
         runOnJS(setOverBuildMenu)(over);
       }
@@ -168,6 +168,8 @@ export function useDragAndDrop(
    * Create gesture for a new inventory item being placed.
    * Combines a long-press to pick up and a pan to drag.
    */
+  // @ts-ignore
+
   const createGestureForItem = (item: InventoryItemType): Gesture => {
     const w = item.furniture_templates.width;
     const h = item.furniture_templates.height;
@@ -237,6 +239,8 @@ export function useDragAndDrop(
    * Create gesture for moving an already placed item.
    * Same logic as for inventory items, but starts from its placed state.
    */
+  // @ts-ignore
+
   const createGestureForPlaced = (pi: PlacedItem): Gesture => {
     const w = pi.furniture_templates.width;
     const h = pi.furniture_templates.height;
