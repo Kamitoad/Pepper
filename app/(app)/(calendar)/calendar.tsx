@@ -72,7 +72,6 @@ export default function CalendarPage() {
         if (!token) throw new Error('Bitte zuerst mit Google einloggen.');
         setAccessToken(token);
         const saved = await getWeeklyPlan();
-        setLoading(false);
         setWeeklyPlan(saved);
       } catch (e: any) {
         setError(e.message);
@@ -279,7 +278,9 @@ export default function CalendarPage() {
 
     setError(null);
     try {
+      setLoading(true);
       const result = await editWeeklyPlan(editPrompt);
+      setLoading(false);
       setEditResult(result);
     } catch (e: any) {
       console.error('🔴 onStartEdit error:', e);
