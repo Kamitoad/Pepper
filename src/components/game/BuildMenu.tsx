@@ -80,6 +80,8 @@ const BuildMenu = forwardRef<View, BuildMenuProps>(
                 const h = sample.furniture_templates.height * ICON_CELL_SIZE;
 
                 return (
+                  // @ts-ignore
+
                   <GestureDetector key={sample.furniture_id} gesture={gesture}>
                     <View style={styles.itemWrapper}>
                       {/* Icon placeholder sized to item dimensions */}
