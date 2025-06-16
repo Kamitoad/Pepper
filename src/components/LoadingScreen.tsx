@@ -16,6 +16,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   image: {
+    padding: 20,
     width: 230,
     height: 230,
   },

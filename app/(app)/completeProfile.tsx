@@ -17,6 +17,7 @@ import SecondaryButton from '../../src/components/SecondaryButton';
 import AnimatedPrimaryButton from '../../src/components/PrimaryButton';
 import { textStyles } from '../../src/styles/fontStyles';
 import * as FileSystem from 'expo-file-system';
+import { Buffer } from 'buffer';
 
 export default function CompleteProfile() {
   const [ProfileName, setProfileName] = useState('');
@@ -102,11 +103,10 @@ export default function CompleteProfile() {
       const fileName = `${Date.now()}.${fileExt}`;
       const filePath = fileName;
 
-      // Convert local file to Blob for upload
       const response = await fetch(uploadUri);
       const blob = await response.blob();
 
-      const { data, error: uploadError } = await supabase.storage
+      /*const { data, error: uploadError } = await supabase.storage
         .from('avatars')
         .upload(filePath, blob, {
           cacheControl: '3600',
@@ -118,9 +118,9 @@ export default function CompleteProfile() {
         Alert.alert('Error', 'Beim Hochladen des Bilds ging etwas schief.');
         setLoading(false);
         return;
-      }
+      }*/
+      await uploadAvatar(uploadUri, filePath);
 
-      // Get public URL
       const { data: publicUrlData } = supabase.storage
         .from('avatars')
         .getPublicUrl(filePath);
@@ -131,7 +131,6 @@ export default function CompleteProfile() {
         error: userError,
       } = await supabase.auth.getUser();
 
-      // Update profile
       const { error } = await supabase.from('profiles').upsert({
         profile_id: user.id,
         username: user.email,
@@ -154,6 +153,26 @@ export default function CompleteProfile() {
       setLoading(false);
     }
   };
+
+  async function uploadAvatar(uploadUri, filePath) {
+    const base64 = await FileSystem.readAsStringAsync(uploadUri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+
+    const binary = Buffer.from(base64, 'base64');
+
+    const { data, error: uploadError } = await supabase.storage
+      .from('avatars')
+      .upload(filePath, binary, {
+        //contentType: 'image/jpeg',
+        cacheControl: '3600',
+        upsert: true,
+      });
+
+    if (uploadError) throw uploadError;
+
+    return data;
+  }
 
   return (
     <ImageBackground

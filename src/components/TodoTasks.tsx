@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
     borderWidth: 4,
     borderRadius: 100,
-    paddingVertical: 8,
+    paddingVertical: '5%',
     borderColor: '#111c2d',
     backgroundColor: '#b58763',
   },
