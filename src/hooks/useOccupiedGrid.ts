@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useSharedValue } from 'react-native-reanimated';
-import { PlacedItem} from "../models/DragAndDrop";
+import { PlacedItem } from '../models/DragAndDrop';
 import { FloorWithFurniture } from '../models/Tower';
 
 /**
@@ -16,8 +16,8 @@ import { FloorWithFurniture } from '../models/Tower';
  * @returns Animated.SharedValue<boolean[][][]> – updated whenever floors or placedItems change
  */
 export function useOccupiedGrid(
-    floors: FloorWithFurniture[],
-    placedItems: PlacedItem[],
+  floors: FloorWithFurniture[],
+  placedItems: PlacedItem[],
 ) {
   // Shared animated value so other worklets can read occupancy
   const occupied = useSharedValue<boolean[][][]>([]);
@@ -27,16 +27,15 @@ export function useOccupiedGrid(
     const floorCount = floors.length;
 
     // Initialize a 3D grid [floor][10 rows][10 cols] with all false
-    const grid: boolean[][][] = Array.from(
-        { length: floorCount },
-        () => Array.from({ length: 10 }, () => Array(10).fill(false))
+    const grid: boolean[][][] = Array.from({ length: floorCount }, () =>
+      Array.from({ length: 10 }, () => Array(10).fill(false)),
     );
 
     // Iterate only over placedItems (our single source of truth)
     placedItems.forEach(item => {
       // Find the index of the item's floor in the floors array
       const floorIndex = floors.findIndex(f => f.id === item.floorId);
-      if (floorIndex < 0) return;  // skip if floor not found
+      if (floorIndex < 0) return; // skip if floor not found
 
       const { width, height } = item.furniture_templates;
       // Mark each cell covered by the item as occupied

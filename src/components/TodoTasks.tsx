@@ -190,19 +190,6 @@ export default function TodoTasks({
             {item.title}
           </Text>
 
-          {item.description && (
-            <Text
-              style={[
-                styles.description,
-                selectedTodos?.has(item.todoId) && styles.textSelected,
-              ]}
-              numberOfLines={expandedItems.has(item.todoId) ? undefined : 4}
-              ellipsizeMode="tail"
-            >
-              {item.description}
-            </Text>
-          )}
-
           {item.type === 'task' && (
             <Text
               style={[
@@ -260,6 +247,19 @@ export default function TodoTasks({
               {item.interval ? ` (alle ${item.interval} Tage)` : ''}
             </Text>
           )}
+
+          {item.description && (
+            <Text
+              style={[
+                styles.description,
+                selectedTodos?.has(item.todoId) && styles.textSelected,
+              ]}
+              numberOfLines={expandedItems.has(item.todoId) ? undefined : 4}
+              ellipsizeMode="tail"
+            >
+              {item.description}
+            </Text>
+          )}
         </View>
       </View>
     </TouchableOpacity>
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
     borderWidth: 4,
     borderRadius: 100,
-    paddingVertical: 8,
+    paddingVertical: '5%',
     borderColor: '#111c2d',
     backgroundColor: '#b58763',
   },
