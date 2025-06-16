@@ -5,7 +5,7 @@ export default function CustomInputfield(props: TextInputProps) {
   return (
     <View style={styles.wrapper}>
       <TextInput
-        placeholderTextColor="#888888"
+        placeholderTextColor="#111c2d"
         {...props}
         testID={props.testID}
         style={[styles.input, props.style]}
