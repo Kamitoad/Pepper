@@ -93,6 +93,7 @@ export async function getQuestionnaire(): Promise<Record<string, any> | null> {
  */
 export async function saveNutritionPlan(
   nutritionPlan: Record<string, any>,
+  threadId: string,
 ): Promise<void> {
   // 1. Fetch the authenticated user
   const {
@@ -107,13 +108,14 @@ export async function saveNutritionPlan(
   // 2. Update the "nutrition_plan" field in the "profiles" table
   const { error } = await supabase
     .from('profiles')
-    .update({ nutrition_plan: nutritionPlan })
+    .update({ nutrition_plan: nutritionPlan, nutrition_thread_id: threadId })
     .eq('profile_id', user.id);
 
   if (error) {
     console.error('Fehler beim Speichern des Ernährungsplans:', error);
     throw error;
   }
+
 }
 
 export async function getSavedNutritionPlan(): Promise<Record<

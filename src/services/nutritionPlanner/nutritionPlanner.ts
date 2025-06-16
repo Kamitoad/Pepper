@@ -95,7 +95,7 @@ export async function generateMealPlan(
 
   // Save the entire returned object under "nutrition_plan" in profiles table
   try {
-    await saveNutritionPlan(raw);
+    await saveNutritionPlan(raw, thread.id);
     console.log('Nutrition plan saved to database.');
   } catch (error) {
     console.error('Failed to save nutrition plan:', error);
