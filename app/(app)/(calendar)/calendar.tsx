@@ -301,7 +301,7 @@ export default function CalendarPage() {
     });
   }
 
-  if (loading || !weeklyPlan) {
+  if (loading && !weeklyPlan) {
     return (
       <CustomImageBackground imageUrl="bg">
         <View style={styles.center}>
@@ -420,7 +420,7 @@ const styles = StyleSheet.create({
   error: { color: 'red', textAlign: 'center', marginTop: 16 },
   fabContainer: {
     position: 'absolute',
-    bottom: 16,
+    bottom: 32,
     left: 0,
     right: 0,
     flexDirection: 'row',
