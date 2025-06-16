@@ -17,6 +17,7 @@ import {
   aggregateIngredients,
   AggregatedIngredient,
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
+import {addItemToShoppingList} from "../../../src/services/nutritionPlanner/shoppingList";
 
 const userIngredientsKey = 'userIngredientDataAll';
 
@@ -62,47 +63,15 @@ export default function NutritionPlannerDetail() {
     };
   }
 
-  // Add this recipe's ingredients to the user's saved shopping list
+  // Add ingredients to shopping list using extracted service
   const handleAddToList = async () => {
     try {
-      const current = aggregateIngredients([item]);
-
-      const rawStored = await AsyncStorage.getItem(userIngredientsKey);
-      let existing: AggregatedIngredient[] = [];
-
-      if (rawStored) {
-        const parsed = JSON.parse(rawStored);
-        if (Array.isArray(parsed)) {
-          existing = parsed;
-        }
-      }
-
-      // Merge quantities of same ingredients and units
-      const map: Record<string, Record<string, number>> = {};
-      existing.forEach(i => {
-        map[i.name] = { ...i.quantities };
-      });
-      current.forEach(i => {
-        if (!map[i.name]) map[i.name] = {};
-        Object.entries(i.quantities).forEach(([unit, qty]) => {
-          map[i.name][unit] = (map[i.name][unit] || 0) + qty;
-        });
-      });
-
-      const merged: AggregatedIngredient[] = Object.entries(map).map(
-        ([name, quantities]) => ({ name, quantities }),
-      );
-
-      // Save updated list
-      await AsyncStorage.setItem(userIngredientsKey, JSON.stringify(merged));
-
-      // Show confirmation snackbar
+      await addItemToShoppingList(item);
       setVisible(true);
     } catch (err) {
       console.error('Failed to add to shopping list:', err);
     }
   };
-
   // Get an appropriate icon for the recipe's category
   const getIconName = (category: string) => {
     switch (category) {
