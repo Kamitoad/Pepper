@@ -1,3 +1,5 @@
+// app/(your-folder)/NutritionPlannerDetail.tsx
+
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, Text } from 'react-native';
 import {
@@ -10,18 +12,14 @@ import {
   Snackbar,
   Appbar,
 } from 'react-native-paper';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { NutritionPlanItem } from '../../../src/models/NutritionPlanItem';
 import {
-  aggregateIngredients,
-  AggregatedIngredient,
-} from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
-import {addItemToShoppingList} from "../../../src/services/nutritionPlanner/shoppingList";
+  addItemToShoppingList,
+  loadShoppingList,
+} from '../../../src/services/nutritionPlanner/shoppingList';
+import DuplicateConfirmDialog from '../../../src/components/NutritionPlanner/DuplicateConfirmDialog';
 
-const userIngredientsKey = 'userIngredientDataAll';
-
-// Custom theme to match app styling
 const theme = {
   ...DefaultTheme,
   colors: {
@@ -38,13 +36,12 @@ export default function NutritionPlannerDetail() {
   const params = useLocalSearchParams<{ item: string }>();
   const rawItem = params.item!;
   const [visible, setVisible] = useState(false);
+  const [dupDialogVisible, setDupDialogVisible] = useState(false);
 
-  // Parse the recipe item from query params
   let item: NutritionPlanItem;
   try {
     item = JSON.parse(rawItem);
   } catch {
-    // Fallback to empty object if parsing fails
     item = {
       day: '',
       title: '',
@@ -63,16 +60,27 @@ export default function NutritionPlannerDetail() {
     };
   }
 
-  // Add ingredients to shopping list using extracted service
   const handleAddToList = async () => {
-    try {
-      await addItemToShoppingList(item);
-      setVisible(true);
-    } catch (err) {
-      console.error('Failed to add to shopping list:', err);
+    const recipeKey = `${item.day}-${item.title}`;
+    const { recipeKeys } = await loadShoppingList();
+    if (recipeKeys.includes(recipeKey)) {
+      setDupDialogVisible(true);
+      return;
     }
+    await addItemToShoppingList(item);
+    setVisible(true);
   };
-  // Get an appropriate icon for the recipe's category
+
+  const confirmDupDetail = async () => {
+    await addItemToShoppingList(item);
+    setVisible(true);
+    setDupDialogVisible(false);
+  };
+
+  const cancelDupDetail = () => {
+    setDupDialogVisible(false);
+  };
+
   const getIconName = (category: string) => {
     switch (category) {
       case 'Salad':
@@ -110,13 +118,11 @@ export default function NutritionPlannerDetail() {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <Card style={styles.card}>
             <Card.Content>
-              {/* Title and Icon */}
               <View style={styles.dishRow}>
                 <List.Icon icon={getIconName(item.category)} color="#000000" />
                 <Text style={styles.dishTitle}>{item.title}</Text>
               </View>
 
-              {/* Metadata row (calories, time, servings) */}
               <View style={styles.infoRow}>
                 <View style={styles.infoItem}>
                   <List.Icon icon="fire" color="#000000" />
@@ -138,7 +144,6 @@ export default function NutritionPlannerDetail() {
                 </View>
               </View>
 
-              {/* Add to shopping list button */}
               <Button
                 mode="outlined"
                 onPress={handleAddToList}
@@ -148,10 +153,8 @@ export default function NutritionPlannerDetail() {
                 Zur Einkaufsliste hinzufügen
               </Button>
 
-              {/* Recipe description */}
               <Paragraph style={styles.paragraph}>{item.description}</Paragraph>
 
-              {/* Expandable sections: Nutrition, Ingredients, Steps */}
               <List.Section>
                 <List.Accordion
                   title="Nährwerte pro Portion"
@@ -209,7 +212,14 @@ export default function NutritionPlannerDetail() {
           </Card>
         </ScrollView>
 
-        {/* Snackbar for success feedback */}
+        <DuplicateConfirmDialog
+          visible={dupDialogVisible}
+          onConfirm={confirmDupDetail}
+          onCancel={cancelDupDetail}
+          title="Duplicate Recipe"
+          message="You are about to add a recipe that is already in your shopping list. Do you want to proceed?"
+        />
+
         <Snackbar
           visible={visible}
           onDismiss={() => setVisible(false)}
@@ -223,7 +233,6 @@ export default function NutritionPlannerDetail() {
   );
 }
 
-// Layout and styling
 const styles = StyleSheet.create({
   container: {
     flex: 1,

@@ -1,3 +1,5 @@
+// app/(your-folder)/NutritionPlannerCreate.tsx
+
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -25,8 +27,12 @@ import {
   getSavedNutritionPlan,
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 import { generateMealPlan } from '../../../src/services/nutritionPlanner/nutritionPlanner';
-import { addItemsToShoppingList } from '../../../src/services/nutritionPlanner/shoppingList';
+import {
+  addItemsToShoppingList,
+  loadShoppingList,
+} from '../../../src/services/nutritionPlanner/shoppingList';
 import { NutritionPlanItem } from '../../../src/models/NutritionPlanItem';
+import DuplicateConfirmDialog from '../../../src/components/NutritionPlanner/DuplicateConfirmDialog';
 
 const theme = {
   ...DefaultTheme,
@@ -40,11 +46,9 @@ const theme = {
 };
 
 export default function NutritionPlannerCreate() {
-  // dialog visibility and user prompt
   const [dialogVisible, setDialogVisible] = useState(false);
   const [prompt, setPrompt] = useState('');
 
-  // fetched data and loading states
   const [questionnaire, setQuestionnaire] = useState<Record<
     string,
     any
@@ -53,23 +57,21 @@ export default function NutritionPlannerCreate() {
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
 
-  // user constraints inputs
   const [caloriesPerServing, setCaloriesPerServing] = useState('');
   const [servingsPerDish, setServingsPerDish] = useState('');
   const [maxCookingTime, setMaxCookingTime] = useState('');
 
-  // selection mode and selected indices
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
 
-  // snackbar visibility for batch add feedback
   const [snackbarVisible, setSnackbarVisible] = useState(false);
+  const [dupDialogVisible, setDupDialogVisible] = useState(false);
+  const [pendingIndices, setPendingIndices] = useState<number[]>([]);
 
   const router = useRouter();
 
-  // load any saved nutrition plan
   useEffect(() => {
-    const loadSavedPlan = async () => {
+    async function loadSavedPlan() {
       try {
         const saved = await getSavedNutritionPlan();
         if (saved && Array.isArray(saved.meal_plan)) {
@@ -80,27 +82,25 @@ export default function NutritionPlannerCreate() {
       } finally {
         setInitialLoading(false);
       }
-    };
+    }
     loadSavedPlan();
   }, []);
 
-  // fetch questionnaire data on mount
   useEffect(() => {
-    const fetchQuestionnaire = async () => {
+    async function fetchQuestionnaire() {
       try {
         const data = await getQuestionnaire();
         setQuestionnaire(data);
       } catch (error) {
         console.error('Failed to fetch questionnaire:', error);
       }
-    };
+    }
     fetchQuestionnaire();
   }, []);
 
   const openDialog = () => setDialogVisible(true);
   const closeDialog = () => setDialogVisible(false);
 
-  // generate a new meal plan based on user input
   const onGeneratePress = async () => {
     if (!questionnaire) {
       console.warn('No questionnaire available');
@@ -128,22 +128,40 @@ export default function NutritionPlannerCreate() {
     }
   };
 
-  // add all selected items to the shopping list
   const handleAddSelectedToList = async () => {
-    try {
-      const itemsToAdd = Array.from(selectedItems).map(i => mealPlan[i]);
-      await addItemsToShoppingList(itemsToAdd);
-      // show confirmation snackbar
-      setSnackbarVisible(true);
-      // exit selection mode
-      setSelectionMode(false);
-      setSelectedItems(new Set());
-    } catch (error) {
-      console.error('Error adding selected items to shopping list:', error);
+    const indices = Array.from(selectedItems);
+    const itemsToAdd = indices.map(i => mealPlan[i]);
+    const keys = itemsToAdd.map(item => `${item.day}-${item.title}`);
+    const { recipeKeys } = await loadShoppingList();
+    const duplicates = keys.filter(k => recipeKeys.includes(k));
+
+    if (duplicates.length > 0) {
+      setPendingIndices(indices);
+      setDupDialogVisible(true);
+      return;
     }
+
+    await addItemsToShoppingList(itemsToAdd);
+    setSnackbarVisible(true);
+    setSelectionMode(false);
+    setSelectedItems(new Set());
   };
 
-  // navigate to shopping lists screen
+  const confirmDupAdd = async () => {
+    const itemsToAdd = pendingIndices.map(i => mealPlan[i]);
+    await addItemsToShoppingList(itemsToAdd);
+    setSnackbarVisible(true);
+    setSelectionMode(false);
+    setSelectedItems(new Set());
+    setDupDialogVisible(false);
+    setPendingIndices([]);
+  };
+
+  const cancelDupAdd = () => {
+    setDupDialogVisible(false);
+    setPendingIndices([]);
+  };
+
   const handleShoppingListsPress = () => {
     router.push({
       pathname: './shoppingLists',
@@ -162,7 +180,6 @@ export default function NutritionPlannerCreate() {
     );
   }
 
-  // get icon name based on category
   const getIconName = (category: string) => {
     switch (category) {
       case 'Salad':
@@ -190,7 +207,6 @@ export default function NutritionPlannerCreate() {
     }
   };
 
-  // render a meal plan item with long press selection
   const renderItem = ({
     item,
     index,
@@ -230,7 +246,7 @@ export default function NutritionPlannerCreate() {
           title={`${item.day} • ${item.title}`}
           titleStyle={{ color: '#000000' }}
           titleNumberOfLines={2}
-          description={`Kategorie: ${item.category}\n${item.description}\nKochdauer: ${item.cooking_time_minutes} min | Poritonen: ${item.servings} \nKalorien pro Portion: ${item.nutrition_per_serving.calories} kcal \nFett pro Portion: ${item.nutrition_per_serving.fat_g} gr \nProtein pro Portion: ${item.nutrition_per_serving.protein_g} gr \nZucker pro Portion: ${item.nutrition_per_serving.sugar_g} gr`}
+          description={`Kategorie: ${item.category}\n${item.description}\nKochdauer: ${item.cooking_time_minutes} min | Portionen: ${item.servings} \nKalorien pro Portion: ${item.nutrition_per_serving.calories} kcal \nFett pro Portion: ${item.nutrition_per_serving.fat_g} gr \nProtein pro Portion: ${item.nutrition_per_serving.protein_g} gr \nZucker pro Portion: ${item.nutrition_per_serving.sugar_g} gr`}
           descriptionStyle={{ color: '#333333' }}
           descriptionNumberOfLines={10}
           left={props => (
@@ -294,6 +310,7 @@ export default function NutritionPlannerCreate() {
           </>
         )}
         <Portal>
+          {/* existing generate plan dialog */}
           <Dialog visible={dialogVisible} onDismiss={closeDialog}>
             <Dialog.Title style={{ color: '#000000' }}>
               Wie möchtest du deinen nächsten Ernährungsplan haben?
@@ -351,6 +368,13 @@ export default function NutritionPlannerCreate() {
             </Dialog.Actions>
           </Dialog>
         </Portal>
+
+        <DuplicateConfirmDialog
+          visible={dupDialogVisible}
+          onConfirm={confirmDupAdd}
+          onCancel={cancelDupAdd}
+        />
+
         {!selectionMode && (
           <FAB
             style={styles.fab}
@@ -359,6 +383,7 @@ export default function NutritionPlannerCreate() {
             onPress={openDialog}
           />
         )}
+
         <Snackbar
           visible={snackbarVisible}
           onDismiss={() => setSnackbarVisible(false)}

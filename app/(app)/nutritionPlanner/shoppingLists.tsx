@@ -1,3 +1,5 @@
+// app/(your-folder)/ShoppingListsPage.tsx
+
 import React, { useState } from 'react';
 import { View, StyleSheet, FlatList, Dimensions } from 'react-native';
 import {
@@ -57,8 +59,13 @@ export default function ShoppingListsPage() {
             const parsed = JSON.parse(rawStored);
             if (Array.isArray(parsed)) {
               setUserList(parsed);
+            } else if (parsed.items && Array.isArray(parsed.items)) {
+              setUserList(parsed.items);
             } else {
-              console.warn('Stored ingredient data is not an array:', parsed);
+              console.warn(
+                'Stored ingredient data has unexpected format:',
+                parsed,
+              );
               setUserList([]);
             }
           } catch {
@@ -87,7 +94,7 @@ export default function ShoppingListsPage() {
     {
       id: 'user',
       title: 'Deine Einkaufsliste',
-      items: userList ?? [],
+      items: userList,
       onClear: () => {
         setUserList([]);
         AsyncStorage.removeItem(INGREDIENT_DATA_KEY);
@@ -123,7 +130,7 @@ export default function ShoppingListsPage() {
               <ShoppingListCard
                 listId={item.id}
                 title={item.title}
-                items={Array.isArray(item.items) ? item.items : []}
+                items={item.items}
                 purchased={purchased}
                 toggle={toggle}
                 onClear={item.onClear}
