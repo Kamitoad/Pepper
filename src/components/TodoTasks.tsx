@@ -167,14 +167,19 @@ export default function TodoTasks({
       >
         <View style={styles.cardButton}>
           <Button
-            style={styles.button}
+            onPress={() => pressedTask(item)}
+            compact
+            style={item.isDone ? styles.buttonChecked : styles.button}
             labelStyle={[
               item.isDone ? styles.xVisible : styles.xHidden,
               { fontSize: 23 },
             ]}
-            onPress={() => pressedTask(item)}
           >
-            {item.isDone ? '✓' : ''}
+            {item.isDone ? (
+              <Icon size={40} source="check" />
+            ) : (
+              <Icon size={40} source="check" color="#b58763" />
+            )}
           </Button>
         </View>
 
@@ -328,7 +333,7 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   button: {
-    borderRadius: 28,
+    borderRadius: 48,
     borderWidth: 3,
     borderColor: '#111c2d',
     backgroundColor: '#b58763',
@@ -337,7 +342,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   buttonChecked: {
-    borderRadius: 28,
+    borderRadius: 48,
     borderWidth: 3,
     borderColor: '#111c2d',
     backgroundColor: '#b58763',
