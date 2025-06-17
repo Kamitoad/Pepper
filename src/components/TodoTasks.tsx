@@ -296,20 +296,9 @@ const styles = StyleSheet.create({
   textSelected: {
     color: '#ffffff',
   },
-  cardButton: {
-    marginRight: 10,
-  },
   fadingOut: {
     opacity: 0.3,
     transform: [{ scale: 0.98 }],
-  },
-  button: {
-    borderStyle: 'solid',
-    borderWidth: 4,
-    borderRadius: 100,
-    paddingVertical: '5%',
-    borderColor: '#111c2d',
-    backgroundColor: '#b58763',
   },
   cardBody: {
     flex: 1,
@@ -333,13 +322,39 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#111c2d',
   },
+  list: {},
+
+  cardButton: {
+    marginRight: 10,
+  },
+  button: {
+    borderRadius: 28,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    backgroundColor: '#b58763',
+    margin: 0,
+    padding: 0,
+    minWidth: 0,
+  },
+  buttonChecked: {
+    borderRadius: 28,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    backgroundColor: '#b58763',
+    margin: 0,
+    padding: 0,
+    minWidth: 0,
+  },
   xVisible: {
     color: '#000',
     fontSize: 32,
     textAlign: 'center',
   },
+  rowContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   xHidden: {
     color: 'transparent',
   },
-  list: {},
 });
