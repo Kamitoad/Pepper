@@ -9,6 +9,7 @@ export default function CustomInputfield(props: TextInputProps) {
         {...props}
         testID={props.testID}
         style={[styles.input, props.style]}
+        selectionColor="#b58763"
       />
     </View>
   );

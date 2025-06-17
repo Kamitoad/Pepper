@@ -5,7 +5,7 @@ import { View, StyleSheet, FlatList, Dimensions } from 'react-native';
 import {
   Provider as PaperProvider,
   Appbar,
-  DefaultTheme,
+  DefaultTheme, Text,
 } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -17,6 +17,9 @@ import {
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 import ShoppingListCard from '../../../src/components/NutritionPlanner/ShoppingListCard';
 import { usePurchased } from '../../../src/hooks/usePurchased';
+import BackButton from '../../../src/components/Navigation/BackButton';
+import CustomImageBackground from '../../../src/components/CustomImageBackground';
+import SecondaryButton from '../../../src/components/SecondaryButton';
 
 const INGREDIENT_DATA_KEY = 'userIngredientDataAll';
 
@@ -27,7 +30,6 @@ const theme = {
     primary: '#000000',
     text: '#000000',
     placeholder: '#666666',
-    background: '#FFFFFF',
   },
 };
 
@@ -110,35 +112,40 @@ export default function ShoppingListsPage() {
 
   return (
     <PaperProvider theme={theme}>
-      <Appbar.Header>
-        <Appbar.BackAction onPress={() => router.back()} />
-        <Appbar.Content title="Einkaufslisten" />
-      </Appbar.Header>
+      <CustomImageBackground imageUrl="bgLong">
+        <Appbar.Header style={styles.header}>
+          <BackButton />
+          <Text style={styles.title}>Einkaufslisten</Text>
+        </Appbar.Header>
+        <View style={styles.infoText}>
+          <Text style={styles.infoTextStyle}>Wischen um Gerichte zu wechseln</Text>
+        </View>
 
-      <View style={styles.container}>
-        <FlatList
-          data={cards}
-          keyExtractor={c => c.id}
-          horizontal
-          pagingEnabled
-          snapToInterval={cardWidth + margin * 2}
-          decelerationRate="fast"
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: margin }}
-          renderItem={({ item }) => (
-            <View style={{ width: cardWidth, marginHorizontal: margin }}>
-              <ShoppingListCard
-                listId={item.id}
-                title={item.title}
-                items={item.items}
-                purchased={purchased}
-                toggle={toggle}
-                onClear={item.onClear}
-              />
-            </View>
-          )}
-        />
-      </View>
+        <View style={styles.container}>
+          <FlatList
+            data={cards}
+            keyExtractor={c => c.id}
+            horizontal
+            pagingEnabled
+            snapToInterval={cardWidth + margin * 2}
+            decelerationRate="fast"
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: margin }}
+            renderItem={({ item }) => (
+              <View style={{ width: cardWidth, marginBottom: 10 }}>
+                <ShoppingListCard
+                  listId={item.id}
+                  title={item.title}
+                  items={item.items}
+                  purchased={purchased}
+                  toggle={toggle}
+                  onClear={item.onClear}
+                />
+              </View>
+            )}
+          />
+        </View>
+      </CustomImageBackground>
     </PaperProvider>
   );
 }
@@ -146,6 +153,32 @@ export default function ShoppingListsPage() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+  },
+  header: {
+    backgroundColor: 'transparent',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 50,
+  },
+  title: {
+    color: '#111c2d',
+    alignSelf: 'center',
+    fontFamily: 'serif',
+    fontWeight: 'bold',
+    fontSize: 42,
+    lineHeight: 40,
+    marginTop: 28,
+  },
+  infoText: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    textAlign: 'center',
+  },
+  infoTextStyle: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    fontFamily: 'Roboto',
   },
 });

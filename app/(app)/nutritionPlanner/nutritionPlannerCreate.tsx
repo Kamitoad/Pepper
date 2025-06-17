@@ -548,7 +548,10 @@ export default function NutritionPlannerCreate() {
                 </Text>
               </Dialog.Content>
               <Dialog.Actions style={styles.dialogButtonGroup}>
-                <SecondaryButton onPress={closeNewRecipeEditDialog} title="Nein" />
+                <SecondaryButton
+                  onPress={closeNewRecipeEditDialog}
+                  title="Nein"
+                />
                 <SecondaryButton
                   onPress={confirmNewRecipeEdit}
                   title="Ja"
