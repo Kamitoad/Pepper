@@ -6,6 +6,7 @@ export type InventoryItemType = {
   furniture_templates: {
     name: string;
     position_type: 'floor' | 'wall' | 'ceiling';
+    asset_key: string;
     width: number;
     height: number;
   };

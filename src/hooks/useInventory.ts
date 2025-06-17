@@ -57,7 +57,8 @@ export function useInventory(userId?: string, templateType?: string) {
           position_type,
           width,
           height,
-          type
+          type,
+          asset_key
         )
       `,
       )

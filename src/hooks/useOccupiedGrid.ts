@@ -34,7 +34,7 @@ export function useOccupiedGrid(
     // Iterate only over placedItems (our single source of truth)
     placedItems.forEach(item => {
       // Find the index of the item's floor in the floors array
-      const floorIndex = floors.findIndex(f => f.id === item.floorId);
+      const floorIndex = floors.findIndex(f => f.id === item.floor_id);
       if (floorIndex < 0) return; // skip if floor not found
 
       const { width, height } = item.furniture_templates;

@@ -11,8 +11,8 @@ export type Tower = {
 export type UserFurniture = {
   id: string;
   profile_id: string; // FK → profiles(id)
-  floorid: string; // FK → floors(id)
-  templateid: string; // FK → furniture_templates(id)
+  floor_id: string; // FK → floors(id)
+  furniture_id: string; // FK → furniture_templates(id)
   purchased: boolean; // nur true wird mitgeladen
   pos_x: number; // Prozent innerhalb des Floors
   pos_y: number;
