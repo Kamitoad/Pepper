@@ -33,6 +33,13 @@ const theme = {
   },
 };
 
+type ShoppingCard = {
+  id: string;
+  title: string;
+  items: AggregatedIngredient[];
+  onClear?: () => void;
+};
+
 export default function ShoppingListsPage() {
   const router = useRouter();
   const params = useLocalSearchParams<{ plan: string }>();
@@ -92,7 +99,13 @@ export default function ShoppingListsPage() {
   const margin = 0.05 * width;
   const cardWidth = 0.9 * width;
 
-  const cards = [
+  const dishCards: ShoppingCard[] = plan.map((item, index) => ({
+    id: `dish-${index}`,
+    title: item.title || `Gericht ${index + 1}`,
+    items: aggregateIngredients([item]) ?? [],
+  }));
+
+  const cards: ShoppingCard[] = [
     {
       id: 'user',
       title: 'Deine Einkaufsliste',
@@ -108,8 +121,8 @@ export default function ShoppingListsPage() {
       title: 'Gesamte Einkaufsliste für alle 7 Tage',
       items: allList,
     },
+    ...dishCards,
   ];
-
   return (
     <PaperProvider theme={theme}>
       <CustomImageBackground imageUrl="bgLong">
@@ -132,14 +145,14 @@ export default function ShoppingListsPage() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: margin }}
             renderItem={({ item }) => (
-              <View style={{ width: cardWidth, marginBottom: 10 }}>
+              <View style={{ width: cardWidth, marginBottom: 10, marginRight: 50 }}>
                 <ShoppingListCard
                   listId={item.id}
                   title={item.title}
                   items={item.items}
                   purchased={purchased}
                   toggle={toggle}
-                  onClear={item.onClear}
+                  {...(item.onClear ? { onClear: item.onClear } : {})}
                 />
               </View>
             )}

@@ -116,7 +116,7 @@ export default function NutritionPlannerDetail() {
       <CustomImageBackground imageUrl="bg">
         <Appbar.Header style={styles.header}>
           <BackButton />
-          <Text style={styles.title}> {item.category} </Text>
+          <Text style={styles.title}> {item.category !== 'Other' ? item.category + ' -' : '' } Gericht </Text>
         </Appbar.Header>
         <View style={styles.container}>
           <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     fontFamily: 'serif',
     fontWeight: 'bold',
-    fontSize: 42,
+    fontSize: 34,
     lineHeight: 40,
     marginTop: 28,
   },
