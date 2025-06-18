@@ -76,6 +76,8 @@ export async function generateWeeklyPlan(
 
   console.log(thread.id);
 
+  const today = new Date().toISOString().split('T')[0];
+
   await openai.beta.threads.messages.create(thread.id, {
     role: 'user',
     content: [
@@ -85,7 +87,9 @@ export async function generateWeeklyPlan(
           'Hier alle Einträge:\n' +
           JSON.stringify(formatEvents(allEvents), null, 0) +
           '\n\nNutzerwunsch:\n' +
-          userPrompt,
+          userPrompt +
+          '\n\nheutiges Datum:\n' +
+          today,
       },
     ],
   });

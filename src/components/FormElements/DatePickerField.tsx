@@ -4,7 +4,8 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  View, Alert,
+  View,
+  Alert,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { IconButton, Icon } from 'react-native-paper';
@@ -27,7 +28,9 @@ export default function DatePickerField({
 
   const isDueDateLabel = label === 'Fälligkeitsdatum';
   const displayLabel = isDueDateLabel
-    ? (date ? 'Fällig' : 'Fälligkeitsdatum')
+    ? date
+      ? 'Fällig'
+      : 'Fälligkeitsdatum'
     : label;
 
   useEffect(() => {
@@ -59,17 +62,21 @@ export default function DatePickerField({
       if (mode === 'time') {
         const now = new Date();
         console.log(now);
-        const isSameDay =
-          tempDate.toDateString() === now.toDateString();
+        const isSameDay = tempDate.toDateString() === now.toDateString();
 
         const selectedHour = selectedDate.getHours();
         const selectedMinute = selectedDate.getMinutes();
 
-        if (isSameDay && (
-          selectedHour < now.getHours() ||
-          (selectedHour === now.getHours() && selectedMinute < now.getMinutes())
-        )) {
-          Alert.alert('Ungültige Zeit', 'Bitte wähle eine Uhrzeit in der Zukunft.');
+        if (
+          isSameDay &&
+          (selectedHour < now.getHours() ||
+            (selectedHour === now.getHours() &&
+              selectedMinute < now.getMinutes()))
+        ) {
+          Alert.alert(
+            'Ungültige Zeit',
+            'Bitte wähle eine Uhrzeit in der Zukunft.',
+          );
           return;
         }
       }
