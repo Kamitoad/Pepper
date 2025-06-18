@@ -1,15 +1,35 @@
 import { View, StyleSheet, ImageBackground, Dimensions } from 'react-native';
 import { useAuth } from '../../src/services/Auth';
-import { Text } from 'react-native-paper';
+import { IconButton, Text } from 'react-native-paper';
 import { supabase } from '../../src/utils/supabase';
 import { useRouter } from 'expo-router';
 import { textStyles } from '../../src/styles/fontStyles';
 import SecondaryButton from '../../src/components/SecondaryButton';
 import DashboardIcon from '../../src/components/DashboardIcon';
+import { useState } from 'react';
+import InfoModal, { InfoModalPage } from '../../src/components/InfoModal';
 
 export default function Index() {
   const { session } = useAuth();
   const router = useRouter();
+  const [showModal, setShowModal] = useState(false);
+
+  const helpPages: InfoModalPage[] = [
+    {
+      text: 'Willkommen bei deiner Übersicht!',
+      images: [require('../assets/help/dashboard1.png')],
+    },
+    {
+      text: 'Klicke auf den Apfel für deinen Essensplan.',
+      images: [
+        require('../assets/help/nutrition1.png'),
+        require('../assets/help/nutrition2.png'),
+      ],
+    },
+    {
+      text: 'Spiele ein Spiel für Motivation!',
+    },
+  ];
 
   const sendToProfile = () => {
     router.push('/profile');
@@ -36,6 +56,16 @@ export default function Index() {
       source={require('../../src/assets/bgLong.png')}
       style={styles.background}
     >
+      <IconButton
+        icon="help-circle"
+        onPress={() => setShowModal(true)}
+        style={{ position: 'absolute', top: 40, right: 20, zIndex: 999 }}
+      />
+      <InfoModal
+        visible={showModal}
+        onClose={() => setShowModal(false)}
+        pages={helpPages}
+      />
       <View style={styles.signetContainer}>
         <Text variant="headlineLarge" style={textStyles.signetFront}>
           Pep
