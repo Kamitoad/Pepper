@@ -49,7 +49,6 @@ export default function Profile() {
       if (error) console.error(error);
       else {
         setProfileName(data.profile_name);
-        setEditedName(data.profile_name);
       }
     };
 
@@ -199,6 +198,8 @@ export default function Profile() {
 
   const enableEditMode = () => {
     setEditMode(!editMode);
+    console.log(editedName);
+    setEditedName(profileName);
     if (editMode === false) setEditedName('');
   };
 
@@ -283,9 +284,9 @@ export default function Profile() {
                 ) : (
                   <TextInput
                     style={styles.editName}
-                    value={editedName}
+                    value={profileName}
                     onSubmitEditing={Keyboard.dismiss}
-                    onChangeText={setEditedName}
+                    onChangeText={setProfileName}
                     selectionColor="#b58763"
                     outlineColor="#111c2d"
                     activeOutlineColor="#617782"
