@@ -11,6 +11,7 @@ import {
 import { AggregatedIngredient } from '../../services/nutritionPlanner/nutritionPlannerUtils';
 import type { PurchaseMap } from '../../services/nutritionPlanner/PurchasedUtils';
 import SecondaryButton from '../SecondaryButton';
+import { addNutritionItemCurrency } from '../../services/currency';
 
 interface Props {
   listId: string;
@@ -30,6 +31,12 @@ const theme = {
     placeholder: '#666666',
   },
 };
+
+async function addCurrency(checked) {
+  console.log(checked);
+
+  await addNutritionItemCurrency(checked);
+}
 
 export default function ShoppingListCard({
   listId,
@@ -72,7 +79,12 @@ export default function ShoppingListCard({
                   return (
                     <TouchableRipple
                       key={i.name}
-                      onPress={() => toggle(i.name, unit, reqAmount)}
+                      onPress={async () => {
+                        // toggle purchase state
+                        await toggle(i.name, unit, reqAmount);
+                        // if it was just checked off, add currency
+                        addCurrency(checked);
+                      }}
                       rippleColor="rgba(0, 0, 0, .1)"
                       style={checked ? styles.rowChecked : styles.row}
                       borderless={false}

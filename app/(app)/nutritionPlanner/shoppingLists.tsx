@@ -132,6 +132,9 @@ export default function ShoppingListsPage() {
           <Text style={styles.infoTextStyle}>
             Wischen um Gerichte zu wechseln
           </Text>
+          <Text style={styles.infoTextStyle}>
+            Du bekommst 5 Punkte pro eingekaufte Zutat
+          </Text>
         </View>
 
         <View style={styles.container}>
@@ -186,7 +189,7 @@ const styles = StyleSheet.create({
     marginTop: 28,
   },
   infoText: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
     textAlign: 'center',

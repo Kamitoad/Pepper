@@ -218,3 +218,70 @@ export async function addNutritionCurrency(
     return updated.amount;
   }
 }
+
+/**
+ * Add a fixed amount of nutrition currency when a shopping item is checked off.
+ * Always adds 5 units to currency_id = 2.
+ */
+export async function addNutritionItemCurrency(
+  checked: boolean,
+): Promise<number> {
+  // fetch authenticated user
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) {
+    throw new Error('User not authenticated');
+  }
+
+  let delta = 5;
+
+  if (checked) {
+    delta = -delta;
+  }
+  // try to fetch existing nutrition currency record
+  const { data: existing, error: fetchError } = await supabase
+    .from('user_currency')
+    .select('amount')
+    .eq('profile_id', user.id)
+    .eq('currency_id', 2)
+    .single();
+
+  if (fetchError && fetchError.code !== 'PGRST116') {
+    throw fetchError;
+  }
+
+  if (!existing) {
+    // insert new record if none exists
+    const { data: inserted, error: insertError } = await supabase
+      .from('user_currency')
+      .insert({
+        profile_id: user.id,
+        currency_id: 2,
+        amount: delta,
+      })
+      .select('amount')
+      .single();
+    if (insertError) {
+      console.error('Insert error:', insertError);
+      throw insertError;
+    }
+    return inserted.amount;
+  } else {
+    // update existing record
+    const newAmount = existing.amount + delta;
+    const { data: updated, error: updateError } = await supabase
+      .from('user_currency')
+      .update({ amount: newAmount })
+      .eq('profile_id', user.id)
+      .eq('currency_id', 2)
+      .select('amount')
+      .single();
+    if (updateError) {
+      console.error('Update error:', updateError);
+      throw updateError;
+    }
+    return updated.amount;
+  }
+}
