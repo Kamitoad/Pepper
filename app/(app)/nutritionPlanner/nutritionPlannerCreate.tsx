@@ -44,6 +44,7 @@ import SecondaryButton from '../../../src/components/SecondaryButton';
 import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
+import { InfoModalPage } from '../../../src/components/InfoModal';
 
 const theme = {
   ...DefaultTheme,
@@ -83,6 +84,48 @@ export default function NutritionPlannerCreate() {
   const [fabVisible, setFabVisible] = useState(true);
   const [dupDialogVisible, setDupDialogVisible] = useState(false);
   const [pendingIndices, setPendingIndices] = useState<number[]>([]);
+  const [showModal, setShowModal] = useState(false);
+  const [showPromptModal, setShowPromptModal] = useState(false);
+
+  const helpPages: InfoModalPage[] = [
+    {
+      title: 'Dashboard',
+      text: 'Willkommen bei deiner Übersicht!',
+      images: [require('../../src/assets/help/exp.png')],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Klicke auf den Apfel für deinen Essensplan.',
+      images: [
+        require('../../src/assets/help/exp.png'),
+        require('../../src/assets/help/exp.png'),
+      ],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Spiele ein Spiel für Motivation!',
+    },
+  ];
+
+  const helpPromptPages: InfoModalPage[] = [
+    {
+      title: 'Dashboard',
+      text: 'Willkommen bei deiner Übersicht!',
+      images: [require('../../src/assets/help/exp.png')],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Klicke auf den Apfel für deinen Essensplan.',
+      images: [
+        require('../../src/assets/help/exp.png'),
+        require('../../src/assets/help/exp.png'),
+      ],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Spiele ein Spiel für Motivation!',
+    },
+  ];
 
   const router = useRouter();
 

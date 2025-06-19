@@ -32,6 +32,7 @@ import { addTodoCurrency } from '../../../src/services/currency';
 
 import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
 import LoadingScreen from '../../../src/components/LoadingScreen';
+import { InfoModalPage } from '../../../src/components/InfoModal';
 
 // Mapping for priority
 const priorityMap: Record<string, number> = {
@@ -86,6 +87,27 @@ export default function TodoRead() {
   const [dueDateSort, setDueDateSort] = useState<boolean>(true);
   const [dueDateASC, setDueDateASC] = useState<boolean>(true);
   const [currencyTrigger, setCurrencyTrigger] = useState<number>(0);
+  const [showModal, setShowModal] = useState(false);
+
+  const helpPages: InfoModalPage[] = [
+    {
+      title: 'Dashboard',
+      text: 'Willkommen bei deiner Übersicht!',
+      images: [require('../../src/assets/help/exp.png')],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Klicke auf den Apfel für deinen Essensplan.',
+      images: [
+        require('../../src/assets/help/exp.png'),
+        require('../../src/assets/help/exp.png'),
+      ],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Spiele ein Spiel für Motivation!',
+    },
+  ];
 
   // Toggle done-status
   const handleToggleStatus = async (todoId: number, newStatus: boolean) => {

@@ -44,6 +44,7 @@ import {
 
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import LoadingScreen from '../../../src/components/LoadingScreen';
+import { InfoModalPage } from '../../../src/components/InfoModal';
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -62,6 +63,48 @@ export default function CalendarPage() {
   const [eventsByCalendar, setEventsByCalendar] = useState<
     Record<string, any[]>
   >({});
+  const [showModal, setShowModal] = useState(false);
+  const [showPromptModal, setShowPromptModal] = useState(false);
+
+  const helpPages: InfoModalPage[] = [
+    {
+      title: 'Dashboard',
+      text: 'Willkommen bei deiner Übersicht!',
+      images: [require('../../src/assets/help/exp.png')],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Klicke auf den Apfel für deinen Essensplan.',
+      images: [
+        require('../../src/assets/help/exp.png'),
+        require('../../src/assets/help/exp.png'),
+      ],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Spiele ein Spiel für Motivation!',
+    },
+  ];
+
+  const helpPromptPages: InfoModalPage[] = [
+    {
+      title: 'Dashboard',
+      text: 'Willkommen bei deiner Übersicht!',
+      images: [require('../../src/assets/help/exp.png')],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Klicke auf den Apfel für deinen Essensplan.',
+      images: [
+        require('../../src/assets/help/exp.png'),
+        require('../../src/assets/help/exp.png'),
+      ],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Spiele ein Spiel für Motivation!',
+    },
+  ];
 
   // Initial load token + saved plan
   useEffect(() => {

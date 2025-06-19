@@ -23,6 +23,7 @@ import CustomImageBackground from '../../../src/components/CustomImageBackground
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import BackButton from '../../../src/components/Navigation/BackButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
+import { InfoModalPage } from '../../../src/components/InfoModal';
 
 const theme = {
   ...DefaultTheme,
@@ -40,6 +41,27 @@ export default function NutritionPlannerDetail() {
   const rawItem = params.item!;
   const [visible, setVisible] = useState(false);
   const [dupDialogVisible, setDupDialogVisible] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+
+  const helpPages: InfoModalPage[] = [
+    {
+      title: 'Dashboard',
+      text: 'Willkommen bei deiner Übersicht!',
+      images: [require('../../src/assets/help/exp.png')],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Klicke auf den Apfel für deinen Essensplan.',
+      images: [
+        require('../../src/assets/help/exp.png'),
+        require('../../src/assets/help/exp.png'),
+      ],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Spiele ein Spiel für Motivation!',
+    },
+  ];
 
   let item: NutritionPlanItem;
   try {
