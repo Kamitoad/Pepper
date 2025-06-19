@@ -1,4 +1,3 @@
-// src/components/CurrencyDisplayAll.tsx
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Chip, ActivityIndicator, Text } from 'react-native-paper';
@@ -7,7 +6,7 @@ import { getAllCurrency } from '../services/currency';
 
 /**
  * Fetches all currency amounts for the authenticated user,
- * sorted by their currency ID, and displays them using Chips.
+ * sorted by their currency ID, and displays them using styled Chips.
  */
 const CurrencyDisplayAll: React.FC = () => {
   const [currencyAmounts, setCurrencyAmounts] = useState<number[]>([]);
@@ -74,7 +73,7 @@ const CurrencyDisplayAll: React.FC = () => {
         }
 
         return (
-          <Chip key={idx} style={styles.chip}>
+          <Chip key={idx} style={styles.chip} textStyle={styles.chipText}>
             {prefix} {amount}
           </Chip>
         );
@@ -84,17 +83,31 @@ const CurrencyDisplayAll: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  // container wraps chips in rows with padding consistent with app theme
   container: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'flex-start',
-    padding: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
+  // each chip matches app colors, with bold serif text and rounded border
   chip: {
+    backgroundColor: '#d4b8a8',
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    borderRadius: 20,
     marginRight: 8,
     marginBottom: 8,
   },
+  chipText: {
+    color: '#111c2d',
+    fontFamily: 'serif',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  // centered view for loaders and errors
   centered: {
     flex: 1,
     justifyContent: 'center',
