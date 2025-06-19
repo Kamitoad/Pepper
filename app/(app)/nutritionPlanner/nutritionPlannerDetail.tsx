@@ -186,27 +186,6 @@ export default function NutritionPlannerDetail() {
     setCookAgainDialogVisible(false);
   };
 
-  // Check if at least 24 hours have passed since last cooked
-  const canCookAgain = async (): Promise<boolean> => {
-    const saved = await getSavedNutritionPlan();
-    if (!saved) {
-      return true;
-    }
-
-    const target = saved.plan.meal_plan.find(
-      planItem => planItem.day === item.day && planItem.title === item.title,
-    );
-
-    if (!target?.lastCooked) {
-      return true;
-    }
-
-    const hoursSince =
-      (Date.now() - new Date(target.lastCooked).getTime()) / (1000 * 60 * 60);
-
-    return hoursSince > 12;
-  };
-
   const getIconName = (category: string) => {
     switch (category) {
       case 'Salad':
