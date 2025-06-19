@@ -120,7 +120,6 @@ export default function ShoppingListsPage() {
       title: 'Gesamte Einkaufsliste für alle 7 Tage',
       items: allList,
     },
-    ...dishCards,
   ];
   return (
     <PaperProvider theme={theme}>

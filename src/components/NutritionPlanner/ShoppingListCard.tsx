@@ -112,11 +112,13 @@ export default function ShoppingListCard({
 
           {onClear && (
             <View style={{ marginTop: 6 }}>
-              <SecondaryButton
-                onPress={onClear}
-                title="Liste leeren"
-                style={{ marginBottom: 6 }}
-              />
+              {sortedItems.length !== 0 && (
+                <SecondaryButton
+                  onPress={onClear}
+                  title="Liste leeren"
+                  style={{ marginBottom: 6 }}
+                />
+              )}
             </View>
           )}
         </Card.Content>
