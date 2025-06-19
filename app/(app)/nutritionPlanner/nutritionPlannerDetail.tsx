@@ -140,7 +140,7 @@ export default function NutritionPlannerDetail() {
           const hoursSince =
             (Date.now() - new Date(target.lastCooked).getTime()) /
             (1000 * 60 * 60);
-          const hoursLeft = 24 - hoursSince;
+          const hoursLeft = 12 - hoursSince;
           if (hoursLeft > 0) {
             // break down remaining time into hours and minutes
             const hrs = Math.floor(hoursLeft);
@@ -204,7 +204,7 @@ export default function NutritionPlannerDetail() {
     const hoursSince =
       (Date.now() - new Date(target.lastCooked).getTime()) / (1000 * 60 * 60);
 
-    return hoursSince > 24;
+    return hoursSince > 12;
   };
 
   const getIconName = (category: string) => {
