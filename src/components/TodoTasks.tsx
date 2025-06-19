@@ -250,8 +250,12 @@ export default function TodoTasks({
           )}
 
           {item.repeatType !== 'none' && (
-            <Text style={styles.meta}>
-              <Icon source="repeat" size={18} />
+            <Text style={selectedTodos?.has(item.todoId) ? 'white' : '#111c2d'}>
+              <Icon
+                source="repeat"
+                size={18}
+                color={selectedTodos?.has(item.todoId) ? 'white' : '#111c2d'}
+              />
               Wiederholung: {mapRepeat(item.repeatType)}
               {item.interval ? ` (alle ${item.interval} Tage)` : ''}
             </Text>
@@ -330,6 +334,9 @@ const styles = StyleSheet.create({
   meta: {
     fontSize: 12,
     color: '#111c2d',
+  },
+  metaSelected: {
+    color: 'white',
   },
   list: {},
 
