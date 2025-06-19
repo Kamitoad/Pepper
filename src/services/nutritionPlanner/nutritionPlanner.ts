@@ -84,6 +84,7 @@ export async function generateMealPlan(
   const planWithCooked = parsed.meal_plan.map(item => ({
     ...item,
     cooked: false,
+    lastCooked: undefined,
   }));
 
   // persist the updated plan including cooked flags
@@ -175,6 +176,7 @@ export async function editMealPlan(
     return {
       ...item,
       cooked: existing?.cooked ?? false, // preserve previous cooked state
+      lastCooked: existing?.lastCooked,
     };
   });
 

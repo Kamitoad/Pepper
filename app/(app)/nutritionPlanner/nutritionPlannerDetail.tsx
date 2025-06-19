@@ -47,7 +47,6 @@ export default function NutritionPlannerDetail() {
   const params = useLocalSearchParams<{ item: string }>();
   const rawItem = params.item!;
   const [visible, setVisible] = useState(false);
-  const [cookedMeal, setCookedMeal] = useState(false);
   const [dupDialogVisible, setDupDialogVisible] = useState(false);
   const [cookAgainDialogVisible, setCookAgainDialogVisible] = useState(false);
 
@@ -74,6 +73,9 @@ export default function NutritionPlannerDetail() {
     };
   }
 
+  const [cookedMeal, setCookedMeal] = useState(item.cooked);
+
+
   // set initial cooked state based on item's cooked flag
   useEffect(() => {
     setCookedMeal(item.cooked);
@@ -92,14 +94,25 @@ export default function NutritionPlannerDetail() {
 
   // update cooked flag in database
   const updateCookedFlagInDb = async (newValue: boolean) => {
+    // Load the saved plan and thread ID from the database
     const saved = await getSavedNutritionPlan();
     if (!saved) return;
-    const updatedPlan = saved.plan.meal_plan.map(planItem => {
-      if (planItem.day === item.day && planItem.title === item.title) {
-        return { ...planItem, cooked: newValue };
-      }
-      return planItem;
-    });
+
+    // Current ISO timestamp when marking as cooked; clear when unmarking
+    const now = newValue ? new Date().toISOString() : undefined;
+
+    // Map over the existing meal_plan, updating the matching item
+    const updatedPlan = saved.plan.meal_plan.map(planItem =>
+      planItem.day === item.day && planItem.title === item.title
+        ? {
+            ...planItem,
+            cooked: newValue,
+            lastCooked: now,
+          }
+        : planItem,
+    );
+
+    // Persist the updated plan back to the database
     await saveNutritionPlan({ meal_plan: updatedPlan }, saved.threadId);
   };
 
@@ -119,12 +132,14 @@ export default function NutritionPlannerDetail() {
     } else {
       setCookedMeal(true);
       updateCookedFlagInDb(true);
+
       // Todo: currency add
     }
   };
 
   const confirmCookAgain = () => {
     setCookAgainDialogVisible(false);
+    updateCookedFlagInDb(true);
     // Todo: currency add
   };
 

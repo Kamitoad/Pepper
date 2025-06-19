@@ -29,4 +29,5 @@ export interface NutritionPlanItem {
   category: DishCategory;
   nutrition_per_serving: NutritionPerServing;
   cooked: boolean;
+  lastCooked?: string;
 }
