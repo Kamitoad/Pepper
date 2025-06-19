@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import {
   Provider as PaperProvider,
-  Button,
   Card,
   Text,
   List,
@@ -13,7 +12,7 @@ import {
   Appbar,
   Icon,
 } from 'react-native-paper';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { NutritionPlanItem } from '../../../src/models/NutritionPlanItem';
 import {
   addItemToShoppingList,
@@ -21,11 +20,9 @@ import {
 } from '../../../src/services/nutritionPlanner/shoppingList';
 import DuplicateConfirmDialog from '../../../src/components/NutritionPlanner/DuplicateConfirmDialog';
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
-import ContextBarButton from '../../../src/components/ContextBarButton';
 import BackButton from '../../../src/components/Navigation/BackButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import CookRecipeAgainDialog from '../../../src/components/NutritionPlanner/CookRecipeAgainDialog';
 import {
   getSavedNutritionPlan,
@@ -43,12 +40,13 @@ const theme = {
 };
 
 export default function NutritionPlannerDetail() {
-  const router = useRouter();
   const params = useLocalSearchParams<{ item: string }>();
   const rawItem = params.item!;
   const [visible, setVisible] = useState(false);
   const [dupDialogVisible, setDupDialogVisible] = useState(false);
   const [cookAgainDialogVisible, setCookAgainDialogVisible] = useState(false);
+  const [tooSoonVisible, setTooSoonVisible] = useState(false);
+  const [waitMessage, setWaitMessage] = useState('');
 
   let item: NutritionPlanItem;
   try {
@@ -74,7 +72,6 @@ export default function NutritionPlannerDetail() {
   }
 
   const [cookedMeal, setCookedMeal] = useState(item.cooked);
-
 
   // set initial cooked state based on item's cooked flag
   useEffect(() => {
@@ -126,41 +123,82 @@ export default function NutritionPlannerDetail() {
     setDupDialogVisible(false);
   };
 
-  const changeCookedMeal = () => {
+  const changeCookedMeal = async () => {
     if (cookedMeal) {
+      // fetch saved plan to calculate time since last cooked
+      const saved = await getSavedNutritionPlan();
+      if (saved) {
+        const target = saved.plan.meal_plan.find(
+          planItem =>
+            planItem.day === item.day && planItem.title === item.title,
+        );
+        if (target?.lastCooked) {
+          // compute hours since last cooked
+          const hoursSince =
+            (Date.now() - new Date(target.lastCooked).getTime()) /
+            (1000 * 60 * 60);
+          const hoursLeft = 24 - hoursSince;
+          if (hoursLeft > 0) {
+            // break down remaining time into hours and minutes
+            const hrs = Math.floor(hoursLeft);
+            const mins = Math.ceil((hoursLeft - hrs) * 60);
+            const hourLabel = hrs === 1 ? 'Stunde' : 'Stunden';
+            const minuteLabel = mins === 1 ? 'Minute' : 'Minuten';
+            let message = '';
+            if (hrs > 0 && mins > 0) {
+              message = `Du musst noch ${hrs} ${hourLabel} und ${mins} ${minuteLabel} warten, bis du dieses Rezept erneut kochen kannst.`;
+            } else if (hrs > 0) {
+              message = `Du musst noch ${hrs} ${hourLabel} warten, bis du dieses Rezept erneut kochen kannst.`;
+            } else {
+              message = `Du musst noch ${mins} ${minuteLabel} warten, bis du dieses Rezept erneut kochen kannst.`;
+            }
+            setWaitMessage(message);
+            setTooSoonVisible(true);
+            return;
+          }
+        }
+      }
+
+      // show the cook-again confirmation if it's been over 24h
       setCookAgainDialogVisible(true);
     } else {
       setCookedMeal(true);
       updateCookedFlagInDb(true);
-
-      // Todo: currency add
+      // TODO: currency add
     }
   };
 
-  const confirmCookAgain = () => {
+  const confirmCookAgain = async () => {
     setCookAgainDialogVisible(false);
+
     updateCookedFlagInDb(true);
-    // Todo: currency add
+    // TODO: currency add
   };
 
   const cancelCookAgain = () => {
     setCookAgainDialogVisible(false);
   };
 
-  /*
-  const changeCookedMeal = async () => {
-    try {
-      // toggle the current cooked state
-      const newValue = true;
-      setCookedMeal(newValue);
-
-      // persist the new cooked value under a unique key
-      const storageKey = `cooked-${item.day}-${item.title}`;
-      await AsyncStorage.setItem(storageKey, JSON.stringify(newValue));
-    } catch (error) {
-      console.error('Failed to update cooked status in storage', error);
+  // Check if at least 24 hours have passed since last cooked
+  const canCookAgain = async (): Promise<boolean> => {
+    const saved = await getSavedNutritionPlan();
+    if (!saved) {
+      return true;
     }
-  }; */
+
+    const target = saved.plan.meal_plan.find(
+      planItem => planItem.day === item.day && planItem.title === item.title,
+    );
+
+    if (!target?.lastCooked) {
+      return true;
+    }
+
+    const hoursSince =
+      (Date.now() - new Date(target.lastCooked).getTime()) / (1000 * 60 * 60);
+
+    return hoursSince > 24;
+  };
 
   const getIconName = (category: string) => {
     switch (category) {
@@ -371,6 +409,21 @@ export default function NutritionPlannerDetail() {
             }}
           >
             Erfolgreich zur Einkaufsliste hinzugefügt
+          </Snackbar>
+
+          <Snackbar
+            visible={tooSoonVisible}
+            onDismiss={() => setTooSoonVisible(false)}
+            duration={3000}
+            style={{
+              backgroundColor: '#617782',
+              borderRadius: 15,
+              borderWidth: 3,
+              borderColor: '#111c2d',
+              borderStyle: 'solid',
+            }}
+          >
+            {waitMessage}
           </Snackbar>
         </View>
       </CustomImageBackground>
