@@ -16,12 +16,14 @@ interface CurrencyDisplayProps {
   currencyId: number;
   refreshTrigger?: number;
   style?: StyleProp<ViewStyle>;
+  popupOffset?: number;
 }
 
 export default function CurrencyDisplay({
   currencyId = 1,
   refreshTrigger = 0,
   style,
+  popupOffset = 0,
 }: CurrencyDisplayProps) {
   // state for the current displayed amount
   const [amount, setAmount] = useState<number | null>(null);
@@ -130,7 +132,7 @@ export default function CurrencyDisplay({
           style={[
             styles.popup,
             {
-              transform: [{ translateY: popupY }],
+              transform: [{ translateY: popupY }, { translateY: popupOffset }],
               opacity: popupOpacity,
             },
           ]}

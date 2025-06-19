@@ -28,6 +28,7 @@ import {
   getSavedNutritionPlan,
   saveNutritionPlan,
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
+import { addNutritionCurrency } from '../../../src/services/currency';
 
 const theme = {
   ...DefaultTheme,
@@ -47,6 +48,7 @@ export default function NutritionPlannerDetail() {
   const [cookAgainDialogVisible, setCookAgainDialogVisible] = useState(false);
   const [tooSoonVisible, setTooSoonVisible] = useState(false);
   const [waitMessage, setWaitMessage] = useState('');
+  const [currencyRefreshTrigger, setCurrencyRefreshTrigger] = useState(0);
 
   let item: NutritionPlanItem;
   try {
@@ -164,7 +166,8 @@ export default function NutritionPlannerDetail() {
     } else {
       setCookedMeal(true);
       updateCookedFlagInDb(true);
-      // TODO: currency add
+      await addNutritionCurrency(item.cooking_time_minutes);
+      setCurrencyRefreshTrigger(prev => prev + 1);
     }
   };
 
@@ -172,7 +175,8 @@ export default function NutritionPlannerDetail() {
     setCookAgainDialogVisible(false);
 
     updateCookedFlagInDb(true);
-    // TODO: currency add
+    await addNutritionCurrency(item.cooking_time_minutes);
+    setCurrencyRefreshTrigger(prev => prev + 1);
   };
 
   const cancelCookAgain = () => {
@@ -275,7 +279,11 @@ export default function NutritionPlannerDetail() {
                   </View>
                 </View>
                 <View style={styles.infoRow}>
-                  <CurrencyDisplay currencyId={2} />
+                  <CurrencyDisplay
+                    currencyId={2}
+                    popupOffset={40}
+                    refreshTrigger={currencyRefreshTrigger}
+                  />
 
                   <SecondaryButton
                     onPress={changeCookedMeal}
