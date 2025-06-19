@@ -1,6 +1,6 @@
 // app/(your-folder)/NutritionPlannerDetail.tsx
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import {
   Provider as PaperProvider,
@@ -10,7 +10,8 @@ import {
   List,
   DefaultTheme,
   Snackbar,
-  Appbar, Icon,
+  Appbar,
+  Icon,
 } from 'react-native-paper';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { NutritionPlanItem } from '../../../src/models/NutritionPlanItem';
@@ -23,6 +24,13 @@ import CustomImageBackground from '../../../src/components/CustomImageBackground
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import BackButton from '../../../src/components/Navigation/BackButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
+import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import CookRecipeAgainDialog from '../../../src/components/NutritionPlanner/CookRecipeAgainDialog';
+import {
+  getSavedNutritionPlan,
+  saveNutritionPlan,
+} from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 
 const theme = {
   ...DefaultTheme,
@@ -39,7 +47,9 @@ export default function NutritionPlannerDetail() {
   const params = useLocalSearchParams<{ item: string }>();
   const rawItem = params.item!;
   const [visible, setVisible] = useState(false);
+  const [cookedMeal, setCookedMeal] = useState(false);
   const [dupDialogVisible, setDupDialogVisible] = useState(false);
+  const [cookAgainDialogVisible, setCookAgainDialogVisible] = useState(false);
 
   let item: NutritionPlanItem;
   try {
@@ -60,8 +70,14 @@ export default function NutritionPlannerDetail() {
         protein_g: 0,
         sugar_g: 0,
       },
+      cooked: false,
     };
   }
+
+  // set initial cooked state based on item's cooked flag
+  useEffect(() => {
+    setCookedMeal(item.cooked);
+  }, [item.cooked]);
 
   const handleAddToList = async () => {
     const recipeKey = `${item.day}-${item.title}`;
@@ -74,6 +90,19 @@ export default function NutritionPlannerDetail() {
     setVisible(true);
   };
 
+  // update cooked flag in database
+  const updateCookedFlagInDb = async (newValue: boolean) => {
+    const saved = await getSavedNutritionPlan();
+    if (!saved) return;
+    const updatedPlan = saved.plan.meal_plan.map(planItem => {
+      if (planItem.day === item.day && planItem.title === item.title) {
+        return { ...planItem, cooked: newValue };
+      }
+      return planItem;
+    });
+    await saveNutritionPlan({ meal_plan: updatedPlan }, saved.threadId);
+  };
+
   const confirmDupDetail = async () => {
     await addItemToShoppingList(item);
     setVisible(true);
@@ -83,6 +112,40 @@ export default function NutritionPlannerDetail() {
   const cancelDupDetail = () => {
     setDupDialogVisible(false);
   };
+
+  const changeCookedMeal = () => {
+    if (cookedMeal) {
+      setCookAgainDialogVisible(true);
+    } else {
+      setCookedMeal(true);
+      updateCookedFlagInDb(true);
+      // Todo: currency add
+    }
+  };
+
+  const confirmCookAgain = () => {
+    setCookAgainDialogVisible(false);
+    // Todo: currency add
+  };
+
+  const cancelCookAgain = () => {
+    setCookAgainDialogVisible(false);
+  };
+
+  /*
+  const changeCookedMeal = async () => {
+    try {
+      // toggle the current cooked state
+      const newValue = true;
+      setCookedMeal(newValue);
+
+      // persist the new cooked value under a unique key
+      const storageKey = `cooked-${item.day}-${item.title}`;
+      await AsyncStorage.setItem(storageKey, JSON.stringify(newValue));
+    } catch (error) {
+      console.error('Failed to update cooked status in storage', error);
+    }
+  }; */
 
   const getIconName = (category: string) => {
     switch (category) {
@@ -116,7 +179,10 @@ export default function NutritionPlannerDetail() {
       <CustomImageBackground imageUrl="bg">
         <Appbar.Header style={styles.header}>
           <BackButton />
-          <Text style={styles.title}> {item.category !== 'Other' ? item.category + ' -' : '' } Gericht </Text>
+          <Text style={styles.title}>
+            {' '}
+            {item.category !== 'Other' ? item.category + ' -' : ''} Gericht{' '}
+          </Text>
         </Appbar.Header>
         <View style={styles.container}>
           <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -155,6 +221,18 @@ export default function NutritionPlannerDetail() {
                     </Text>
                   </View>
                 </View>
+                <View style={styles.infoRow}>
+                  <CurrencyDisplay currencyId={2} />
+
+                  <SecondaryButton
+                    onPress={changeCookedMeal}
+                    title={
+                      cookedMeal ? 'Rezept nochmal kochen' : 'Rezept gekocht'
+                    }
+                    style={[cookedMeal && { marginLeft: 10 }]}
+                  />
+                </View>
+
                 <SecondaryButton
                   style={{
                     backgroundColor: '#617782',
@@ -179,7 +257,8 @@ export default function NutritionPlannerDetail() {
                       contentStyle={{ backgroundColor: 'transparent' }}
                     >
                       <View style={styles.accordionContent}>
-                        {['calories', 'fat_g', 'protein_g', 'sugar_g'].map(key => {
+                        {['calories', 'fat_g', 'protein_g', 'sugar_g'].map(
+                          key => {
                             const label =
                               key === 'calories'
                                 ? 'Kalorien'
@@ -215,7 +294,9 @@ export default function NutritionPlannerDetail() {
                       <View style={styles.accordionContent}>
                         {item.ingredients.map((ing, idx) => (
                           <View key={idx} style={styles.ingredientRow}>
-                            <Text style={styles.ingredientName}>{ing.name}</Text>
+                            <Text style={styles.ingredientName}>
+                              {ing.name}
+                            </Text>
                             <Text style={styles.ingredientQuantity}>
                               {ing.quantity}
                             </Text>
@@ -234,7 +315,9 @@ export default function NutritionPlannerDetail() {
                       <View style={styles.accordionContent}>
                         {item.steps.map((step, idx) => (
                           <View key={idx} style={styles.stepRow}>
-                            <Text style={styles.stepIndex}>{`${idx + 1}.`}</Text>
+                            <Text
+                              style={styles.stepIndex}
+                            >{`${idx + 1}.`}</Text>
                             <Text style={styles.stepText}>{step}</Text>
                           </View>
                         ))}
@@ -252,6 +335,12 @@ export default function NutritionPlannerDetail() {
             onCancel={cancelDupDetail}
             title="Bereits in der Einkaufsliste"
             message="Dieses Rezepte ist bereits in deiner Einkaufsliste. Möchtest du es trotzdem hinzufügen?"
+          />
+
+          <CookRecipeAgainDialog
+            visible={cookAgainDialogVisible}
+            onConfirm={confirmCookAgain}
+            onCancel={cancelCookAgain}
           />
 
           <Snackbar
@@ -326,6 +415,7 @@ const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
+    alignItems: 'center',
     marginBottom: 16,
   },
   infoItem: {

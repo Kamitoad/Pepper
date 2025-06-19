@@ -77,13 +77,19 @@ export async function generateMealPlan(
 
   console.log('Raw assistant reply:', textBlock.text.value);
 
-  const raw = JSON.parse(textBlock.text.value.trim());
+  // parse assistant response and initialize cooked flag to false
+  const parsed = JSON.parse(textBlock.text.value.trim()) as {
+    meal_plan: NutritionPlanItem[];
+  };
+  const planWithCooked = parsed.meal_plan.map(item => ({
+    ...item,
+    cooked: false,
+  }));
 
-  console.log('Saving nutrition plan…');
-  await saveNutritionPlan(raw, thread.id);
-  console.log('Nutrition plan saved with thread id:', thread.id);
+  // persist the updated plan including cooked flags
+  await saveNutritionPlan({ ...parsed, meal_plan: planWithCooked }, thread.id);
 
-  return { plan: raw.meal_plan as NutritionPlanItem[], threadId: thread.id };
+  return { plan: planWithCooked, threadId: thread.id };
 }
 
 /**
@@ -158,11 +164,22 @@ export async function editMealPlan(
 
   console.log('Raw assistant reply:', textBlock.text.value);
 
-  const raw = JSON.parse(textBlock.text.value.trim());
+  // parse assistant response and merge cooked state from existing plan
+  const parsed = JSON.parse(textBlock.text.value.trim()) as {
+    meal_plan: NutritionPlanItem[];
+  };
+  const updatedPlan = parsed.meal_plan.map(item => {
+    const existing = existingPlan.find(
+      planItem => planItem.day === item.day && planItem.title === item.title,
+    );
+    return {
+      ...item,
+      cooked: existing?.cooked ?? false, // preserve previous cooked state
+    };
+  });
 
-  console.log('Saving updated nutrition plan…');
-  await saveNutritionPlan(raw, threadId);
-  console.log('Updated nutrition plan saved.');
+  // save the updated plan including cooked flags
+  await saveNutritionPlan({ ...parsed, meal_plan: updatedPlan }, threadId);
 
-  return raw.meal_plan as NutritionPlanItem[];
+  return updatedPlan;
 }

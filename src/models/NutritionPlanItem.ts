@@ -28,4 +28,5 @@ export interface NutritionPlanItem {
   servings: number;
   category: DishCategory;
   nutrition_per_serving: NutritionPerServing;
+  cooked: boolean;
 }
