@@ -50,7 +50,9 @@ export default function ShoppingListCard({
           </View>
 
           {sortedItems.length === 0 ? (
-            <Text style={styles.emptyMessage}>Deine Einkaufsliste ist leer</Text>
+            <Text style={styles.emptyMessage}>
+              Deine Einkaufsliste ist leer
+            </Text>
           ) : (
             <View style={styles.listWrapper}>
               <ScrollView
@@ -87,7 +89,11 @@ export default function ShoppingListCard({
                               { fontSize: 23 },
                             ]}
                           >
-                            {checked ? <Icon size={20} source="check" /> : <Icon size={20} source="check" color="#b58763" />}
+                            {checked ? (
+                              <Icon size={20} source="check" />
+                            ) : (
+                              <Icon size={20} source="check" color="#b58763" />
+                            )}
                           </Button>
                         </View>
                         <View style={styles.texts}>

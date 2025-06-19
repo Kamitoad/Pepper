@@ -513,7 +513,9 @@ export default function NutritionPlannerCreate() {
               onDismiss={closeEditDialog}
               style={styles.dialogCard}
             >
-              <Dialog.Title style={styles.dialogTitle}>Rezepte bearbeiten</Dialog.Title>
+              <Dialog.Title style={styles.dialogTitle}>
+                Rezepte bearbeiten
+              </Dialog.Title>
               <Dialog.Content style={styles.dialogContent}>
                 <CustomInputfield
                   placeholder="Bearbeitungswunsch"
@@ -540,7 +542,9 @@ export default function NutritionPlannerCreate() {
               visible={newRecipeEditDialogVisible}
               onDismiss={closeNewRecipeEditDialog}
             >
-              <Dialog.Title style={styles.dialogTitle}>Rezepte ersetzen</Dialog.Title>
+              <Dialog.Title style={styles.dialogTitle}>
+                Rezepte ersetzen
+              </Dialog.Title>
               <Dialog.Content style={styles.dialogContent}>
                 <Text style={styles.dialogText}>
                   Möchtest du die ausgewählten Rezepte komplett ersetzten
