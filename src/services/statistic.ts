@@ -38,7 +38,7 @@ export async function addTaskStatistic(
   const updateObj = { [col]: newValue };
 
   const { error } = await supabase
-    .from('todo_statistic')
+    .from('statistic_todo')
     .update(updateObj)
     .eq('profile_id', user.id);
 
@@ -58,7 +58,7 @@ export async function getAllStatistic(): Promise<number[]> {
     throw new Error('Nicht authentifiziert');
   }
   const { data, error } = await supabase
-    .from('todo_statistic')
+    .from('statistic_todo')
     .select('tasks_easy, tasks_medium, tasks_hard, habits')
     .eq('profile_id', user.id)
     .single();
