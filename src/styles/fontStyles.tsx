@@ -11,7 +11,6 @@ export const textStyles = StyleSheet.create({
     alignSelf: 'center',
     fontSize: scaleFont(40),
     lineHeight: scaleFont(48),
-    marginTop: 10,
     marginBottom: -10,
     fontWeight: 'bold', //remove later
     color: '#111c2d',

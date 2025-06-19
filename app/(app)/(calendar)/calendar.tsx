@@ -322,7 +322,7 @@ export default function CalendarPage() {
         <CustomImageBackground imageUrl="bg">
           <View style={styles.headerContainer}>
             {!editMode ? (
-              <BackButton />
+              <BackButton onPress={() => router.navigate('/')} />
             ) : (
               <BackButton onPress={() => setEditMode(false)} />
             )}
@@ -334,7 +334,7 @@ export default function CalendarPage() {
               />
 
               <ContextBarButton
-                icon={'upload'}
+                icon={'google'}
                 iconColor={'black'}
                 onPress={confirmPush}
               />
