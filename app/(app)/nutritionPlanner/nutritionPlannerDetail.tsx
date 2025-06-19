@@ -29,7 +29,7 @@ import {
   saveNutritionPlan,
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 import { addNutritionCurrency } from '../../../src/services/currency';
-import {addNutritionCookingStatistic} from "../../../src/services/statistic";
+import { addNutritionCookingStatistic } from '../../../src/services/statistic';
 
 const theme = {
   ...DefaultTheme,

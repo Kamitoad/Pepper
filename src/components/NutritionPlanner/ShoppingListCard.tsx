@@ -12,7 +12,7 @@ import { AggregatedIngredient } from '../../services/nutritionPlanner/nutritionP
 import type { PurchaseMap } from '../../services/nutritionPlanner/PurchasedUtils';
 import SecondaryButton from '../SecondaryButton';
 import { addNutritionItemCurrency } from '../../services/currency';
-import {addNutritionItemStatistic} from "../../services/statistic";
+import { addNutritionItemStatistic } from '../../services/statistic';
 
 interface Props {
   listId: string;
