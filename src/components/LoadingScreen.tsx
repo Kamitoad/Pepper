@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Dimensions, Image, StyleSheet, View } from 'react-native';
 
 export default function LoadingScreen() {
   return (
@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
   },
   image: {
     padding: 20,
-    width: 230,
-    height: 230,
+    width: 280,
+    height: 380,
   },
 });
