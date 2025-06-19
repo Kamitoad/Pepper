@@ -250,7 +250,7 @@ export default function TodoTasks({
           )}
 
           {item.repeatType !== 'none' && (
-            <Text style={selectedTodos?.has(item.todoId) ? 'white' : '#111c2d'}>
+            <Text style={selectedTodos?.has(item.todoId) ? styles.metaSelected : styles.meta}>
               <Icon
                 source="repeat"
                 size={18}
