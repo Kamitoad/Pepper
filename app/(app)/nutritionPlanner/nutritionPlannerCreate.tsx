@@ -20,7 +20,7 @@ import {
   DefaultTheme,
   Appbar,
   Snackbar,
-  Icon,
+  Icon, IconButton,
 } from 'react-native-paper';
 import { useRouter } from 'expo-router';
 import {
@@ -44,7 +44,7 @@ import SecondaryButton from '../../../src/components/SecondaryButton';
 import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
-import { InfoModalPage } from '../../../src/components/InfoModal';
+import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
 
 const theme = {
   ...DefaultTheme,
@@ -91,14 +91,14 @@ export default function NutritionPlannerCreate() {
     {
       title: 'Dashboard',
       text: 'Willkommen bei deiner Übersicht!',
-      images: [require('../../src/assets/help/exp.png')],
+      images: [require('../../../src/assets/help/exp.png')],
     },
     {
       title: 'Dashboard',
       text: 'Klicke auf den Apfel für deinen Essensplan.',
       images: [
-        require('../../src/assets/help/exp.png'),
-        require('../../src/assets/help/exp.png'),
+        require('../../../src/assets/help/exp.png'),
+        require('../../../src/assets/help/exp.png'),
       ],
     },
     {
@@ -111,14 +111,14 @@ export default function NutritionPlannerCreate() {
     {
       title: 'Dashboard',
       text: 'Willkommen bei deiner Übersicht!',
-      images: [require('../../src/assets/help/exp.png')],
+      images: [require('../../../src/assets/help/exp.png')],
     },
     {
       title: 'Dashboard',
       text: 'Klicke auf den Apfel für deinen Essensplan.',
       images: [
-        require('../../src/assets/help/exp.png'),
-        require('../../src/assets/help/exp.png'),
+        require('../../../src/assets/help/exp.png'),
+        require('../../../src/assets/help/exp.png'),
       ],
     },
     {
@@ -479,9 +479,26 @@ export default function NutritionPlannerCreate() {
               <Text style={styles.title}> Dein Ernährungsplan </Text>
             </>
           )}
+          <IconButton
+            iconColor="#111c2d"
+            size={40}
+            icon="help-circle"
+            onPress={() => setShowModal(true)}
+            style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
+          />
         </Appbar.Header>
 
         <View style={styles.container}>
+          <InfoModal
+            visible={showModal}
+            onClose={() => setShowModal(false)}
+            pages={helpPages}
+          />
+          <InfoModal
+            visible={showPromptModal}
+            onClose={() => setShowPromptModal(false)}
+            pages={helpPromptPages}
+          />
           {loading ? (
             <View style={styles.loadingContainer}>
               <LoadingScreen />
@@ -515,6 +532,12 @@ export default function NutritionPlannerCreate() {
                 Wie möchtest du deinen nächsten Ernährungsplan haben?
               </Dialog.Title>
               <Dialog.Content style={styles.dialogContent}>
+                <Text
+                  onPress={() => setShowPromptModal(true)}
+                  style={{ marginLeft: 10, marginBottom: 10 }}
+                >
+                  Prompting Hilfe
+                </Text>
                 <CustomInputfield
                   placeholder="Was ist dir wichtig?"
                   value={prompt}

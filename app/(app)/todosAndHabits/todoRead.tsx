@@ -7,7 +7,7 @@ import {
   BackHandler,
   LayoutAnimation,
 } from 'react-native';
-import { Text } from 'react-native-paper';
+import { IconButton, Text } from 'react-native-paper';
 import {
   readTask,
   readHabit,
@@ -32,7 +32,7 @@ import { addTodoCurrency } from '../../../src/services/currency';
 
 import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
 import LoadingScreen from '../../../src/components/LoadingScreen';
-import { InfoModalPage } from '../../../src/components/InfoModal';
+import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
 
 // Mapping for priority
 const priorityMap: Record<string, number> = {
@@ -93,14 +93,14 @@ export default function TodoRead() {
     {
       title: 'Dashboard',
       text: 'Willkommen bei deiner Übersicht!',
-      images: [require('../../src/assets/help/exp.png')],
+      images: [require('../../../src/assets/help/exp.png')],
     },
     {
       title: 'Dashboard',
       text: 'Klicke auf den Apfel für deinen Essensplan.',
       images: [
-        require('../../src/assets/help/exp.png'),
-        require('../../src/assets/help/exp.png'),
+        require('../../../src/assets/help/exp.png'),
+        require('../../../src/assets/help/exp.png'),
       ],
     },
     {
@@ -316,6 +316,18 @@ export default function TodoRead() {
           <BackButton
             onPress={() => router.push('/')}
             disabled={selectionMode}
+          />
+          <IconButton
+            iconColor="#111c2d"
+            size={40}
+            icon="help-circle"
+            onPress={() => setShowModal(true)}
+            style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
+          />
+          <InfoModal
+            visible={showModal}
+            onClose={() => setShowModal(false)}
+            pages={helpPages}
           />
 
           <ScrollView contentContainerStyle={styles.scrollContainer}>

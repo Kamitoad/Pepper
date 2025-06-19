@@ -44,7 +44,7 @@ import {
 
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import LoadingScreen from '../../../src/components/LoadingScreen';
-import { InfoModalPage } from '../../../src/components/InfoModal';
+import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -64,21 +64,15 @@ export default function CalendarPage() {
     Record<string, any[]>
   >({});
   const [showModal, setShowModal] = useState(false);
-  const [showPromptModal, setShowPromptModal] = useState(false);
 
   const helpPages: InfoModalPage[] = [
     {
       title: 'Dashboard',
       text: 'Willkommen bei deiner Übersicht!',
-      images: [require('../../src/assets/help/exp.png')],
     },
     {
       title: 'Dashboard',
       text: 'Klicke auf den Apfel für deinen Essensplan.',
-      images: [
-        require('../../src/assets/help/exp.png'),
-        require('../../src/assets/help/exp.png'),
-      ],
     },
     {
       title: 'Dashboard',
@@ -86,25 +80,6 @@ export default function CalendarPage() {
     },
   ];
 
-  const helpPromptPages: InfoModalPage[] = [
-    {
-      title: 'Dashboard',
-      text: 'Willkommen bei deiner Übersicht!',
-      images: [require('../../src/assets/help/exp.png')],
-    },
-    {
-      title: 'Dashboard',
-      text: 'Klicke auf den Apfel für deinen Essensplan.',
-      images: [
-        require('../../src/assets/help/exp.png'),
-        require('../../src/assets/help/exp.png'),
-      ],
-    },
-    {
-      title: 'Dashboard',
-      text: 'Spiele ein Spiel für Motivation!',
-    },
-  ];
 
   // Initial load token + saved plan
   useEffect(() => {
@@ -382,6 +357,18 @@ export default function CalendarPage() {
                 onPress={confirmPush}
               />
             </View>
+            <IconButton
+              iconColor="#111c2d"
+              size={40}
+              icon="help-circle"
+              onPress={() => setShowModal(true)}
+              style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
+            />
+            <InfoModal
+              visible={showModal}
+              onClose={() => setShowModal(false)}
+              pages={helpPages}
+            />
           </View>
 
           <ScrollView
@@ -483,5 +470,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: Platform.OS === 'ios' ? 50 : 20,
   },
-  headerIcons: { flexDirection: 'row', marginLeft: 'auto' },
+  headerIcons: { flexDirection: 'row', marginLeft: 250 },
 });

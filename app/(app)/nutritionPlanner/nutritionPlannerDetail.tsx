@@ -10,7 +10,7 @@ import {
   List,
   DefaultTheme,
   Snackbar,
-  Appbar, Icon,
+  Appbar, Icon, IconButton,
 } from 'react-native-paper';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { NutritionPlanItem } from '../../../src/models/NutritionPlanItem';
@@ -23,7 +23,7 @@ import CustomImageBackground from '../../../src/components/CustomImageBackground
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import BackButton from '../../../src/components/Navigation/BackButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
-import { InfoModalPage } from '../../../src/components/InfoModal';
+import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
 
 const theme = {
   ...DefaultTheme,
@@ -47,14 +47,14 @@ export default function NutritionPlannerDetail() {
     {
       title: 'Dashboard',
       text: 'Willkommen bei deiner Übersicht!',
-      images: [require('../../src/assets/help/exp.png')],
+      images: [require('../../../src/assets/help/exp.png')],
     },
     {
       title: 'Dashboard',
       text: 'Klicke auf den Apfel für deinen Essensplan.',
       images: [
-        require('../../src/assets/help/exp.png'),
-        require('../../src/assets/help/exp.png'),
+        require('../../../src/assets/help/exp.png'),
+        require('../../../src/assets/help/exp.png'),
       ],
     },
     {
@@ -138,9 +138,24 @@ export default function NutritionPlannerDetail() {
       <CustomImageBackground imageUrl="bg">
         <Appbar.Header style={styles.header}>
           <BackButton />
-          <Text style={styles.title}> {item.category !== 'Other' ? item.category + ' -' : '' } Gericht </Text>
+          <Text style={styles.title}>
+            {' '}
+            {item.category !== 'Other' ? item.category + ' -' : ''} Gericht{' '}
+          </Text>
+          <IconButton
+            iconColor="#111c2d"
+            size={40}
+            icon="help-circle"
+            onPress={() => setShowModal(true)}
+            style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
+          />
         </Appbar.Header>
         <View style={styles.container}>
+          <InfoModal
+            visible={showModal}
+            onClose={() => setShowModal(false)}
+            pages={helpPages}
+          />
           <ScrollView contentContainerStyle={styles.scrollContent}>
             <Card style={styles.card}>
               <Card.Content>

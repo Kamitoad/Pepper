@@ -20,6 +20,7 @@ import { supabase } from '../../../src/utils/supabase';
 import type { Task } from '../../../src/models/Task';
 import type { Habit } from '../../../src/models/Habit';
 import LoadingScreen from '../../../src/components/LoadingScreen';
+import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
 
 interface Item {
   id: number | undefined;
@@ -95,6 +96,27 @@ export default function CreateWeekplanPage() {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [prompt, setPrompt] = useState<string>('');
+  const [showPromptModal, setShowPromptModal] = useState(false);
+
+  const helpPromptPages: InfoModalPage[] = [
+    {
+      title: 'Dashboard',
+      text: 'Willkommen bei deiner Übersicht!',
+      images: [require('../../../src/assets/help/exp.png')],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Klicke auf den Apfel für deinen Essensplan.',
+      images: [
+        require('../../../src/assets/help/exp.png'),
+        require('../../../src/assets/help/exp.png'),
+      ],
+    },
+    {
+      title: 'Dashboard',
+      text: 'Spiele ein Spiel für Motivation!',
+    },
+  ];
 
   useEffect(() => {
     fetchAll();
@@ -172,12 +194,23 @@ export default function CreateWeekplanPage() {
   return (
     <CustomImageBackground imageUrl="bgLong">
       <BackButton />
+      <Text style={styles.header}>Wochenplan erstellen</Text>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.container}
       >
-        <Text style={styles.header}>Wochenplan erstellen</Text>
+        <InfoModal
+          visible={showPromptModal}
+          onClose={() => setShowPromptModal(false)}
+          pages={helpPromptPages}
+        />
 
+        <Text
+          onPress={() => setShowPromptModal(true)}
+          style={{ marginLeft: 20, marginBottom: 10 }}
+        >
+          Prompting Hilfe
+        </Text>
         <CustomInputfield
           placeholder="Was ist dir wichtig, für deinen Wochenplan?"
           style={styles.input}
@@ -232,7 +265,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     textAlign: 'center',
     color: '#111c2d',
-    marginBottom: 24,
+    marginTop: 20,
   },
   input: { minHeight: 100, textAlignVertical: 'top' },
   // base for both
