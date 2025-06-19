@@ -218,7 +218,11 @@ export default function TodoTasks({
                 selectedTodos?.has(item.todoId) && styles.textSelected,
               ]}
             >
-              <Icon source="timer-outline" size={18} />
+              <Icon
+                color={selectedTodos?.has(item.todoId) ? 'white' : '#111c2d'}
+                source="timer-outline"
+                size={18}
+              />
               Dauer: {convertTimeToMinutesAndHours(item.duration)}
             </Text>
           )}

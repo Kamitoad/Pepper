@@ -1,15 +1,16 @@
 import React from 'react';
 import { View, StyleSheet, Text, ScrollView, Dimensions } from 'react-native';
 import {
-  Checkbox,
   Card,
-  Title,
   DefaultTheme,
   Provider as PaperProvider,
   Button,
+  TouchableRipple,
+  Icon,
 } from 'react-native-paper';
 import { AggregatedIngredient } from '../../services/nutritionPlanner/nutritionPlannerUtils';
 import type { PurchaseMap } from '../../services/nutritionPlanner/PurchasedUtils';
+import SecondaryButton from '../SecondaryButton';
 
 interface Props {
   listId: string;
@@ -27,7 +28,6 @@ const theme = {
     primary: '#000000',
     text: '#000000',
     placeholder: '#666666',
-    background: '#FFFFFF',
   },
 };
 
@@ -39,57 +39,79 @@ export default function ShoppingListCard({
   toggle,
   onClear,
 }: Props) {
-  const { height } = Dimensions.get('window');
-  const maxHeight = height * 0.7;
-
   const sortedItems = [...items].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <PaperProvider theme={theme}>
       <Card style={styles.card}>
-        <Card.Content>
-          <Title style={styles.title}>{title}</Title>
+        <Card.Content style={{ flexGrow: 1, flexShrink: 1 }}>
+          <View style={styles.cardHeader}>
+            <Text style={styles.title}>{title}</Text>
+          </View>
+
           {sortedItems.length === 0 ? (
-            <Text style={styles.emptyMessage}>
-              deine Einkaufsliste ist leer
-            </Text>
+            <Text style={styles.emptyMessage}>Deine Einkaufsliste ist leer</Text>
           ) : (
-            <ScrollView style={[styles.list, { maxHeight }]}>
-              {sortedItems.map(i => {
-                const [[unit, reqAmount]] = Object.entries(i.quantities);
-                const boughtAmount = purchased[i.name]?.[unit] || 0;
-                const checked = boughtAmount >= reqAmount;
+            <View style={styles.listWrapper}>
+              <ScrollView
+                style={styles.list}
+                contentContainerStyle={{ paddingBottom: 12 }}
+              >
+                {sortedItems.map(i => {
+                  const [[unit, reqAmount]] = Object.entries(i.quantities);
+                  const boughtAmount = purchased[i.name]?.[unit] || 0;
+                  const checked = boughtAmount >= reqAmount;
 
-                const suffix =
-                  boughtAmount > 0 && boughtAmount !== reqAmount
-                    ? ` (${boughtAmount} ${unit} gekauft)`
-                    : '';
+                  const suffix =
+                    boughtAmount > 0 && boughtAmount !== reqAmount
+                      ? ` (${boughtAmount} ${unit} gekauft)`
+                      : '';
 
-                return (
-                  <View key={i.name} style={styles.row}>
-                    <Checkbox
-                      status={checked ? 'checked' : 'unchecked'}
+                  return (
+                    <TouchableRipple
+                      key={i.name}
                       onPress={() => toggle(i.name, unit, reqAmount)}
-                    />
-                    <View style={styles.texts}>
-                      <Text style={styles.name}>
-                        {i.name}: {reqAmount} {unit}
-                        {suffix}
-                      </Text>
-                    </View>
-                  </View>
-                );
-              })}
-            </ScrollView>
+                      rippleColor="rgba(0, 0, 0, .1)"
+                      style={checked ? styles.rowChecked : styles.row}
+                      borderless={false}
+                    >
+                      <View style={styles.rowContent}>
+                        <View style={styles.cardButton}>
+                          <Button
+                            compact
+                            style={
+                              checked ? styles.buttonChecked : styles.button
+                            }
+                            labelStyle={[
+                              checked ? styles.xVisible : styles.xHidden,
+                              { fontSize: 23 },
+                            ]}
+                          >
+                            {checked ? <Icon size={20} source="check" /> : <Icon size={20} source="check" color="#b58763" />}
+                          </Button>
+                        </View>
+                        <View style={styles.texts}>
+                          <Text style={styles.name}>
+                            {i.name}: {reqAmount} {unit}
+                            {suffix}
+                          </Text>
+                        </View>
+                      </View>
+                    </TouchableRipple>
+                  );
+                })}
+              </ScrollView>
+            </View>
           )}
+
           {onClear && (
-            <Button
-              mode="outlined"
-              onPress={onClear}
-              style={styles.clearButton}
-            >
-              Liste leeren
-            </Button>
+            <View style={{ marginTop: 6 }}>
+              <SecondaryButton
+                onPress={onClear}
+                title="Liste leeren"
+                style={{ marginBottom: 6 }}
+              />
+            </View>
           )}
         </Card.Content>
       </Card>
@@ -99,15 +121,30 @@ export default function ShoppingListCard({
 
 const styles = StyleSheet.create({
   card: {
-    width: '90%',
+    width: '95%',
+    padding: 14,
     alignSelf: 'center',
     marginTop: 16,
-    backgroundColor: '#FFFFFF',
+    marginBottom: 16,
+    backgroundColor: '#d4b8a8',
     overflow: 'hidden',
+    borderRadius: 20,
+    borderWidth: 4,
+    borderColor: '#111c2d',
+    borderStyle: 'solid',
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    textAlign: 'center',
   },
   title: {
-    color: '#000000',
-    marginBottom: 8,
+    color: '#111c2d',
+    fontFamily: 'serif',
+    fontWeight: 'bold',
+    fontSize: 20,
+    marginBottom: 12,
   },
   emptyMessage: {
     color: '#666666',
@@ -122,13 +159,34 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 12,
+    padding: 10,
+    backgroundColor: '#ecdfd8',
+    borderWidth: 4,
+    borderColor: '#111c2d',
+    borderStyle: 'solid',
+    borderRadius: 20,
+  },
+  listWrapper: {
+    maxHeight: Dimensions.get('window').height * 0.6,
+    marginBottom: 8,
+  },
+  rowChecked: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+    padding: 8,
+    backgroundColor: '#d4b8a8',
+    borderWidth: 4,
+    borderColor: '#111c2d',
+    borderStyle: 'solid',
+    borderRadius: 20,
   },
   texts: {
     marginLeft: 8,
     flex: 1,
   },
   name: {
-    fontSize: 16,
+    fontSize: 18,
     color: '#000000',
   },
   qty: {
@@ -138,5 +196,39 @@ const styles = StyleSheet.create({
   clearButton: {
     marginTop: 8,
     borderColor: '#000',
+  },
+
+  cardButton: {
+    marginRight: 10,
+  },
+  button: {
+    borderRadius: 28,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    backgroundColor: '#b58763',
+    margin: 0,
+    padding: 0,
+    minWidth: 0,
+  },
+  buttonChecked: {
+    borderRadius: 28,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    backgroundColor: '#b58763',
+    margin: 0,
+    padding: 0,
+    minWidth: 0,
+  },
+  xVisible: {
+    color: '#000',
+    fontSize: 32,
+    textAlign: 'center',
+  },
+  rowContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  xHidden: {
+    color: 'transparent',
   },
 });

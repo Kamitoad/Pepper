@@ -25,7 +25,7 @@ export default function ContextBarButton({
       const pulse = Animated.loop(
         Animated.sequence([
           Animated.timing(pulseScale, {
-            toValue: 1,
+            toValue: 1.0,
             duration: 800,
             useNativeDriver: true,
           }),

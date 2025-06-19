@@ -20,6 +20,7 @@ import {
   DefaultTheme,
   Appbar,
   Snackbar,
+  Icon,
 } from 'react-native-paper';
 import { useRouter } from 'expo-router';
 import {
@@ -36,6 +37,13 @@ import {
 } from '../../../src/services/nutritionPlanner/shoppingList';
 import { NutritionPlanItem } from '../../../src/models/NutritionPlanItem';
 import DuplicateConfirmDialog from '../../../src/components/NutritionPlanner/DuplicateConfirmDialog';
+import CustomImageBackground from '../../../src/components/CustomImageBackground';
+import BackButton from '../../../src/components/Navigation/BackButton';
+import LoadingScreen from '../../../src/components/LoadingScreen';
+import SecondaryButton from '../../../src/components/SecondaryButton';
+import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
+import ContextBarButton from '../../../src/components/ContextBarButton';
+import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 
 const theme = {
   ...DefaultTheme,
@@ -44,7 +52,6 @@ const theme = {
     primary: '#000000',
     text: '#000000',
     placeholder: '#666666',
-    background: '#FFFFFF',
   },
 };
 
@@ -93,6 +100,7 @@ export default function NutritionPlannerCreate() {
         setInitialLoading(false);
       }
     }
+
     loadSavedPlan();
   }, []);
 
@@ -105,6 +113,7 @@ export default function NutritionPlannerCreate() {
         console.error('Failed to fetch questionnaire:', error);
       }
     }
+
     fetchQuestionnaire();
   }, []);
 
@@ -243,10 +252,12 @@ export default function NutritionPlannerCreate() {
   if (initialLoading) {
     return (
       <PaperProvider theme={theme}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#000000" />
-          <Text style={styles.loadingText}>Loading saved meal plan...</Text>
-        </View>
+        <CustomImageBackground imageUrl="bgLong">
+          <View style={styles.loadingContainer}>
+            <LoadingScreen />
+            <Text style={styles.loadingText}>Loading saved meal plan...</Text>
+          </View>
+        </CustomImageBackground>
       </PaperProvider>
     );
   }
@@ -313,17 +324,69 @@ export default function NutritionPlannerCreate() {
         }}
       >
         <List.Item
-          title={`${item.day} • ${item.title}`}
-          titleStyle={{ color: '#000000' }}
+          style={!isSelected ? styles.mealEntry : styles.mealEntrySelected}
+          title={`${item.title}`}
+          titleStyle={
+            !isSelected ? styles.mealEntryTitle : styles.mealEntryTitleSelected
+          }
           titleNumberOfLines={2}
-          description={`Kategorie: ${item.category}\n${item.description}\nKochdauer: ${item.cooking_time_minutes} min | Portionen: ${item.servings} \nKalorien pro Portion: ${item.nutrition_per_serving.calories} kcal \nFett pro Portion: ${item.nutrition_per_serving.fat_g} gr \nProtein pro Portion: ${item.nutrition_per_serving.protein_g} gr \nZucker pro Portion: ${item.nutrition_per_serving.sugar_g} gr`}
-          descriptionStyle={{ color: '#333333' }}
-          descriptionNumberOfLines={10}
+          description={() => (
+            <View>
+              <View style={styles.row}>
+                <Icon
+                  size={20}
+                  source="clock-outline"
+                  color={isSelected ? '#ffffff' : '#111c2d'}
+                />
+                <Text
+                  style={
+                    !isSelected
+                      ? styles.mealEntryDesc
+                      : styles.mealEntryDescSelected
+                  }
+                >
+                  {item.cooking_time_minutes} min Zubereitungszeit
+                </Text>
+              </View>
+              <View style={styles.row}>
+                <Icon
+                  size={20}
+                  source="silverware-fork-knife"
+                  color={isSelected ? '#ffffff' : '#111c2d'}
+                />
+                <Text
+                  style={
+                    !isSelected
+                      ? styles.mealEntryDesc
+                      : styles.mealEntryDescSelected
+                  }
+                >
+                  {item.servings} Portionen
+                </Text>
+              </View>
+              <View style={styles.row}>
+                <Icon
+                  size={20}
+                  source="fire"
+                  color={isSelected ? '#ffffff' : '#111c2d'}
+                />
+                <Text
+                  style={
+                    !isSelected
+                      ? styles.mealEntryDesc
+                      : styles.mealEntryDescSelected
+                  }
+                >
+                  {item.nutrition_per_serving.calories} kcal pro Portion
+                </Text>
+              </View>
+            </View>
+          )}
           left={props => (
-            <List.Icon
-              {...props}
-              icon={getIconName(item.category)}
-              color={isSelected ? '#FF0000' : '#000000'}
+            <Icon
+              source={getIconName(item.category)}
+              color={isSelected ? '#ffffff' : '#111c2d'}
+              size={60}
             />
           )}
         />
@@ -333,161 +396,201 @@ export default function NutritionPlannerCreate() {
 
   return (
     <PaperProvider theme={theme}>
-      <Appbar.Header>
-        {selectionMode ? (
-          <>
-            <Appbar.Action
-              icon="close"
-              onPress={() => {
-                setSelectionMode(false);
-                setSelectedItems(new Set());
-              }}
-            />
-            <Appbar.Content title={`${selectedItems.size} ausgewählt`} />
-            <Appbar.Action icon="refresh" onPress={openNewRecipeEditDialog} />
-            <Appbar.Action icon="pencil" onPress={openEditDialog} />
-            <Appbar.Action icon="cart-plus" onPress={handleAddSelectedToList} />
-          </>
-        ) : (
-          <>
-            <Appbar.BackAction onPress={() => router.back()} />
-            <Appbar.Content title="Dein Ernährungsplan" />
-          </>
-        )}
-      </Appbar.Header>
-
-      <View style={styles.container}>
-        {loading ? (
-          <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#000000" />
-            <Text style={styles.loadingText}>Generating meal plan...</Text>
-          </View>
-        ) : (
-          <>
-            <FlatList
-              data={mealPlan}
-              keyExtractor={(_, idx) => idx.toString()}
-              renderItem={renderItem}
-              contentContainerStyle={styles.listContent}
-            />
-            {!selectionMode && (
-              <Button
-                mode="contained"
-                style={styles.shoppingButton}
-                onPress={handleShoppingListsPress}
-              >
-                Deine Einkaufslisten
-              </Button>
-            )}
-          </>
-        )}
-        <Portal>
-          <Dialog visible={dialogVisible} onDismiss={closeDialog}>
-            <Dialog.Title>
-              Wie möchtest du deinen nächsten Ernährungsplan haben?
-            </Dialog.Title>
-            <Dialog.Content>
-              <TextInput
-                mode="outlined"
-                placeholder="Was ist dir wichtig?"
-                value={prompt}
-                onChangeText={setPrompt}
-                style={styles.simpleInput}
-                theme={theme}
-              />
-              <TextInput
-                mode="outlined"
-                label="Kalorien pro Portion (kcal)"
-                value={caloriesPerServing}
-                onChangeText={setCaloriesPerServing}
-                keyboardType="numeric"
-                style={styles.simpleInput}
-                theme={theme}
-              />
-              <TextInput
-                mode="outlined"
-                label="Portionen pro Rezept"
-                value={servingsPerDish}
-                onChangeText={setServingsPerDish}
-                keyboardType="numeric"
-                style={styles.simpleInput}
-                theme={theme}
-              />
-              <TextInput
-                mode="outlined"
-                label="Max. Kochzeit (min)"
-                value={maxCookingTime}
-                onChangeText={setMaxCookingTime}
-                keyboardType="numeric"
-                style={styles.simpleInput}
-                theme={theme}
-              />
-            </Dialog.Content>
-            <Dialog.Actions>
-              <Button onPress={closeDialog}>Abbrechen</Button>
-              <Button onPress={onGeneratePress}>Erstellen</Button>
-            </Dialog.Actions>
-          </Dialog>
-
-          <Dialog visible={editDialogVisible} onDismiss={closeEditDialog}>
-            <Dialog.Title>Rezepte bearbeiten</Dialog.Title>
-            <Dialog.Content>
-              <TextInput
-                mode="outlined"
-                placeholder="Bearbeitungswunsch"
-                value={editPrompt}
-                onChangeText={setEditPrompt}
-                style={styles.simpleInput}
-                theme={theme}
-              />
-            </Dialog.Content>
-            <Dialog.Actions>
-              <Button onPress={closeEditDialog}>Abbrechen</Button>
-              <Button onPress={confirmEdit}>Anwenden</Button>
-            </Dialog.Actions>
-          </Dialog>
-
-          <Dialog
-            visible={newRecipeEditDialogVisible}
-            onDismiss={closeNewRecipeEditDialog}
-          >
-            <Dialog.Title>Rezepte ersetzen</Dialog.Title>
-            <Dialog.Content>
-              <Text>
-                Möchtest du die ausgewählten Rezepte komplett ersetzten lassen?
-              </Text>
-            </Dialog.Content>
-            <Dialog.Actions>
-              <Button onPress={closeNewRecipeEditDialog}>Abbrechen</Button>
-              <Button onPress={confirmNewRecipeEdit}>Anwenden</Button>
-            </Dialog.Actions>
-          </Dialog>
-
-          <DuplicateConfirmDialog
-            visible={dupDialogVisible}
-            onConfirm={confirmDupAdd}
-            onCancel={cancelDupAdd}
-          />
-        </Portal>
-
-        {!selectionMode && fabVisible && (
-          <FAB
-            style={styles.fab}
-            icon="plus"
-            color="#FFFFFF"
-            onPress={openDialog}
-          />
-        )}
-
-        <Snackbar
-          visible={snackbarVisible}
-          onDismiss={() => setSnackbarVisible(false)}
-          duration={3000}
-          wrapperStyle={{ bottom: 48 }}
+      <CustomImageBackground imageUrl="bgLong">
+        <Appbar.Header
+          style={selectionMode ? styles.selectionHeader : styles.header}
         >
-          Erfolgreich zur Einkaufsliste hinzugefügt
-        </Snackbar>
-      </View>
+          {selectionMode ? (
+            <>
+              <Appbar.Action
+                icon="close"
+                onPress={() => {
+                  setSelectionMode(false);
+                  setSelectedItems(new Set());
+                }}
+                color="white"
+              />
+              <Appbar.Content
+                color="white"
+                title={`${selectedItems.size} ausgewählt`}
+              />
+              <ContextBarButton
+                icon="refresh"
+                iconColor="black"
+                onPress={openNewRecipeEditDialog}
+              />
+              <ContextBarButton
+                icon="pencil"
+                iconColor="black"
+                onPress={openEditDialog}
+              />
+              <ContextBarButton
+                icon="card-plus"
+                iconColor="black"
+                onPress={handleAddSelectedToList}
+              />
+            </>
+          ) : (
+            <>
+              <BackButton />
+              <Text style={styles.title}> Dein Ernährungsplan </Text>
+            </>
+          )}
+        </Appbar.Header>
+
+        <View style={styles.container}>
+          {loading ? (
+            <View style={styles.loadingContainer}>
+              <LoadingScreen />
+              <Text style={styles.loadingText}>Generating meal plan...</Text>
+            </View>
+          ) : (
+            <>
+              <FlatList
+                data={mealPlan}
+                keyExtractor={(_, idx) => idx.toString()}
+                renderItem={renderItem}
+                contentContainerStyle={styles.listContent}
+              />
+              {!selectionMode && (
+                <View style={{ marginVertical: 20 }}>
+                  <SecondaryButton
+                    onPress={handleShoppingListsPress}
+                    title="Deine Einkauflisten"
+                  />
+                </View>
+              )}
+            </>
+          )}
+          <Portal>
+            <Dialog
+              visible={dialogVisible}
+              onDismiss={closeDialog}
+              style={styles.dialogCard}
+            >
+              <Dialog.Title style={styles.dialogTitle}>
+                Wie möchtest du deinen nächsten Ernährungsplan haben?
+              </Dialog.Title>
+              <Dialog.Content style={styles.dialogContent}>
+                <CustomInputfield
+                  placeholder="Was ist dir wichtig?"
+                  value={prompt}
+                  onChangeText={setPrompt}
+                  multiline
+                  numberOfLines={4}
+                  style={{ minHeight: 100, textAlignVertical: 'top' }}
+                />
+                <CustomInputfield
+                  placeholder="Kalorien pro Portion (kcal)"
+                  value={caloriesPerServing}
+                  onChangeText={setCaloriesPerServing}
+                />
+                <CustomInputfield
+                  placeholder="Portionen pro Rezept"
+                  value={servingsPerDish}
+                  onChangeText={setServingsPerDish}
+                />
+                <CustomInputfield
+                  placeholder="Max. Kochzeit (min)"
+                  value={maxCookingTime}
+                  onChangeText={setMaxCookingTime}
+                  keyboardType="numeric"
+                />
+              </Dialog.Content>
+              <Dialog.Actions style={styles.dialogButtonGroup}>
+                <SecondaryButton onPress={closeDialog} title="Abbrechen" />
+                <SecondaryButton
+                  onPress={onGeneratePress}
+                  title="Erstellen"
+                  labelstyle={{ color: 'white' }}
+                  style={{ backgroundColor: '#617782' }}
+                />
+              </Dialog.Actions>
+            </Dialog>
+
+            <Dialog
+              visible={editDialogVisible}
+              onDismiss={closeEditDialog}
+              style={styles.dialogCard}
+            >
+              <Dialog.Title style={styles.dialogTitle}>Rezepte bearbeiten</Dialog.Title>
+              <Dialog.Content style={styles.dialogContent}>
+                <CustomInputfield
+                  placeholder="Bearbeitungswunsch"
+                  value={editPrompt}
+                  onChangeText={setEditPrompt}
+                  multiline
+                  numberOfLines={4}
+                  style={{ minHeight: 100, textAlignVertical: 'top' }}
+                />
+              </Dialog.Content>
+              <Dialog.Actions style={styles.dialogButtonGroup}>
+                <SecondaryButton onPress={closeEditDialog} title="Abbrechen" />
+                <SecondaryButton
+                  onPress={confirmEdit}
+                  title="Absenden"
+                  labelstyle={{ color: 'white' }}
+                  style={{ backgroundColor: '#617782' }}
+                />
+              </Dialog.Actions>
+            </Dialog>
+
+            <Dialog
+              style={styles.dialogCard}
+              visible={newRecipeEditDialogVisible}
+              onDismiss={closeNewRecipeEditDialog}
+            >
+              <Dialog.Title style={styles.dialogTitle}>Rezepte ersetzen</Dialog.Title>
+              <Dialog.Content style={styles.dialogContent}>
+                <Text style={styles.dialogText}>
+                  Möchtest du die ausgewählten Rezepte komplett ersetzten
+                  lassen?
+                </Text>
+              </Dialog.Content>
+              <Dialog.Actions style={styles.dialogButtonGroup}>
+                <SecondaryButton
+                  onPress={closeNewRecipeEditDialog}
+                  title="Nein"
+                />
+                <SecondaryButton
+                  onPress={confirmNewRecipeEdit}
+                  title="Ja"
+                  labelstyle={{ color: 'white' }}
+                  paddingX={10}
+                  style={{ backgroundColor: '#617782' }}
+                />
+              </Dialog.Actions>
+            </Dialog>
+
+            <DuplicateConfirmDialog
+              visible={dupDialogVisible}
+              onConfirm={confirmDupAdd}
+              onCancel={cancelDupAdd}
+            />
+          </Portal>
+
+          {!selectionMode && fabVisible && (
+            <View style={styles.addButton}>
+              <NewTaskButton onPress={openDialog} />
+            </View>
+          )}
+
+          <Snackbar
+            visible={snackbarVisible}
+            onDismiss={() => setSnackbarVisible(false)}
+            duration={3000}
+            style={{
+              backgroundColor: '#617782',
+              borderRadius: 15,
+              borderWidth: 3,
+              borderColor: '#111c2d',
+              borderStyle: 'solid',
+            }}
+          >
+            Erfolgreich zur Einkaufsliste hinzugefügt
+          </Snackbar>
+        </View>
+      </CustomImageBackground>
     </PaperProvider>
   );
 }
@@ -495,10 +598,86 @@ export default function NutritionPlannerCreate() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+  },
+  header: {
+    backgroundColor: 'transparent',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  selectionHeader: {
+    backgroundColor: '#617782',
+    borderStyle: 'solid',
+    borderBottomColor: '#111c2d',
+    borderBottomWidth: 4,
+    height: 78,
+  },
+  title: {
+    color: '#111c2d',
+    alignSelf: 'center',
+    fontFamily: 'serif',
+    fontWeight: 'bold',
+    fontSize: 30,
+    lineHeight: 36,
+    marginTop: 28,
   },
   listContent: {
     padding: 16,
+  },
+  mealEntry: {
+    backgroundColor: '#ECDFD8',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    marginVertical: 25,
+    marginHorizontal: 20,
+    borderWidth: 4,
+    borderColor: '#111c2d',
+    borderRadius: 35,
+    borderStyle: 'solid',
+  },
+  mealEntrySelected: {
+    backgroundColor: '#617782',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 15,
+    marginVertical: 25,
+    marginHorizontal: 20,
+    borderWidth: 4,
+    borderColor: '#111c2d',
+    borderRadius: 35,
+    borderStyle: 'solid',
+  },
+  mealEntryTitle: {
+    fontFamily: 'serif',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  mealEntryTitleSelected: {
+    fontFamily: 'serif',
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 16,
+  },
+  mealEntryDesc: {
+    fontSize: 14,
+    color: 'black',
+    fontFamily: 'Roboto',
+  },
+  mealEntryDescSelected: {
+    color: 'white',
+    fontSize: 14,
+    fontFamily: 'Roboto',
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  addButton: {
+    left: 10,
+    bottom: 20,
   },
   fab: {
     position: 'absolute',
@@ -506,15 +685,10 @@ const styles = StyleSheet.create({
     bottom: 60,
     backgroundColor: '#000000',
   },
-  simpleInput: {
-    backgroundColor: '#FFFFFF',
-    marginTop: 16,
-  },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
   },
   loadingText: {
     marginTop: 16,
@@ -525,5 +699,27 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     marginVertical: 8,
     backgroundColor: '#000000',
+  },
+
+  dialogCard: {
+    backgroundColor: '#d4b8a8',
+    borderStyle: 'solid',
+    borderWidth: 4,
+    borderColor: '#111c2d',
+  },
+  dialogTitle: {
+    fontFamily: 'serif',
+    fontWeight: 'bold',
+  },
+  dialogContent: {
+    paddingVertical: 24,
+  },
+  dialogText: {
+    fontSize: 16,
+  },
+  dialogButtonGroup: {
+    marginTop: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
   },
 });
