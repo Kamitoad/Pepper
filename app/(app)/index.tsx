@@ -16,17 +16,20 @@ export default function Index() {
 
   const helpPages: InfoModalPage[] = [
     {
+      title: 'Dashboard',
       text: 'Willkommen bei deiner Übersicht!',
-      images: [require('../assets/help/dashboard1.png')],
+      images: [require('../../src/assets/help/exp.png')],
     },
     {
+      title: 'Dashboard',
       text: 'Klicke auf den Apfel für deinen Essensplan.',
       images: [
-        require('../assets/help/nutrition1.png'),
-        require('../assets/help/nutrition2.png'),
+        require('../../src/assets/help/exp.png'),
+        require('../../src/assets/help/exp.png'),
       ],
     },
     {
+      title: 'Dashboard',
       text: 'Spiele ein Spiel für Motivation!',
     },
   ];
@@ -57,9 +60,11 @@ export default function Index() {
       style={styles.background}
     >
       <IconButton
+        iconColor="#111c2d"
+        size={40}
         icon="help-circle"
         onPress={() => setShowModal(true)}
-        style={{ position: 'absolute', top: 40, right: 20, zIndex: 999 }}
+        style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
       />
       <InfoModal
         visible={showModal}

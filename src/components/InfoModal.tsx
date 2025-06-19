@@ -8,11 +8,12 @@ import {
   Dimensions,
   Animated,
   PanResponder,
-  ScrollView,
 } from 'react-native';
 import { IconButton, Button } from 'react-native-paper';
+import SecondaryButton from './SecondaryButton';
 
 export interface InfoModalPage {
+  title: string;
   text: string;
   images?: any[];
 }
@@ -44,21 +45,15 @@ export default function InfoModal({ visible, onClose, pages }: InfoModalProps) {
 
   const panResponder = useRef(
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_, gestureState) =>
-        Math.abs(gestureState.dx) > 20,
-      onPanResponderMove: Animated.event([null, { dx: pan }], {
-        useNativeDriver: false,
-      }),
+      onMoveShouldSetPanResponder: (_, gestureState) => {
+        return Math.abs(gestureState.dx) > 30;
+      },
       onPanResponderRelease: (_, gestureState) => {
         if (gestureState.dx > 50) {
           goToPrev();
         } else if (gestureState.dx < -50) {
           goToNext();
         }
-        Animated.spring(pan, {
-          toValue: 0,
-          useNativeDriver: false,
-        }).start();
       },
     }),
   ).current;
@@ -72,11 +67,9 @@ export default function InfoModal({ visible, onClose, pages }: InfoModalProps) {
     >
       <View style={styles.overlay}>
         <View style={styles.modal}>
-          <ScrollView
-            contentContainerStyle={styles.content}
-            {...panResponder.panHandlers}
-            scrollEnabled={false}
-          >
+          <View style={styles.content} {...panResponder.panHandlers}>
+            <Text style={styles.title}>{page.title}</Text>
+
             {page.images?.map((img, i) => (
               <Image key={i} source={img} style={styles.image} />
             ))}
@@ -88,24 +81,22 @@ export default function InfoModal({ visible, onClose, pages }: InfoModalProps) {
             </Text>
 
             <View style={styles.buttonRow}>
-              <Button
-                mode="outlined"
+              <SecondaryButton
                 onPress={goToPrev}
                 disabled={pageIndex === 0}
-              >
-                Zurück
-              </Button>
-              <Button
-                mode="contained"
+                title="Zurück"
+              />
+              <SecondaryButton
                 onPress={pageIndex === total - 1 ? onClose : goToNext}
-              >
-                {pageIndex === total - 1 ? 'Fertig' : 'Weiter'}
-              </Button>
+                title={pageIndex === total - 1 ? 'Fertig' : 'Weiter'}
+                style={{ backgroundColor: '#b58763' }}
+              />
             </View>
-          </ScrollView>
+          </View>
 
           <IconButton
             icon="close"
+            size={30}
             onPress={onClose}
             style={styles.closeButton}
           />
@@ -122,16 +113,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  title: {
+    fontSize: 30,
+    marginBottom: 10,
+    fontFamily: 'serif',
+    fontWeight: 'bold',
+    color: '#111c2d',
+  },
   modal: {
     width: '90%',
-    maxHeight: '85%',
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 20,
+    maxHeight: '90%',
+    backgroundColor: '#d4b8a8',
+    padding: 25,
     alignItems: 'center',
     position: 'relative',
+    borderWidth: 5,
+    borderColor: '#111c2d',
+    borderStyle: 'solid',
+    borderRadius: 28,
   },
   content: {
+    width: '100%',
+    justifyContent: 'center',
     alignItems: 'center',
   },
   image: {
@@ -141,24 +144,32 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   text: {
-    fontSize: 16,
+    fontSize: 17,
     textAlign: 'center',
+    fontFamily: 'Roboto',
     marginVertical: 10,
     lineHeight: 22,
   },
   counter: {
-    fontSize: 14,
-    color: '#666',
+    fontSize: 18,
+    color: '#111c2d',
+    fontWeight: 'bold',
     marginTop: 10,
   },
   buttonRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 50,
     marginTop: 16,
   },
   closeButton: {
     position: 'absolute',
     top: 0,
+    color: '#111c2d',
+    backgroundColor: '#b58763',
+    borderRadius: 50,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    borderStyle: 'solid',
     right: 0,
   },
 });
