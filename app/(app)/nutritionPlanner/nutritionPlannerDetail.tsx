@@ -29,6 +29,7 @@ import {
   saveNutritionPlan,
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 import { addNutritionCurrency } from '../../../src/services/currency';
+import {addNutritionCookingStatistic} from "../../../src/services/statistic";
 
 const theme = {
   ...DefaultTheme,
@@ -166,6 +167,7 @@ export default function NutritionPlannerDetail() {
     } else {
       setCookedMeal(true);
       updateCookedFlagInDb(true);
+      addNutritionCookingStatistic(item.cooking_time_minutes);
       await addNutritionCurrency(item.cooking_time_minutes);
       setCurrencyRefreshTrigger(prev => prev + 1);
     }
@@ -175,6 +177,7 @@ export default function NutritionPlannerDetail() {
     setCookAgainDialogVisible(false);
 
     updateCookedFlagInDb(true);
+    addNutritionCookingStatistic(item.cooking_time_minutes);
     await addNutritionCurrency(item.cooking_time_minutes);
     setCurrencyRefreshTrigger(prev => prev + 1);
   };
