@@ -496,7 +496,12 @@ export default function NutritionPlannerCreate() {
                 size={40}
                 icon="help-circle"
                 onPress={() => setShowModal(true)}
-                style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
+                style={{
+                  position: 'absolute',
+                  top: 10,
+                  right: 10,
+                  zIndex: 999,
+                }}
               />
             </>
           )}
@@ -626,7 +631,9 @@ export default function NutritionPlannerCreate() {
               visible={newRecipeEditDialogVisible}
               onDismiss={closeNewRecipeEditDialog}
             >
-              <Dialog.Title style={styles.dialogTitle}>Rezepte ersetzen</Dialog.Title>
+              <Dialog.Title style={styles.dialogTitle}>
+                Rezepte ersetzen
+              </Dialog.Title>
               <Dialog.Content style={styles.dialogContent}>
                 <Text style={styles.dialogText}>
                   Möchtest du die ausgewählten Rezepte komplett ersetzten
@@ -706,6 +713,7 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 36,
     marginTop: 28,
+    marginLeft: 10,
   },
   listContent: {
     padding: 16,
