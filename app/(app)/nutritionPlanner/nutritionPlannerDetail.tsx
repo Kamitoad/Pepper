@@ -1,6 +1,6 @@
 // app/(your-folder)/NutritionPlannerDetail.tsx
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import {
   Provider as PaperProvider,
@@ -12,7 +12,7 @@ import {
   Appbar,
   Icon,
 } from 'react-native-paper';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { NutritionPlanItem } from '../../../src/models/NutritionPlanItem';
 import {
   addItemToShoppingList,
@@ -22,6 +22,14 @@ import DuplicateConfirmDialog from '../../../src/components/NutritionPlanner/Dup
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
 import BackButton from '../../../src/components/Navigation/BackButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
+import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
+import CookRecipeAgainDialog from '../../../src/components/NutritionPlanner/CookRecipeAgainDialog';
+import {
+  getSavedNutritionPlan,
+  saveNutritionPlan,
+} from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
+import { addNutritionCurrency } from '../../../src/services/currency';
+import { addNutritionCookingStatistic } from '../../../src/services/statistic';
 
 const theme = {
   ...DefaultTheme,
@@ -34,11 +42,14 @@ const theme = {
 };
 
 export default function NutritionPlannerDetail() {
-  const router = useRouter();
   const params = useLocalSearchParams<{ item: string }>();
   const rawItem = params.item!;
   const [visible, setVisible] = useState(false);
   const [dupDialogVisible, setDupDialogVisible] = useState(false);
+  const [cookAgainDialogVisible, setCookAgainDialogVisible] = useState(false);
+  const [tooSoonVisible, setTooSoonVisible] = useState(false);
+  const [waitMessage, setWaitMessage] = useState('');
+  const [currencyRefreshTrigger, setCurrencyRefreshTrigger] = useState(0);
 
   let item: NutritionPlanItem;
   try {
@@ -59,8 +70,16 @@ export default function NutritionPlannerDetail() {
         protein_g: 0,
         sugar_g: 0,
       },
+      cooked: false,
     };
   }
+
+  const [cookedMeal, setCookedMeal] = useState(item.cooked);
+
+  // set initial cooked state based on item's cooked flag
+  useEffect(() => {
+    setCookedMeal(item.cooked);
+  }, [item.cooked]);
 
   const handleAddToList = async () => {
     const recipeKey = `${item.day}-${item.title}`;
@@ -73,6 +92,30 @@ export default function NutritionPlannerDetail() {
     setVisible(true);
   };
 
+  // update cooked flag in database
+  const updateCookedFlagInDb = async (newValue: boolean) => {
+    // Load the saved plan and thread ID from the database
+    const saved = await getSavedNutritionPlan();
+    if (!saved) return;
+
+    // Current ISO timestamp when marking as cooked; clear when unmarking
+    const now = newValue ? new Date().toISOString() : undefined;
+
+    // Map over the existing meal_plan, updating the matching item
+    const updatedPlan = saved.plan.meal_plan.map(planItem =>
+      planItem.day === item.day && planItem.title === item.title
+        ? {
+            ...planItem,
+            cooked: newValue,
+            lastCooked: now,
+          }
+        : planItem,
+    );
+
+    // Persist the updated plan back to the database
+    await saveNutritionPlan({ meal_plan: updatedPlan }, saved.threadId);
+  };
+
   const confirmDupDetail = async () => {
     await addItemToShoppingList(item);
     setVisible(true);
@@ -81,6 +124,66 @@ export default function NutritionPlannerDetail() {
 
   const cancelDupDetail = () => {
     setDupDialogVisible(false);
+  };
+
+  const changeCookedMeal = async () => {
+    if (cookedMeal) {
+      // fetch saved plan to calculate time since last cooked
+      const saved = await getSavedNutritionPlan();
+      if (saved) {
+        const target = saved.plan.meal_plan.find(
+          planItem =>
+            planItem.day === item.day && planItem.title === item.title,
+        );
+        if (target?.lastCooked) {
+          // compute hours since last cooked
+          const hoursSince =
+            (Date.now() - new Date(target.lastCooked).getTime()) /
+            (1000 * 60 * 60);
+          const hoursLeft = 12 - hoursSince;
+          if (hoursLeft > 0) {
+            // break down remaining time into hours and minutes
+            const hrs = Math.floor(hoursLeft);
+            const mins = Math.ceil((hoursLeft - hrs) * 60);
+            const hourLabel = hrs === 1 ? 'Stunde' : 'Stunden';
+            const minuteLabel = mins === 1 ? 'Minute' : 'Minuten';
+            let message = '';
+            if (hrs > 0 && mins > 0) {
+              message = `Du musst noch ${hrs} ${hourLabel} und ${mins} ${minuteLabel} warten, bis du dieses Rezept erneut kochen kannst.`;
+            } else if (hrs > 0) {
+              message = `Du musst noch ${hrs} ${hourLabel} warten, bis du dieses Rezept erneut kochen kannst.`;
+            } else {
+              message = `Du musst noch ${mins} ${minuteLabel} warten, bis du dieses Rezept erneut kochen kannst.`;
+            }
+            setWaitMessage(message);
+            setTooSoonVisible(true);
+            return;
+          }
+        }
+      }
+
+      // show the cook-again confirmation if it's been over 24h
+      setCookAgainDialogVisible(true);
+    } else {
+      setCookedMeal(true);
+      updateCookedFlagInDb(true);
+      addNutritionCookingStatistic(item.cooking_time_minutes);
+      await addNutritionCurrency(item.cooking_time_minutes);
+      setCurrencyRefreshTrigger(prev => prev + 1);
+    }
+  };
+
+  const confirmCookAgain = async () => {
+    setCookAgainDialogVisible(false);
+
+    updateCookedFlagInDb(true);
+    addNutritionCookingStatistic(item.cooking_time_minutes);
+    await addNutritionCurrency(item.cooking_time_minutes);
+    setCurrencyRefreshTrigger(prev => prev + 1);
+  };
+
+  const cancelCookAgain = () => {
+    setCookAgainDialogVisible(false);
   };
 
   const getIconName = (category: string) => {
@@ -157,6 +260,22 @@ export default function NutritionPlannerDetail() {
                     </Text>
                   </View>
                 </View>
+                <View style={styles.infoRow}>
+                  <CurrencyDisplay
+                    currencyId={2}
+                    popupOffset={40}
+                    refreshTrigger={currencyRefreshTrigger}
+                  />
+
+                  <SecondaryButton
+                    onPress={changeCookedMeal}
+                    title={
+                      cookedMeal ? 'Rezept nochmal kochen' : 'Rezept gekocht'
+                    }
+                    style={[cookedMeal && { marginLeft: 10 }]}
+                  />
+                </View>
+
                 <SecondaryButton
                   style={{
                     backgroundColor: '#617782',
@@ -181,7 +300,8 @@ export default function NutritionPlannerDetail() {
                       contentStyle={{ backgroundColor: 'transparent' }}
                     >
                       <View style={styles.accordionContent}>
-                        {['calories', 'fat_g', 'protein_g', 'sugar_g'].map(key => {
+                        {['calories', 'fat_g', 'protein_g', 'sugar_g'].map(
+                          key => {
                             const label =
                               key === 'calories'
                                 ? 'Kalorien'
@@ -217,7 +337,9 @@ export default function NutritionPlannerDetail() {
                       <View style={styles.accordionContent}>
                         {item.ingredients.map((ing, idx) => (
                           <View key={idx} style={styles.ingredientRow}>
-                            <Text style={styles.ingredientName}>{ing.name}</Text>
+                            <Text style={styles.ingredientName}>
+                              {ing.name}
+                            </Text>
                             <Text style={styles.ingredientQuantity}>
                               {ing.quantity}
                             </Text>
@@ -236,7 +358,9 @@ export default function NutritionPlannerDetail() {
                       <View style={styles.accordionContent}>
                         {item.steps.map((step, idx) => (
                           <View key={idx} style={styles.stepRow}>
-                            <Text style={styles.stepIndex}>{`${idx + 1}.`}</Text>
+                            <Text
+                              style={styles.stepIndex}
+                            >{`${idx + 1}.`}</Text>
                             <Text style={styles.stepText}>{step}</Text>
                           </View>
                         ))}
@@ -256,6 +380,12 @@ export default function NutritionPlannerDetail() {
             message="Dieses Rezepte ist bereits in deiner Einkaufsliste. Möchtest du es trotzdem hinzufügen?"
           />
 
+          <CookRecipeAgainDialog
+            visible={cookAgainDialogVisible}
+            onConfirm={confirmCookAgain}
+            onCancel={cancelCookAgain}
+          />
+
           <Snackbar
             visible={visible}
             onDismiss={() => setVisible(false)}
@@ -269,6 +399,21 @@ export default function NutritionPlannerDetail() {
             }}
           >
             Erfolgreich zur Einkaufsliste hinzugefügt
+          </Snackbar>
+
+          <Snackbar
+            visible={tooSoonVisible}
+            onDismiss={() => setTooSoonVisible(false)}
+            duration={3000}
+            style={{
+              backgroundColor: '#617782',
+              borderRadius: 15,
+              borderWidth: 3,
+              borderColor: '#111c2d',
+              borderStyle: 'solid',
+            }}
+          >
+            {waitMessage}
           </Snackbar>
         </View>
       </CustomImageBackground>
@@ -328,6 +473,7 @@ const styles = StyleSheet.create({
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
+    alignItems: 'center',
     marginBottom: 16,
   },
   infoItem: {
@@ -355,7 +501,7 @@ const styles = StyleSheet.create({
     color: '#111c2d',
     fontFamily: 'serif',
     fontSize: 20,
-    marginLeft: 26,
+    marginLeft: 0,
     fontWeight: 'bold',
   },
   accordionWrapper: {

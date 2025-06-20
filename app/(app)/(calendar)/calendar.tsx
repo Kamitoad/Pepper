@@ -368,7 +368,7 @@ export default function CalendarPage() {
         <CustomImageBackground imageUrl="bg">
           <View style={styles.headerContainer}>
             {!editMode ? (
-              <BackButton />
+              <BackButton onPress={() => router.navigate('/')} />
             ) : (
               <BackButton onPress={() => setEditMode(false)} />
             )}

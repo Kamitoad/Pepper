@@ -5,7 +5,8 @@ import { View, StyleSheet, FlatList, Dimensions } from 'react-native';
 import {
   Provider as PaperProvider,
   Appbar,
-  DefaultTheme, Text,
+  DefaultTheme,
+  Text,
 } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -19,7 +20,6 @@ import ShoppingListCard from '../../../src/components/NutritionPlanner/ShoppingL
 import { usePurchased } from '../../../src/hooks/usePurchased';
 import BackButton from '../../../src/components/Navigation/BackButton';
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
-import SecondaryButton from '../../../src/components/SecondaryButton';
 
 const INGREDIENT_DATA_KEY = 'userIngredientDataAll';
 
@@ -41,7 +41,6 @@ type ShoppingCard = {
 };
 
 export default function ShoppingListsPage() {
-  const router = useRouter();
   const params = useLocalSearchParams<{ plan: string }>();
   const { purchased, toggle, clearAll } = usePurchased();
 
@@ -121,7 +120,6 @@ export default function ShoppingListsPage() {
       title: 'Gesamte Einkaufsliste für alle 7 Tage',
       items: allList,
     },
-    ...dishCards,
   ];
   return (
     <PaperProvider theme={theme}>
@@ -131,7 +129,12 @@ export default function ShoppingListsPage() {
           <Text style={styles.title}>Einkaufslisten</Text>
         </Appbar.Header>
         <View style={styles.infoText}>
-          <Text style={styles.infoTextStyle}>Wischen um Gerichte zu wechseln</Text>
+          <Text style={styles.infoTextStyle}>
+            Wischen um Gerichte zu wechseln
+          </Text>
+          <Text style={styles.infoTextStyle}>
+            Du bekommst 5 Punkte pro eingekaufte Zutat
+          </Text>
         </View>
 
         <View style={styles.container}>
@@ -145,7 +148,9 @@ export default function ShoppingListsPage() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: margin }}
             renderItem={({ item }) => (
-              <View style={{ width: cardWidth, marginBottom: 10, marginRight: 50 }}>
+              <View
+                style={{ width: cardWidth, marginBottom: 10, marginRight: 50 }}
+              >
                 <ShoppingListCard
                   listId={item.id}
                   title={item.title}
@@ -184,7 +189,7 @@ const styles = StyleSheet.create({
     marginTop: 28,
   },
   infoText: {
-    flexDirection: 'row',
+    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
     textAlign: 'center',

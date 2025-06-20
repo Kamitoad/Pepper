@@ -11,6 +11,8 @@ import {
 import { AggregatedIngredient } from '../../services/nutritionPlanner/nutritionPlannerUtils';
 import type { PurchaseMap } from '../../services/nutritionPlanner/PurchasedUtils';
 import SecondaryButton from '../SecondaryButton';
+import { addNutritionItemCurrency } from '../../services/currency';
+import { addNutritionItemStatistic } from '../../services/statistic';
 
 interface Props {
   listId: string;
@@ -31,6 +33,11 @@ const theme = {
   },
 };
 
+async function addCurrency(checked) {
+  await addNutritionItemCurrency(checked);
+  await addNutritionItemStatistic(checked);
+}
+
 export default function ShoppingListCard({
   listId,
   title,
@@ -50,7 +57,9 @@ export default function ShoppingListCard({
           </View>
 
           {sortedItems.length === 0 ? (
-            <Text style={styles.emptyMessage}>Deine Einkaufsliste ist leer</Text>
+            <Text style={styles.emptyMessage}>
+              Deine Einkaufsliste ist leer
+            </Text>
           ) : (
             <View style={styles.listWrapper}>
               <ScrollView
@@ -70,7 +79,12 @@ export default function ShoppingListCard({
                   return (
                     <TouchableRipple
                       key={i.name}
-                      onPress={() => toggle(i.name, unit, reqAmount)}
+                      onPress={async () => {
+                        // toggle purchase state
+                        await toggle(i.name, unit, reqAmount);
+                        // if it was just checked off, add currency
+                        addCurrency(checked);
+                      }}
                       rippleColor="rgba(0, 0, 0, .1)"
                       style={checked ? styles.rowChecked : styles.row}
                       borderless={false}
@@ -87,7 +101,11 @@ export default function ShoppingListCard({
                               { fontSize: 23 },
                             ]}
                           >
-                            {checked ? <Icon size={20} source="check" /> : <Icon size={20} source="check" color="#b58763" />}
+                            {checked ? (
+                              <Icon size={20} source="check" />
+                            ) : (
+                              <Icon size={20} source="check" color="#b58763" />
+                            )}
                           </Button>
                         </View>
                         <View style={styles.texts}>
@@ -106,11 +124,13 @@ export default function ShoppingListCard({
 
           {onClear && (
             <View style={{ marginTop: 6 }}>
-              <SecondaryButton
-                onPress={onClear}
-                title="Liste leeren"
-                style={{ marginBottom: 6 }}
-              />
+              {sortedItems.length !== 0 && (
+                <SecondaryButton
+                  onPress={onClear}
+                  title="Liste leeren"
+                  style={{ marginBottom: 6 }}
+                />
+              )}
             </View>
           )}
         </Card.Content>

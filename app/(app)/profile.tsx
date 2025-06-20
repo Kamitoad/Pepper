@@ -301,6 +301,10 @@ export default function Profile() {
                   currencyId={1}
                   style={{ alignItems: 'flex-start' }}
                 />
+                <CurrencyDisplay
+                  currencyId={2}
+                  style={{ alignItems: 'flex-start' }}
+                />
               </View>
             </View>
             <View style={styles.profileButtons}>

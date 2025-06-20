@@ -167,14 +167,19 @@ export default function TodoTasks({
       >
         <View style={styles.cardButton}>
           <Button
-            style={styles.button}
+            onPress={() => pressedTask(item)}
+            compact
+            style={item.isDone ? styles.buttonChecked : styles.button}
             labelStyle={[
               item.isDone ? styles.xVisible : styles.xHidden,
               { fontSize: 23 },
             ]}
-            onPress={() => pressedTask(item)}
           >
-            {item.isDone ? '✓' : ''}
+            {item.isDone ? (
+              <Icon size={40} source="check" />
+            ) : (
+              <Icon size={40} source="check" color="#b58763" />
+            )}
           </Button>
         </View>
 
@@ -245,8 +250,12 @@ export default function TodoTasks({
           )}
 
           {item.repeatType !== 'none' && (
-            <Text style={styles.meta}>
-              <Icon source="repeat" size={18} />
+            <Text style={selectedTodos?.has(item.todoId) ? styles.metaSelected : styles.meta}>
+              <Icon
+                source="repeat"
+                size={18}
+                color={selectedTodos?.has(item.todoId) ? 'white' : '#111c2d'}
+              />
               Wiederholung: {mapRepeat(item.repeatType)}
               {item.interval ? ` (alle ${item.interval} Tage)` : ''}
             </Text>
@@ -300,20 +309,9 @@ const styles = StyleSheet.create({
   textSelected: {
     color: '#ffffff',
   },
-  cardButton: {
-    marginRight: 10,
-  },
   fadingOut: {
     opacity: 0.3,
     transform: [{ scale: 0.98 }],
-  },
-  button: {
-    borderStyle: 'solid',
-    borderWidth: 4,
-    borderRadius: 100,
-    paddingVertical: '5%',
-    borderColor: '#111c2d',
-    backgroundColor: '#b58763',
   },
   cardBody: {
     flex: 1,
@@ -337,13 +335,42 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#111c2d',
   },
+  metaSelected: {
+    color: 'white',
+  },
+  list: {},
+
+  cardButton: {
+    marginRight: 10,
+  },
+  button: {
+    borderRadius: 48,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    backgroundColor: '#b58763',
+    margin: 0,
+    padding: 0,
+    minWidth: 0,
+  },
+  buttonChecked: {
+    borderRadius: 48,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    backgroundColor: '#b58763',
+    margin: 0,
+    padding: 0,
+    minWidth: 0,
+  },
   xVisible: {
     color: '#000',
     fontSize: 32,
     textAlign: 'center',
   },
+  rowContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   xHidden: {
     color: 'transparent',
   },
-  list: {},
 });
