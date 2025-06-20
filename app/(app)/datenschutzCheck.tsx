@@ -22,7 +22,7 @@ export default function DatenschutzCheck() {
   };
 
   return (
-    <CustomImageBackground imageUrl="bgLong">
+    <View style={styles.container}>
       {/* header styled like NutritionPlannerCreate */}
       <Appbar.Header style={styles.header}>
         <BackButton onPress={() => router.back()} />
@@ -218,16 +218,21 @@ export default function DatenschutzCheck() {
         disabled={!checked}
         style={styles.button}
       />
-    </CustomImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#ecdfd8', // entire screen bg
+  },
   header: {
     backgroundColor: 'transparent',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: 10,
   },
   title: {
     color: '#111c2d',
