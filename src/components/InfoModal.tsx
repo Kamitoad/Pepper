@@ -142,6 +142,10 @@ const styles = StyleSheet.create({
     height: 160,
     resizeMode: 'contain',
     marginBottom: 10,
+    borderStyle: 'solid',
+    borderColor: '#111c2d',
+    borderRadius: 28,
+    borderWidth: 4,
   },
   text: {
     fontSize: 17,

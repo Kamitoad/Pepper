@@ -17,20 +17,26 @@ export default function Index() {
   const helpPages: InfoModalPage[] = [
     {
       title: 'Dashboard',
-      text: 'Willkommen bei deiner Übersicht!',
+      text: 'Willkommen auf dem Dashboard! Hier siehst du alle aktuellen Möglichkeiten auf einen Blick. Von hier kannst du alle 4 Funktionien, sowie dein Profil erreichen.',
+    },
+    {
+      title: 'ToDos',
+      text: 'Klicke auf den Apfel für deinen Essensplan.',
       images: [require('../../src/assets/help/exp.png')],
     },
     {
-      title: 'Dashboard',
-      text: 'Klicke auf den Apfel für deinen Essensplan.',
-      images: [
-        require('../../src/assets/help/exp.png'),
-        require('../../src/assets/help/exp.png'),
-      ],
+      title: 'Wochenplaner',
+      text: 'Spiele ein Spiel für Motivation!',
+      images: [require('../../src/assets/help/exp.png')],
     },
     {
-      title: 'Dashboard',
-      text: 'Spiele ein Spiel für Motivation!',
+      title: 'Ernährungsplan',
+      text: 'Hier gibts',
+      images: [require('../../src/assets/help/exp.png')],
+    },
+    {
+      title: 'Das Spiel',
+      text: 'Hier',
     },
   ];
 
