@@ -137,6 +137,7 @@ export default function CurrencyDisplay({
             },
           ]}
         >
+          {/* always display full delta without wrapping or clipping */}
           <Text style={styles.popupText}>+{delta}</Text>
         </Animated.View>
       )}
@@ -174,6 +175,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: '#b58763',
     fontWeight: 'bold',
+    flexWrap: 'nowrap',
+    overflow: 'visible',
   },
   // horizontal row for the currency symbol and amount
   field: {
