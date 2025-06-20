@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     color: '#111c2d',
     fontFamily: 'serif',
     fontSize: 20,
-    marginLeft: 26,
+    marginLeft: 0,
     fontWeight: 'bold',
   },
   accordionWrapper: {

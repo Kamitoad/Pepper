@@ -433,7 +433,7 @@ export default function NutritionPlannerCreate() {
           ) : (
             <>
               <BackButton />
-              <Text style={styles.title}> Dein Ernährungsplan </Text>
+              <Text style={styles.title}> Ernährungsplan </Text>
             </>
           )}
         </Appbar.Header>
@@ -624,6 +624,7 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 36,
     marginTop: 28,
+    marginLeft: 10,
   },
   listContent: {
     padding: 16,
