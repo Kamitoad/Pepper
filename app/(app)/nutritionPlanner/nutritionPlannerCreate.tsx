@@ -433,7 +433,7 @@ export default function NutritionPlannerCreate() {
           ) : (
             <>
               <BackButton />
-              <Text style={styles.title}> Dein Ernährungsplan </Text>
+              <Text style={styles.title}> Ernährungsplan </Text>
             </>
           )}
         </Appbar.Header>
@@ -513,7 +513,9 @@ export default function NutritionPlannerCreate() {
               onDismiss={closeEditDialog}
               style={styles.dialogCard}
             >
-              <Dialog.Title style={styles.dialogTitle}>Rezepte bearbeiten</Dialog.Title>
+              <Dialog.Title style={styles.dialogTitle}>
+                Rezepte bearbeiten
+              </Dialog.Title>
               <Dialog.Content style={styles.dialogContent}>
                 <CustomInputfield
                   placeholder="Bearbeitungswunsch"
@@ -540,7 +542,9 @@ export default function NutritionPlannerCreate() {
               visible={newRecipeEditDialogVisible}
               onDismiss={closeNewRecipeEditDialog}
             >
-              <Dialog.Title style={styles.dialogTitle}>Rezepte ersetzen</Dialog.Title>
+              <Dialog.Title style={styles.dialogTitle}>
+                Rezepte ersetzen
+              </Dialog.Title>
               <Dialog.Content style={styles.dialogContent}>
                 <Text style={styles.dialogText}>
                   Möchtest du die ausgewählten Rezepte komplett ersetzten
@@ -620,6 +624,7 @@ const styles = StyleSheet.create({
     fontSize: 30,
     lineHeight: 36,
     marginTop: 28,
+    marginLeft: 10,
   },
   listContent: {
     padding: 16,
