@@ -10,13 +10,9 @@ import {
 } from 'react-native';
 import {
   Provider as PaperProvider,
-  FAB,
   Portal,
   Dialog,
-  TextInput,
-  Button,
   List,
-  ActivityIndicator,
   DefaultTheme,
   Appbar,
   Snackbar,
@@ -89,41 +85,59 @@ export default function NutritionPlannerCreate() {
 
   const helpPages: InfoModalPage[] = [
     {
-      title: 'Dashboard',
-      text: 'Willkommen bei deiner Übersicht!',
-      images: [require('../../../src/assets/help/exp.png')],
+      title: 'Der Ernährungsplan',
+      text: 'Hier siehst du für eine Woche all deine Gerichte im Überblick.',
+      images: [require('../../../src/assets/help/food_overview_dashboard.jpg')],
     },
     {
-      title: 'Dashboard',
-      text: 'Klicke auf den Apfel für deinen Essensplan.',
-      images: [
-        require('../../../src/assets/help/exp.png'),
-        require('../../../src/assets/help/exp.png'),
-      ],
+      title: 'Die Gerichte',
+      text: 'Jedes Gericht zeigt dir direkt die wichtigsten Infos.',
+      images: [require('../../../src/assets/help/recipe_focus.jpg')],
     },
     {
-      title: 'Dashboard',
-      text: 'Spiele ein Spiel für Motivation!',
+      title: 'Die Gerichte',
+      text: 'Durch das drücken auf ein Gericht landest du auf einer detaillierten Ansicht. Hier findest du umfassende Infos zum Gericht, wie Nährwerte, Zutaten und die Anleitung zum kochen!',
+      images: [require('../../../src/assets/help/recipe_detail.jpg')],
+    },
+    {
+      title: 'Erstellen',
+      text: 'Durch das drücken des Buttons kannst du einen Ernährungsplan für 7 Tage erstellen!',
+      images: [require('../../../src/assets/help/add_todo.jpg')],
+    },
+    {
+      title: 'Die Einkaufsliste',
+      text: 'Durch des Einkauflisten Buttons landest du auf deiner Einkaufsliste. Durch Wischen findest du für jedes Gericht - und auch insgesamt für alle - eine passende Einkaufliste mit direkten Angaben, darüber wie viel du von einer Zutat brauchst.',
+      images: [require('../../../src/assets/help/einkaufliste.jpg')],
+    },
+    {
+      title: 'Zur Einkaufsliste hinzufügen',
+      text: 'Durch das drücken des Buttons, werden alle ausgewählten Rezepte zu deiner persönlichen Einkaufsliste hinzugefügt.',
+      images: [require('../../../src/assets/help/recipe_einkaufliste.jpg')],
+    },
+    {
+      title: 'Rezepte Ersetzen',
+      text: 'Durch das drücken des ersetzen Buttons werden alle ausgewählten Rezepte durch zufällige ersetzt.',
+      images: [require('../../../src/assets/help/recipe_replace.jpg')],
+    },
+    {
+      title: 'Rezepte bearbeiten',
+      text: 'Durch das drücken des bearbeiten Buttons werden alle ausgewählten Rezepte durch andere Rezepte - nach deinen Wünschen - ersetzt.',
+      images: [require('../../../src/assets/help/recipe_edit.jpg')],
     },
   ];
 
   const helpPromptPages: InfoModalPage[] = [
     {
-      title: 'Dashboard',
-      text: 'Willkommen bei deiner Übersicht!',
-      images: [require('../../../src/assets/help/exp.png')],
+      title: 'Hinweis!',
+      text: 'Hier wird mit einer KI gearbeiten. Alles was in dieses Feld eingebenen wird, wird direkt an eine KI weitergegeben und verarbeitet.',
     },
     {
-      title: 'Dashboard',
-      text: 'Klicke auf den Apfel für deinen Essensplan.',
-      images: [
-        require('../../../src/assets/help/exp.png'),
-        require('../../../src/assets/help/exp.png'),
-      ],
+      title: 'Tipps zum Prompting',
+      text: 'Achte darauf möglichst konkret und präzise deine Wünsche zu formulieren. Beispiel: \n morgens arbeiten ❌ \n Von 9-15 Uhr ist Arbeitszeit, danach... ✔',
     },
     {
-      title: 'Dashboard',
-      text: 'Spiele ein Spiel für Motivation!',
+      title: 'Was passiert hier?',
+      text: 'Dein Prompt wird für den Ernährungsplan wird direkt an die KI weitergeleitet und daraus wird ermittelt, was der beste Ernährungsplan für dich ist! Dabei werden deine Wünsche zu den Kalorien, Portionen und der Kochzeit berücksichtigt.',
     },
   ];
 
@@ -477,15 +491,15 @@ export default function NutritionPlannerCreate() {
             <>
               <BackButton />
               <Text style={styles.title}> Dein Ernährungsplan </Text>
+              <IconButton
+                iconColor="#111c2d"
+                size={40}
+                icon="help-circle"
+                onPress={() => setShowModal(true)}
+                style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
+              />
             </>
           )}
-          <IconButton
-            iconColor="#111c2d"
-            size={40}
-            icon="help-circle"
-            onPress={() => setShowModal(true)}
-            style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
-          />
         </Appbar.Header>
 
         <View style={styles.container}>
@@ -536,7 +550,7 @@ export default function NutritionPlannerCreate() {
                   onPress={() => setShowPromptModal(true)}
                   style={{ marginLeft: 10, marginBottom: 10 }}
                 >
-                  Prompting Hilfe
+                  Prompting Hinweise
                 </Text>
                 <CustomInputfield
                   placeholder="Was ist dir wichtig?"
@@ -581,6 +595,12 @@ export default function NutritionPlannerCreate() {
             >
               <Dialog.Title style={styles.dialogTitle}>Rezepte bearbeiten</Dialog.Title>
               <Dialog.Content style={styles.dialogContent}>
+                <Text
+                  onPress={() => setShowPromptModal(true)}
+                  style={{ marginLeft: 10, marginBottom: 10 }}
+                >
+                  Prompting Hinweise
+                </Text>
                 <CustomInputfield
                   placeholder="Bearbeitungswunsch"
                   value={editPrompt}

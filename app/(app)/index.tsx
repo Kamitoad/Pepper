@@ -21,22 +21,24 @@ export default function Index() {
     },
     {
       title: 'ToDos',
-      text: 'Klicke auf den Apfel für deinen Essensplan.',
-      images: [require('../../src/assets/help/exp.png')],
+      text: 'Hier kannst du persönliche Aufgaben und Ziele für dich Erstellen und sie managen.',
+      images: [require('../../src/assets/help/todo_overview_dashboardjpg.jpg')],
     },
     {
       title: 'Wochenplaner',
-      text: 'Spiele ein Spiel für Motivation!',
-      images: [require('../../src/assets/help/exp.png')],
+      text: 'Der Wochenplaner erstellt aus deinen Aufgaben - und nach deinen Wünschen - einen personalisierten Wochenplan nur für dich!',
+      images: [
+        require('../../src/assets/help/wochenplan_overview_dashboard.jpg'),
+      ],
     },
     {
       title: 'Ernährungsplan',
-      text: 'Hier gibts',
-      images: [require('../../src/assets/help/exp.png')],
+      text: 'Falls du mal ratlos bist, was du die Woche essen möchtest, hilft dir der Ernährungsplan dabei und erstellt dir automatisch - ebenfalls nach deinen Wünschen - einen Ernährungsplan für 7 Tage.',
+      images: [require('../../src/assets/help/food_overview_dashboard.jpg')],
     },
     {
       title: 'Das Spiel',
-      text: 'Hier',
+      text: 'Hier kannst du deinen Fortschritt messen! Das Erledigen von Aufgaben und Essen der Mahlzeiten gibt dir Währung, die du hier verwenden kannst. Kaufe dir mit deiner Währung neue Möbel und errichte deine Türme nach deinen belieben!',
     },
   ];
 

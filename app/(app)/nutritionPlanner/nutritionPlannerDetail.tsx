@@ -4,13 +4,13 @@ import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import {
   Provider as PaperProvider,
-  Button,
   Card,
   Text,
   List,
   DefaultTheme,
   Snackbar,
-  Appbar, Icon, IconButton,
+  Appbar,
+  Icon,
 } from 'react-native-paper';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { NutritionPlanItem } from '../../../src/models/NutritionPlanItem';
@@ -20,10 +20,8 @@ import {
 } from '../../../src/services/nutritionPlanner/shoppingList';
 import DuplicateConfirmDialog from '../../../src/components/NutritionPlanner/DuplicateConfirmDialog';
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
-import ContextBarButton from '../../../src/components/ContextBarButton';
 import BackButton from '../../../src/components/Navigation/BackButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
-import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
 
 const theme = {
   ...DefaultTheme,
@@ -41,27 +39,6 @@ export default function NutritionPlannerDetail() {
   const rawItem = params.item!;
   const [visible, setVisible] = useState(false);
   const [dupDialogVisible, setDupDialogVisible] = useState(false);
-  const [showModal, setShowModal] = useState(false);
-
-  const helpPages: InfoModalPage[] = [
-    {
-      title: 'Dashboard',
-      text: 'Willkommen bei deiner Übersicht!',
-      images: [require('../../../src/assets/help/exp.png')],
-    },
-    {
-      title: 'Dashboard',
-      text: 'Klicke auf den Apfel für deinen Essensplan.',
-      images: [
-        require('../../../src/assets/help/exp.png'),
-        require('../../../src/assets/help/exp.png'),
-      ],
-    },
-    {
-      title: 'Dashboard',
-      text: 'Spiele ein Spiel für Motivation!',
-    },
-  ];
 
   let item: NutritionPlanItem;
   try {
@@ -142,20 +119,8 @@ export default function NutritionPlannerDetail() {
             {' '}
             {item.category !== 'Other' ? item.category + ' -' : ''} Gericht{' '}
           </Text>
-          <IconButton
-            iconColor="#111c2d"
-            size={40}
-            icon="help-circle"
-            onPress={() => setShowModal(true)}
-            style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
-          />
         </Appbar.Header>
         <View style={styles.container}>
-          <InfoModal
-            visible={showModal}
-            onClose={() => setShowModal(false)}
-            pages={helpPages}
-          />
           <ScrollView contentContainerStyle={styles.scrollContent}>
             <Card style={styles.card}>
               <Card.Content>

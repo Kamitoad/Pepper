@@ -139,13 +139,9 @@ const styles = StyleSheet.create({
   },
   image: {
     width: Dimensions.get('window').width * 0.7,
-    height: 160,
+    height: 260,
     resizeMode: 'contain',
     marginBottom: 10,
-    borderStyle: 'solid',
-    borderColor: '#111c2d',
-    borderRadius: 28,
-    borderWidth: 4,
   },
   text: {
     fontSize: 17,

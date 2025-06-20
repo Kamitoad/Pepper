@@ -91,21 +91,46 @@ export default function TodoRead() {
 
   const helpPages: InfoModalPage[] = [
     {
-      title: 'Dashboard',
-      text: 'Willkommen bei deiner Übersicht!',
-      images: [require('../../../src/assets/help/exp.png')],
-    },
-    {
-      title: 'Dashboard',
-      text: 'Klicke auf den Apfel für deinen Essensplan.',
+      title: 'ToDo Übersicht',
+      text: 'Willkommen bei deiner Übersicht! Hier siehst du aufgelistet alle deine anstehenden Aufgaben!',
       images: [
-        require('../../../src/assets/help/exp.png'),
-        require('../../../src/assets/help/exp.png'),
+        require('../../../src/assets/help/todo_overview_dashboardjpg.jpg'),
       ],
     },
     {
-      title: 'Dashboard',
-      text: 'Spiele ein Spiel für Motivation!',
+      title: 'Aufgaben',
+      text: 'Beider jeder Aufgabe sieht man direkt alle wichtigen Eigenschaften, die bei der Erstellung eingestellt worden sind.',
+      images: [require('../../../src/assets/help/todo_details.jpg')],
+    },
+    {
+      title: 'Erstellen',
+      text: 'Das Erstellen einer Aufgabe geht übrigens über diesen Button!',
+      images: [require('../../../src/assets/help/add_todo.jpg')],
+    },
+    {
+      title: 'Erstellen',
+      text: 'Die Erstellung braucht ein paar Infos zur Aufgabe! "Von Ki Planen lassen" bedeutet, dass diese Aufgabe für den Wochenplan benutzt werden soll.',
+      images: [require('../../../src/assets/help/ki_planung.jpg')],
+    },
+    {
+      title: 'Sortierung',
+      text: 'Sortieren geht entweder anhand der Priorität der Aufgabe oder nach der Fälligkeitkeit. Je nachdem was du präferierst.',
+      images: [require('../../../src/assets/help/sorting_search.jpg')],
+    },
+    {
+      title: 'Suche',
+      text: 'In der Suchleiste kannst du nach bestimmten Wörtern suchen, die in dem Titel oder in der Beschreibung enthalten sind.',
+      images: [require('../../../src/assets/help/sorting_search.jpg')],
+    },
+    {
+      title: 'Bearbeiten',
+      text: 'Wenn du etwas an einer Aufgabe ändern möchtest - kein Problem! Halte die Aufgabe einfach gedrückt und drücke den bearbeiten Button!',
+      images: [require('../../../src/assets/help/todo_edit.jpg')],
+    },
+    {
+      title: 'Was sind Habits?',
+      text: 'Wenn du dir neue Gewohnheiten aneignen möchtest, hilft dir das Erstellen von Habits dabei, am Ball zu bleiben!',
+      images: [require('../../../src/assets/help/habits_overview.jpg')],
     },
   ];
 
