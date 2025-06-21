@@ -363,6 +363,7 @@ export default function CalendarPage() {
                 selectedCount={selectedIds.size}
                 selectedIds={Array.from(selectedIds)}
                 onCancel={handleExitSelection}
+                weekplanner={true}
               />
             </View>
           ) : (
