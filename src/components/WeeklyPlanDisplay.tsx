@@ -10,14 +10,28 @@ export type DayPlan = {
   todoId?: number;
 };
 
-type Props = { plan: Record<string, DayPlan[]> };
-
+type Props = {
+  plan: Record<string, DayPlan[]>;
+  // multi-select props
+  selectionMode?: boolean;
+  selectedIds?: number[];
+  onLongSelect?: (id: number) => void;
+  onToggleSelect?: (id: number) => void;
+  onExitEditMode?: () => void;
+};
 const parseGermanDate = (d: string) => {
   const [day, month, year] = d.split('.').map(Number);
   return new Date(year, month - 1, day);
 };
 
-export default function WeeklyPlanDisplay({ plan }: Props) {
+export default function WeeklyPlanDisplay({
+  plan,
+  selectionMode = false,
+  selectedIds = [],
+  onLongSelect,
+  onToggleSelect,
+  onExitEditMode,
+}: Props) {
   /**
    * Sort keys once so the render order is deterministic.
    */
@@ -27,8 +41,8 @@ export default function WeeklyPlanDisplay({ plan }: Props) {
 
   return (
     <View style={styles.container}>
+      {selectionMode && <View style={{ marginTop: 70 }}></View>}
       <Text style={styles.header}>Geplanter Wochenplan (KI)</Text>
-
       {sortedDates.map(dateKey => {
         const dateObj = parseGermanDate(dateKey);
         const weekday = dateObj.toLocaleDateString('de-DE', {
@@ -50,7 +64,20 @@ export default function WeeklyPlanDisplay({ plan }: Props) {
 
               {orderedEvents.length > 0 ? (
                 orderedEvents.map((event, idx) => (
-                  <PlanCard key={idx} event={event} />
+                  <PlanCard
+                    key={idx}
+                    event={event}
+                    selectionMode={selectionMode}
+                    isSelected={
+                      event.todoId != null && selectedIds.includes(event.todoId)
+                    }
+                    onLongPress={() =>
+                      event.todoId != null && onLongSelect?.(event.todoId)
+                    }
+                    onPress={() =>
+                      event.todoId != null && onToggleSelect?.(event.todoId)
+                    }
+                  />
                 ))
               ) : (
                 <Text style={styles.noItems}>Keine geplanten Einträge</Text>
@@ -63,7 +90,21 @@ export default function WeeklyPlanDisplay({ plan }: Props) {
   );
 }
 
-function PlanCard({ event }: { event: DayPlan }) {
+type PlanCardProps = {
+  event: DayPlan;
+  selectionMode?: boolean;
+  isSelected?: boolean;
+  onLongPress?: () => void;
+  onPress?: () => void;
+};
+
+function PlanCard({
+  event,
+  selectionMode = false,
+  isSelected = false,
+  onLongPress,
+  onPress,
+}: PlanCardProps) {
   let iconName: string;
   let cardBackground: string;
 
@@ -89,8 +130,14 @@ function PlanCard({ event }: { event: DayPlan }) {
 
   return (
     <TouchableOpacity
-      style={[styles.cardBase, { backgroundColor: cardBackground }]}
+      style={[
+        styles.cardBase,
+        { backgroundColor: cardBackground },
+        selectionMode && isSelected && styles.cardSelected,
+      ]}
       activeOpacity={0.7}
+      onLongPress={onLongPress}
+      onPress={selectionMode ? onPress : undefined}
     >
       <View style={styles.iconWrapper}>
         <Icon source={iconName} size={28} color={COLORS.accent} />
@@ -204,5 +251,24 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.secondary,
     marginLeft: 4,
+  },
+  // highlight selected card
+  cardSelected: {
+    borderColor: COLORS.accent,
+    borderWidth: 4,
+  },
+  selectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    marginBottom: 16,
+  },
+  selectionText: {
+    flex: 1,
+    fontSize: 18,
+    fontWeight: '600',
+    color: COLORS.primary,
+    textAlign: 'center',
   },
 });
