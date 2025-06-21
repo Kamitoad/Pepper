@@ -171,7 +171,6 @@ export default function CalendarPage() {
 
   // confirm edit: move event to new date/time and persist
   async function confirmEditEntry(newDate: Date): Promise<void> {
-
     if (!entryToEdit || !weeklyPlan) return;
     const { day: oldDay, event, originalIndex } = entryToEdit;
     const targetDate = newDate;
