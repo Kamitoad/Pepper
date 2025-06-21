@@ -1,5 +1,5 @@
 // app/calendar.tsx
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -33,6 +33,7 @@ import {
   saveWeeklyPlan,
   editWeeklyPlan,
   saveThreadId,
+  DayPlan,
 } from '../../../src/services/weekplanner';
 import type { unifiedEvent } from '../../../src/models/unifiedEvent';
 
@@ -55,8 +56,10 @@ export default function CalendarPage() {
 
   // authentication & plan state
   const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [weeklyPlan, setWeeklyPlan] = useState<any | null>(null);
-
+  const [weeklyPlan, setWeeklyPlan] = useState<Record<
+    string,
+    DayPlan[]
+  > | null>(null);
   // editing & selection state
   const [editMode, setEditMode] = useState<boolean>(false);
   const [selectionMode, setSelectionMode] = useState<boolean>(false);
@@ -73,6 +76,25 @@ export default function CalendarPage() {
   const [eventsByCalendar, setEventsByCalendar] = useState<
     Record<string, any[]>
   >({});
+
+  const planWithIds = useMemo(() => {
+    if (!weeklyPlan) return null;
+    let counter = 0;
+    const result: Record<string, any[]> = {};
+
+    // assert that each value is an array
+    for (const [day, events] of Object.entries(weeklyPlan) as [
+      string,
+      any[],
+    ][]) {
+      result[day] = events.map(ev => ({
+        ...ev,
+        instanceId: counter++,
+      }));
+    }
+
+    return result;
+  }, [weeklyPlan]);
 
   // load token and saved plan on mount
   useEffect(() => {
@@ -391,9 +413,9 @@ export default function CalendarPage() {
               </View>
             ) : (
               <>
-                {weeklyPlan ? (
+                {planWithIds ? (
                   <WeeklyPlanDisplay
-                    plan={weeklyPlan}
+                    plan={planWithIds}
                     selectionMode={selectionMode}
                     selectedIds={Array.from(selectedIds)}
                     onLongSelect={handleLongSelect}

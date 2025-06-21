@@ -11,8 +11,7 @@ export type DayPlan = {
 };
 
 type Props = {
-  plan: Record<string, DayPlan[]>;
-  // multi-select props
+  plan: Record<string, (DayPlan & { instanceId: number })[]>; // multi-select props
   selectionMode?: boolean;
   selectedIds?: number[];
   onLongSelect?: (id: number) => void;
@@ -63,22 +62,37 @@ export default function WeeklyPlanDisplay({
               <Text style={styles.dayHeader}>{prettyDate}</Text>
 
               {orderedEvents.length > 0 ? (
-                orderedEvents.map((event, idx) => (
-                  <PlanCard
-                    key={idx}
-                    event={event}
-                    selectionMode={selectionMode}
-                    isSelected={
-                      event.todoId != null && selectedIds.includes(event.todoId)
-                    }
-                    onLongPress={() =>
-                      event.todoId != null && onLongSelect?.(event.todoId)
-                    }
-                    onPress={() =>
-                      event.todoId != null && onToggleSelect?.(event.todoId)
-                    }
-                  />
-                ))
+                orderedEvents.map(event => {
+                  const isSelectable = event.type !== 'google';
+                  return (
+                    <View
+                      key={event.instanceId}
+                      style={
+                        selectionMode && !isSelectable
+                          ? styles.disabledCard
+                          : undefined
+                      }
+                    >
+                      <PlanCard
+                        event={event}
+                        selectionMode={selectionMode}
+                        isSelected={
+                          isSelectable && selectedIds.includes(event.instanceId)
+                        }
+                        onLongPress={
+                          isSelectable
+                            ? () => onLongSelect?.(event.instanceId)
+                            : undefined
+                        }
+                        onPress={
+                          isSelectable
+                            ? () => onToggleSelect?.(event.instanceId)
+                            : undefined
+                        }
+                      />
+                    </View>
+                  );
+                })
               ) : (
                 <Text style={styles.noItems}>Keine geplanten Einträge</Text>
               )}
@@ -91,7 +105,7 @@ export default function WeeklyPlanDisplay({
 }
 
 type PlanCardProps = {
-  event: DayPlan;
+  event: DayPlan & { instanceId: number };
   selectionMode?: boolean;
   isSelected?: boolean;
   onLongPress?: () => void;
@@ -137,7 +151,7 @@ function PlanCard({
       ]}
       activeOpacity={0.7}
       onLongPress={onLongPress}
-      onPress={selectionMode ? onPress : undefined}
+      onPress={onPress}
     >
       <View style={styles.iconWrapper}>
         <Icon source={iconName} size={28} color={COLORS.accent} />
@@ -270,5 +284,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: COLORS.primary,
     textAlign: 'center',
+  },
+  disabledCard: {
+    opacity: 0.5,
   },
 });
