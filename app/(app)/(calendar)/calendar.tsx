@@ -47,6 +47,10 @@ import {
 import ContextBarMultiSelect from '../../../src/components/ContextBarMultiSelect';
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import LoadingScreen from '../../../src/components/LoadingScreen';
+import {
+  deleteEntriesFromPlan,
+  moveEntryInPlan,
+} from '../../../src/services/weekplannerUtils';
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -170,38 +174,11 @@ export default function CalendarPage() {
   );
 
   // confirm edit: move event to new date/time and persist
+
   async function confirmEditEntry(newDate: Date): Promise<void> {
     if (!entryToEdit || !weeklyPlan) return;
-    const { day: oldDay, event, originalIndex } = entryToEdit;
-    const targetDate = newDate;
-    // 1. remove the event at originalIndex
-    const oldList = [...weeklyPlan[oldDay]];
-    oldList.splice(originalIndex, 1);
-
-    // 2. build updatedPlan
-    const updatedPlan: Record<string, DayPlan[]> = { ...weeklyPlan };
-    if (oldList.length) {
-      updatedPlan[oldDay] = oldList;
-    } else {
-      delete updatedPlan[oldDay];
-    }
-
-    // 3. compute newDayKey
-    const dd = String(targetDate.getDate()).padStart(2, '0');
-    const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
-    const yyyy = targetDate.getFullYear();
-
-    const newDayKey = `${dd}.${mm}.${yyyy}`;
-
-    // 4. insert updated event
-    const movedEvent: DayPlan = {
-      ...event,
-      start: targetDate.toISOString(),
-    };
-    updatedPlan[newDayKey] = [...(updatedPlan[newDayKey] ?? []), movedEvent];
-
-    // 5. persist & refresh UI
-    await saveWeeklyPlan(updatedPlan);
+    // move the entry within the plan and persist
+    const updatedPlan = await moveEntryInPlan(entryToEdit, newDate, weeklyPlan);
     setWeeklyPlan(updatedPlan);
     handleExitSelection();
     setEditEntryModalVisible(false);
@@ -210,21 +187,10 @@ export default function CalendarPage() {
   async function handleDeleteFromPlan(): Promise<void> {
     if (!planWithIds) return;
     const idsToDelete = Array.from(selectedIds);
-    // build a new plan without the deleted instanceIds
-    const newPlan: Record<string, DayPlan[]> = {};
-    Object.entries(planWithIds).forEach(([day, events]) => {
-      const kept = events
-        .filter(ev => !idsToDelete.includes(ev.instanceId))
-        .map(({ instanceId, ...keep }) => keep);
-      if (kept.length) {
-        newPlan[day] = kept;
-      }
-    });
-    // save updated plan to Supabase
+    // remove selected entries and persist
+    const newPlan = deleteEntriesFromPlan(planWithIds, idsToDelete);
     await saveWeeklyPlan(newPlan);
-    // update UI
     setWeeklyPlan(newPlan);
-    // clear selection/edit modes
     handleExitSelection();
   }
 
