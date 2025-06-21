@@ -75,7 +75,24 @@ export default function ContextBarMultiSelect({
       <ContextBarButton
         onPress={() => {
           if (weekplanner) {
-            console.log(weekplanner);
+            Alert.alert(
+              'Löschen bestätigen',
+              'Möchtest du die ausgewählten Todos wirklich löschen?',
+              [
+                {
+                  text: 'Abbrechen',
+                  style: 'cancel',
+                },
+                {
+                  text: 'Löschen',
+                  style: 'destructive',
+                  onPress: async () => {
+                    onDelete?.();
+                  },
+                },
+              ],
+              { cancelable: true },
+            );
           } else {
             Alert.alert(
               'Löschen bestätigen',

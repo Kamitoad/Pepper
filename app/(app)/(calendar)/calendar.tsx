@@ -139,6 +139,27 @@ export default function CalendarPage() {
     }, [selectionMode, editMode]),
   );
 
+  async function handleDeleteFromPlan(): Promise<void> {
+    if (!planWithIds) return;
+    const idsToDelete = Array.from(selectedIds);
+    // build a new plan without the deleted instanceIds
+    const newPlan: Record<string, DayPlan[]> = {};
+    Object.entries(planWithIds).forEach(([day, events]) => {
+      const kept = events
+        .filter(ev => !idsToDelete.includes(ev.instanceId))
+        .map(({ instanceId, ...keep }) => keep);
+      if (kept.length) {
+        newPlan[day] = kept;
+      }
+    });
+    // save updated plan to Supabase
+    await saveWeeklyPlan(newPlan);
+    // update UI
+    setWeeklyPlan(newPlan);
+    // clear selection/edit modes
+    handleExitSelection();
+  }
+
   // start multi-select on long press
   const handleLongSelect = useCallback((id: number) => {
     setSelectionMode(true);
@@ -363,6 +384,7 @@ export default function CalendarPage() {
                 selectedCount={selectedIds.size}
                 selectedIds={Array.from(selectedIds)}
                 onCancel={handleExitSelection}
+                onDelete={handleDeleteFromPlan}
                 weekplanner={true}
               />
             </View>
