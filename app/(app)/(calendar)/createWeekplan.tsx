@@ -208,7 +208,7 @@ export default function CreateWeekplanPage() {
         size={40}
         icon="help-circle"
         onPress={() => setShowModal(true)}
-        style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
+        style={{ position: 'absolute', top: 5, right: 5, zIndex: 999 }}
       />
       <InfoModal
         visible={showModal}
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   header: {
-    fontSize: 32,
+    fontSize: 27,
     fontWeight: 'bold',
     textAlign: 'center',
     color: '#111c2d',

@@ -509,5 +509,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: Platform.OS === 'ios' ? 50 : 20,
   },
-  headerIcons: { flexDirection: 'row', marginLeft: 250 },
+  headerIcons: { flexDirection: 'row', marginLeft: 230 },
 });

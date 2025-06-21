@@ -149,7 +149,7 @@ export default function ShoppingListsPage() {
             contentContainerStyle={{ paddingHorizontal: margin }}
             renderItem={({ item }) => (
               <View
-                style={{ width: cardWidth, marginBottom: 10, marginRight: 50 }}
+                style={{ width: cardWidth, marginBottom: 10 }}
               >
                 <ShoppingListCard
                   listId={item.id}

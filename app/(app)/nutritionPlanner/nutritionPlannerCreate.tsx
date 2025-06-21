@@ -498,8 +498,8 @@ export default function NutritionPlannerCreate() {
                 onPress={() => setShowModal(true)}
                 style={{
                   position: 'absolute',
-                  top: 10,
-                  right: 10,
+                  top: 5,
+                  right: 5,
                   zIndex: 999,
                 }}
               />
@@ -710,7 +710,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     fontFamily: 'serif',
     fontWeight: 'bold',
-    fontSize: 30,
+    fontSize: 27,
     lineHeight: 36,
     marginTop: 28,
     marginLeft: 10,
