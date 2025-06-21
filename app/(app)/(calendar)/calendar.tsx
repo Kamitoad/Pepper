@@ -21,6 +21,7 @@ import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import WeeklyPlanDisplay from '../../../src/components/WeeklyPlanDisplay';
 import { IconButton, Button, Icon } from 'react-native-paper';
+import EditEntryModal from '../../../src/components/EditEntryModal';
 
 import {
   getFurthestDueDate,
@@ -138,6 +139,74 @@ export default function CalendarPage() {
       return () => sub.remove();
     }, [selectionMode, editMode]),
   );
+
+  // state for entry editing modal
+  const [editEntryModalVisible, setEditEntryModalVisible] =
+    useState<boolean>(false);
+  const [entryToEdit, setEntryToEdit] = useState<{
+    day: string;
+    event: DayPlan;
+    originalIndex: number;
+  } | null>(null);
+  const [editedDate, setEditedDate] = useState<Date>(new Date());
+
+  // open the edit modal when pencil is pressed
+  const handleEditEntry = useCallback(
+    (id: number) => {
+      if (!planWithIds || !weeklyPlan) return;
+      for (const [day, events] of Object.entries(planWithIds)) {
+        const idx = events.findIndex(e => e.instanceId === id);
+        if (idx !== -1) {
+          // strip off instanceId before editing
+          const { instanceId, ...plainEvent } = events[idx];
+          setEntryToEdit({ day, event: plainEvent, originalIndex: idx });
+          setEditedDate(new Date(plainEvent.start));
+          setEditEntryModalVisible(true);
+          break;
+        }
+      }
+    },
+    [planWithIds, weeklyPlan],
+  );
+
+  // confirm edit: move event to new date/time and persist
+  async function confirmEditEntry(newDate: Date): Promise<void> {
+
+    if (!entryToEdit || !weeklyPlan) return;
+    const { day: oldDay, event, originalIndex } = entryToEdit;
+    const targetDate = newDate;
+    // 1. remove the event at originalIndex
+    const oldList = [...weeklyPlan[oldDay]];
+    oldList.splice(originalIndex, 1);
+
+    // 2. build updatedPlan
+    const updatedPlan: Record<string, DayPlan[]> = { ...weeklyPlan };
+    if (oldList.length) {
+      updatedPlan[oldDay] = oldList;
+    } else {
+      delete updatedPlan[oldDay];
+    }
+
+    // 3. compute newDayKey
+    const dd = String(targetDate.getDate()).padStart(2, '0');
+    const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+    const yyyy = targetDate.getFullYear();
+
+    const newDayKey = `${dd}.${mm}.${yyyy}`;
+
+    // 4. insert updated event
+    const movedEvent: DayPlan = {
+      ...event,
+      start: targetDate.toISOString(),
+    };
+    updatedPlan[newDayKey] = [...(updatedPlan[newDayKey] ?? []), movedEvent];
+
+    // 5. persist & refresh UI
+    await saveWeeklyPlan(updatedPlan);
+    setWeeklyPlan(updatedPlan);
+    handleExitSelection();
+    setEditEntryModalVisible(false);
+  }
 
   async function handleDeleteFromPlan(): Promise<void> {
     if (!planWithIds) return;
@@ -370,6 +439,12 @@ export default function CalendarPage() {
 
   return (
     <>
+      <EditEntryModal
+        visible={editEntryModalVisible}
+        initialDate={editedDate}
+        onSave={confirmEditEntry}
+        onCancel={() => setEditEntryModalVisible(false)}
+      />
       {loading ? (
         <CustomImageBackground imageUrl="bgLong">
           <LoadingScreen />
@@ -385,6 +460,7 @@ export default function CalendarPage() {
                 selectedIds={Array.from(selectedIds)}
                 onCancel={handleExitSelection}
                 onDelete={handleDeleteFromPlan}
+                onEdit={handleEditEntry}
                 weekplanner={true}
               />
             </View>

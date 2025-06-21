@@ -19,12 +19,14 @@ interface Props {
   onCancel?: () => void;
   style?: ViewStyle;
   weekplanner?: boolean;
+  onEdit?: (id: number) => void;
 }
 
 export default function ContextBarMultiSelect({
   selectedCount,
   selectedIds,
   onDelete = () => {},
+  onEdit,
   onCancel,
   visible,
   style,
@@ -60,7 +62,7 @@ export default function ContextBarMultiSelect({
         <ContextBarButton
           onPress={() => {
             if (weekplanner) {
-              console.log(weekplanner);
+              onEdit?.(selectedIds[0]);
             } else {
               router.push({
                 pathname: './todoForm',
