@@ -373,11 +373,14 @@ export default function CalendarPage() {
     await refreshAccessToken();
     setError(null);
 
+    const existingPlan = await getWeeklyPlan();
     try {
       setLoading(true);
-      const result = await editWeeklyPlan(prompt || '');
+      // ask the AI to revise based on the user's editPrompt
+      const result = await editWeeklyPlan(editPrompt, existingPlan);
       setLoading(false);
-      setWeeklyPlan(result);
+      // put the returned plan into editResult so it can be shown and confirmed
+      setEditResult(result);
     } catch (e: any) {
       console.error('Edit error:', e);
       setError(e.message);

@@ -178,7 +178,10 @@ function scheduleArrayToPlan(schedule: any[]): WeeklyPlan {
   return plan;
 }
 
-export async function editWeeklyPlan(editPrompt: string): Promise<WeeklyPlan> {
+export async function editWeeklyPlan(
+  editPrompt: string,
+  currentPlan,
+): Promise<WeeklyPlan> {
   threadId = await getThreadId();
   console.log('✏️ editWeeklyPlan:', threadId, editPrompt);
 
@@ -190,7 +193,9 @@ export async function editWeeklyPlan(editPrompt: string): Promise<WeeklyPlan> {
         type: 'text',
         text:
           'Bitte passe den Wochenplan an gemäß folgendem Nutzerwunsch. Beachte dabei weiterhin alle vorherigen Prompts vom Nutzer eingegangen sind und vorallem auch auf deine System Inscructions!:\n' +
-          editPrompt,
+          editPrompt +
+          'Dafür bekommst du hier den momentanenn, aktuellen Wochenplan des Nutzers, von dem du bitte die änderungen aus umsetzt.' +
+          currentPlan,
       },
     ],
   });
