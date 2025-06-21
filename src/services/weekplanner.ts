@@ -76,7 +76,7 @@ export async function generateWeeklyPlan(
 
   console.log(thread.id);
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = new Date().toISOString();
 
   await openai.beta.threads.messages.create(thread.id, {
     role: 'user',
