@@ -1,4 +1,3 @@
-// app/datenschutzCheck.tsx
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text, Checkbox, Appbar } from 'react-native-paper';
