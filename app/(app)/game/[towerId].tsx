@@ -17,6 +17,7 @@ import Animated from 'react-native-reanimated';
 import { FAB } from 'react-native-paper';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useFloorOps } from '../../../src/hooks/useFloorOps';
+import BuyMenuModal from '../../../src/components/game/BuyMenuModal';
 
 import { useAuth } from '../../../src/services/Auth';
 import { useTowerData } from '../../../src/hooks/useTowerData';
@@ -36,6 +37,7 @@ import {
   FLOOR_HEIGHT,
   GROUND_HEIGHT,
 } from '../../../src/styles/gameStyles';
+import WallpaperPicker from "../../../src/components/game/WallpaperPicker";
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 const OFFICE_BG = require('../../../src/assets/backgrounds/OfficeBackground.jpg');
@@ -49,6 +51,7 @@ export default function TowerScreen() {
   }>();
   const { session } = useAuth();
   const userId = session?.user.id; // current authenticated user ID
+
 
   // Fetch tower data, floors, and provide a refetch function
   const {
@@ -80,6 +83,9 @@ export default function TowerScreen() {
     error: invError,
     refetch: refetchInventory,
   } = useInventory(userId, allowedType);
+
+
+
 
   // Hooks for placing, moving, and removing furniture
   const {
@@ -194,6 +200,14 @@ export default function TowerScreen() {
     });
   }, [towerLayout]);
 
+  const [nextLevel, setNextLevel]       = useState<number>(0);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [buyModalVisible, setBuyModalVisible] = useState(false);
+
+
+
+
+
   // Show loading spinner or errors for initial data fetch
   if (towerLoading || invLoading) {
     return (
@@ -231,6 +245,25 @@ export default function TowerScreen() {
     imageStyle={{resizeMode: 'cover'}}>
 
       <View style={[styles.overlay, buildMode && styles.buildBorder]}>
+        <BuyMenuModal
+            visible={buyModalVisible}
+            towerType={tower?.type!}
+            currencyId={Number(currencyId)}
+            onClose={() => setBuyModalVisible(false)}
+        />
+        <WallpaperPicker
+                 visible={modalVisible}
+                towerType={tower?.type!}
+                onCancel={() => setModalVisible(false)}
+                onSelect={async wallKey => {
+                  try {
+                       setModalVisible(false);
+                       await addFloor(nextLevel, wallKey);
+                     } catch (e) {
+                       alert((e as Error).message);
+                     }
+                 }}
+               />
       <View style={styles.topRow}>
         <CurrencyDisplay currencyId={Number(currencyId)}></CurrencyDisplay>
       </View>
@@ -257,11 +290,9 @@ export default function TowerScreen() {
             onPress={async () => {
               try {
                 // determine next level number
-                const topLevel = floors[floors.length - 1]?.level ?? 0;
-                await addFloor(topLevel + 1);
-                // scroll to top to show new floor
-                // @ts-ignore
-                towerRef.current?.scrollTo({ y: 0, animated: true });
+                const top = floors[floors.length - 1]?.level ?? 0;
+                setNextLevel(top + 1);
+                setModalVisible(true);
               } catch (e: any) {
                 alert(e.message);
               }
@@ -324,16 +355,14 @@ export default function TowerScreen() {
       />
 
       {/* Button to open buy menu */}
-      <FAB
-        icon="plus"
-        style={styles.addFab}
-        onPress={() =>
-          router.push({
-            pathname: '/game/buyMenu',
-            params: { tower: JSON.stringify(tower) },
-          })
-        }
-      />
+        <FAB
+            icon="plus"
+            style={styles.addFab}
+                 onPress={() => {
+                   // ersetze Navigation durch Modal-Öffnen
+                       setBuyModalVisible(true);
+                 }}
+        />
 
       {/* Build menu (inventory) */}
       {buildMode && (

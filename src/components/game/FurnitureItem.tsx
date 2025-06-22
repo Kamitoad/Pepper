@@ -27,11 +27,6 @@ export function FurnitureItem({
 
   // pull the image out of your map
   const source = PlacedAssetMap[item.furniture_templates.asset_key];
-  console.log(
-      'FurnitureItem:',
-      'key=', item.furniture_templates.asset_key,
-      'mapKeys=', Object.keys(PlacedAssetMap)
-  );
 
 
   return (
