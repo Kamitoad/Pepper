@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   StyleSheet,
   ScrollView,
+    ImageBackground
 } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { FAB } from 'react-native-paper';
@@ -37,6 +38,8 @@ import {
 } from '../../../src/styles/gameStyles';
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
+const OFFICE_BG = require('../../../src/assets/backgrounds/OfficeBackground.jpg');
+const RESTAURANT_BG = require('../../../src/assets/backgrounds/RestaurantBackground.jpg');
 
 export default function TowerScreen() {
   const router = useRouter();
@@ -200,6 +203,9 @@ export default function TowerScreen() {
       </View>
     );
   }
+  const bgSource = tower?.type === 'todoTower' ? OFFICE_BG : RESTAURANT_BG;
+
+
   if (towerError || !tower) {
     return (
       <View style={gameStyles.center}>
@@ -219,10 +225,14 @@ export default function TowerScreen() {
   // @ts-ignore
   // @ts-ignore
   return (
-    <View style={[gameStyles.container, buildMode && styles.buildBorder]}>
-      {/* Top bar showing current currency */}
+    <ImageBackground
+    source={bgSource}
+    style={styles.background}
+    imageStyle={{resizeMode: 'cover'}}>
+
+      <View style={[styles.overlay, buildMode && styles.buildBorder]}>
       <View style={styles.topRow}>
-        <CurrencyDisplay currencyId={Number(currencyId)} />
+        <CurrencyDisplay currencyId={Number(currencyId)}></CurrencyDisplay>
       </View>
 
       {/* Scrollable tower area */}
@@ -349,10 +359,19 @@ export default function TowerScreen() {
         </Animated.View>
       )}
     </View>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+  },
+  background: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+  },
   topRow: {
     width: '100%',
     flexDirection: 'row',

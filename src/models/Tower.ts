@@ -26,7 +26,7 @@ export type FurnitureTemplate = {
   type: 'todoFloor' | 'nutritionFloor' | 'mentalHealthFloor';
   width: number;
   height: number;
-  asset_url?: string;
+  asset_key: string;
 };
 
 // src/models/Floor.ts
