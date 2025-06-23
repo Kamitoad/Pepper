@@ -35,10 +35,11 @@ export default function EditEntryModal({
     <Modal transparent animationType="slide" visible={visible}>
       <View style={styles.backdrop}>
         <View style={styles.container}>
-          <Text style={styles.title}>Edit Date & Time</Text>
+          <Text style={styles.title}>Edit Datum und Zeit</Text>
           <DatePickerField
             weekplanner={true}
             initialDate={selectedDate}
+            label={'Termin'}
             onChange={d => {
               if (d) setSelectedDate(d);
             }}

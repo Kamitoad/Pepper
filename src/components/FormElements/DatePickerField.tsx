@@ -18,7 +18,7 @@ interface Props {
 }
 
 export default function DatePickerField({
-  label = 'Fälligkeitsdatum',
+  label = 'Fällig',
   initialDate = null,
   onChange,
   weekplanner = false,
