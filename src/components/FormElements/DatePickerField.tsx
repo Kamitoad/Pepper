@@ -56,6 +56,11 @@ export default function DatePickerField({
     setShowTimePicker(false);
   };
 
+  const clearDate = () => {
+    setDate(null);
+    onChange(null);
+  };
+
   // handle selection from date dialog
   const onDateSelected = (_event: any, selected?: Date) => {
     setShowDatePicker(false);
@@ -109,6 +114,11 @@ export default function DatePickerField({
       >
         <Icon source="calendar-month" size={24} />
         <Text style={styles.label}>{displayLabel}</Text>
+        {date && !weekplanner &&  (
+          <TouchableOpacity onPress={clearDate} style={styles.clearIcon}>
+            <Icon source="close" size={20} />
+          </TouchableOpacity>
+        )}
       </TouchableOpacity>
 
       {showDatePicker && (
@@ -151,5 +161,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '500',
     color: '#000',
+  },
+  clearIcon: {
+    position: 'absolute',
+    right: 12,
+    top: '50%',
+    width: 24,
+    height: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10,
   },
 });
