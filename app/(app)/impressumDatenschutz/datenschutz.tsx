@@ -10,21 +10,13 @@ export default function Datenschutz() {
 
   return (
     <CustomImageBackground imageUrl="bgLong">
-      <View style={styles.headerContainer}>
-        <View style={styles.headerRow}>
-          <View style={styles.sideButton}>
-            <BackButton onPress={() => router.back()} />
-          </View>
-          <Text style={styles.screenTitle}>Datenschutzerklärung</Text>
-          <View style={styles.sideButton} />
-        </View>
-      </View>
+      <BackButton onPress={() => router.back()} />
+      <Text style={styles.title}>Datenschutz</Text>
 
       <ScrollView
         style={styles.container}
         contentContainerStyle={styles.contentContainer}
       >
-        {/* 1. Datenschutz auf einen Blick */}
         <Text style={styles.h2}>1. Datenschutz auf einen Blick</Text>
         <Text style={styles.h3}>Allgemeine Hinweise</Text>
         <Text style={styles.paragraph}>
@@ -112,7 +104,6 @@ export default function Datenschutz() {
           der folgenden Datenschutzerklärung.
         </Text>
 
-        {/* 2. Hosting */}
         <Text style={styles.h2}>2. Hosting</Text>
         <Text style={styles.h3}>Externes Hosting</Text>
         <Text style={styles.paragraph}>
@@ -132,7 +123,6 @@ export default function Datenschutz() {
           Bereitstellung unseres Online‑Angebots (Art. 6 Abs. 1 lit. f DSGVO).
         </Text>
 
-        {/* 3. Allgemeine Hinweise und Pflichtinformationen */}
         <Text style={styles.h2}>
           3. Allgemeine Hinweise und Pflichtinformationen
         </Text>
@@ -217,7 +207,6 @@ export default function Datenschutz() {
           • Während der Abwägung beim Widerspruch
         </Text>
 
-        {/* 4. Datenerfassung auf dieser Website */}
         <Text style={styles.h2}>4. Datenerfassung auf dieser Website</Text>
         <Text style={styles.h3}>Cookies</Text>
         <Text style={styles.paragraph}>
@@ -242,6 +231,16 @@ export default function Datenschutz() {
 }
 
 const styles = StyleSheet.create({
+  title: {
+    color: '#111c2d',
+    alignSelf: 'center',
+    fontFamily: 'serif',
+    fontWeight: 'bold',
+    fontSize: 30,
+    lineHeight: 36,
+    marginTop: 28,
+    marginLeft: 10,
+  },
   headerContainer: {
     paddingHorizontal: 16,
     paddingTop: 20,
@@ -252,25 +251,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     height: 60,
   },
-  sideButton: {
-    width: 50,
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  screenTitle: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#111c2d',
-    textAlign: 'center',
-  },
   container: {
+    marginTop: 20,
     flex: 1,
     paddingHorizontal: 32,
   },
   contentContainer: {
-    paddingBottom: 80,
+    backgroundColor: '#f8f9fa',
+    paddingBottom: 20,
     paddingTop: 20,
+    paddingHorizontal: 10,
+    borderRadius: 20,
+    borderWidth: 3,
+    borderColor: '#111c2d',
   },
   h2: {
     fontSize: 22,

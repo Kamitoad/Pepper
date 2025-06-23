@@ -10,31 +10,28 @@ export default function Impressum() {
 
   return (
     <CustomImageBackground imageUrl="bgLong">
-      <View style={styles.headerContainer}>
-        <View style={styles.headerRow}>
-          <View style={styles.sideButton}>
-            <BackButton onPress={() => router.back()} />
-          </View>
-          <Text style={styles.screenTitle}>Impressum</Text>
-          <View style={styles.sideButton} />
-        </View>
-      </View>
+      <BackButton onPress={() => router.back()} />
+      <Text style={styles.title}>Impressum</Text>
 
       <ScrollView
         style={styles.container}
         contentContainerStyle={styles.contentContainer}
       >
         <Text style={styles.paragraph}>
-          {'Pepper\npepper straße\n123456 Pepperstadt'}
+          {'Pepper\n' + 'Pepperstraße 12\n' + '12345 Pepperstadt'}
         </Text>
         <Text style={styles.h3}>Vertreten durch:</Text>
         <Text style={styles.paragraph}>
-          [Vor- und Nachnamen der vertretungsberechtigten Personen]
+          {'Fabian Fimmen\n' +
+            'Nico Hofmann\n' +
+            'Chasan Moustafa\n' +
+            'Leon Sauer'}
         </Text>
 
         <Text style={styles.h2}>Kontakt</Text>
-        <Text style={styles.paragraph}>Telefon: [Telefonnummer]</Text>
-        <Text style={styles.paragraph}>E-Mail: pepper@gmail.com</Text>
+        <Text style={styles.paragraph}>
+          E-Mail: pepperustesterus1@gmail.com
+        </Text>
 
         <Text style={styles.h2}>
           Verbraucherstreitbeilegung/Universalschlichtungsstelle
@@ -53,6 +50,16 @@ export default function Impressum() {
 }
 
 const styles = StyleSheet.create({
+  title: {
+    color: '#111c2d',
+    alignSelf: 'center',
+    fontFamily: 'serif',
+    fontWeight: 'bold',
+    fontSize: 30,
+    lineHeight: 36,
+    marginTop: 28,
+    marginLeft: 10,
+  },
   headerContainer: {
     paddingHorizontal: 16,
     paddingTop: 20,
@@ -76,12 +83,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   container: {
+    marginTop: 20,
     flex: 1,
     paddingHorizontal: 32,
   },
   contentContainer: {
-    paddingBottom: 80,
+    backgroundColor: '#f8f9fa',
+    paddingBottom: 20,
     paddingTop: 20,
+    paddingHorizontal: 10,
+    borderRadius: 20,
+    borderWidth: 3,
+    borderColor: '#111c2d',
   },
   h2: {
     fontSize: 22,
