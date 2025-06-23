@@ -4,9 +4,7 @@ import {
   View,
   Text,
   ScrollView,
-  ActivityIndicator,
   StyleSheet,
-  TouchableOpacity,
   BackHandler,
   Platform,
   Alert,
@@ -20,7 +18,7 @@ import CustomInputfield from '../../../src/components/FormElements/CustomInputfi
 import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import WeeklyPlanDisplay from '../../../src/components/WeeklyPlanDisplay';
-import { IconButton, Button, Icon } from 'react-native-paper';
+import { IconButton } from 'react-native-paper';
 
 import {
   getFurthestDueDate,
@@ -44,6 +42,7 @@ import {
 
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import LoadingScreen from '../../../src/components/LoadingScreen';
+import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -62,6 +61,53 @@ export default function CalendarPage() {
   const [eventsByCalendar, setEventsByCalendar] = useState<
     Record<string, any[]>
   >({});
+  const [showModal, setShowModal] = useState(false);
+  const [showPromptModal, setShowPromptModal] = useState(false);
+
+  const helpPromptPages: InfoModalPage[] = [
+    {
+      title: 'Hinweis!',
+      text: 'Hier wird mit einer KI gearbeiten. Alles was in dieses Feld eingebenen wird, wird direkt an eine KI weitergegeben und verarbeitet.',
+    },
+    {
+      title: 'Tipps zum Prompting',
+      text: 'Achte darauf möglichst konkret und präzise deine Wünsche zu formulieren. Beispiel: \n morgens arbeiten ❌ \n Von 9-15 Uhr ist Arbeitszeit, danach... ✔',
+    },
+    {
+      title: 'Was ändert sich hier?',
+      text: 'Hier kannst du deinen aktuellen Wochenplan anpassen, falls du merkst, dass die Planung noch nicht zufriedenstellend oder passend ist.',
+    },
+  ];
+
+  const helpPages: InfoModalPage[] = [
+    {
+      title: 'Der Wochenplan',
+      text: 'Hier siehst du für eine Woche all deine, zur Planung ausgewählten, Termine und Aufgaben direkt und übersichtlich.',
+      images: [
+        require('../../../src/assets/help/wochenplan_overview_dashboard.jpg'),
+      ],
+    },
+    {
+      title: 'Erstellen',
+      text: 'Durch das drücken des Buttons kannst du einen Wochenplan für die Woche erstellen! Weitere Hinweise findest du dort.',
+      images: [require('../../../src/assets/help/calendar_create_button.jpg')],
+    },
+    {
+      title: 'Bearbeiten',
+      text: 'Das Bearbeiten ermöglicht es dir, kleine Änderungen für die Woche schnell vorzunehmen.',
+      images: [require('../../../src/assets/help/calender_edit_button.jpg')],
+    },
+    {
+      title: 'Löschen',
+      text: 'Durch das drücken des Löschen Button, wird der Wochenplan komplett geleert.',
+      images: [require('../../../src/assets/help/calendar_delete_button.jpg')],
+    },
+    {
+      title: 'Zu Google Hinzufügen',
+      text: 'Durch das drücken des Google Button, wird der Wochenplan in deinen Google Kalender übertragen.',
+      images: [require('../../../src/assets/help/calendar_google_button.jpg')],
+    },
+  ];
 
   // Initial load token + saved plan
   useEffect(() => {
@@ -339,6 +385,23 @@ export default function CalendarPage() {
                 onPress={confirmPush}
               />
             </View>
+            <IconButton
+              iconColor="#111c2d"
+              size={40}
+              icon="help-circle"
+              onPress={() => setShowModal(true)}
+              style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
+            />
+            <InfoModal
+              visible={showPromptModal}
+              onClose={() => setShowPromptModal(false)}
+              pages={helpPromptPages}
+            />
+            <InfoModal
+              visible={showModal}
+              onClose={() => setShowModal(false)}
+              pages={helpPages}
+            />
           </View>
 
           <ScrollView
@@ -349,6 +412,12 @@ export default function CalendarPage() {
               <View style={!editResult && styles.editCenter}>
                 {editResult && <WeeklyPlanDisplay plan={editResult} />}
                 <Text style={styles.editLabel}>Was möchtest du ändern?</Text>
+                <Text
+                  onPress={() => setShowPromptModal(true)}
+                  style={{ marginLeft: 20, marginBottom: 10 }}
+                >
+                  Prompting Hinweise
+                </Text>
                 <CustomInputfield
                   placeholder="Änderungs-Prompt"
                   value={editPrompt}
@@ -440,5 +509,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: Platform.OS === 'ios' ? 50 : 20,
   },
-  headerIcons: { flexDirection: 'row', marginLeft: 'auto' },
+  headerIcons: { flexDirection: 'row', marginLeft: 230 },
 });

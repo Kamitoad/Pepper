@@ -5,10 +5,8 @@ import {
   View,
   Text,
   StyleSheet,
-  ActivityIndicator,
   Animated,
   Pressable,
-  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
@@ -20,6 +18,8 @@ import { supabase } from '../../../src/utils/supabase';
 import type { Task } from '../../../src/models/Task';
 import type { Habit } from '../../../src/models/Habit';
 import LoadingScreen from '../../../src/components/LoadingScreen';
+import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
+import { IconButton } from 'react-native-paper';
 
 interface Item {
   id: number | undefined;
@@ -95,6 +95,36 @@ export default function CreateWeekplanPage() {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [prompt, setPrompt] = useState<string>('');
+  const [showPromptModal, setShowPromptModal] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+
+  const helpPromptPages: InfoModalPage[] = [
+    {
+      title: 'Hinweis!',
+      text: 'Hier wird mit einer KI gearbeiten. Alles was in dieses Feld eingebenen wird, wird direkt an eine KI weitergegeben und verarbeitet.',
+    },
+    {
+      title: 'Tipps zum Prompting',
+      text: 'Achte darauf möglichst konkret und präzise deine Wünsche zu formulieren. Beispiel: \n morgens arbeiten ❌ \n Von 9-15 Uhr ist Arbeitszeit, danach... ✔',
+    },
+    {
+      title: 'Was passiert hier?',
+      text: 'Dein Prompt wird für den Wochenplan wird direkt an die KI weitergeleitet und daraus wird ermittelt, was der beste Wochenplan für dich ist! Dabei werden deine ausgewählten Aufgaben und deine Wünsche im Prompt berücksichtigt.',
+    },
+  ];
+
+  const helpPages: InfoModalPage[] = [
+    {
+      title: 'Das Erstellen',
+      text: 'Für das Erstellen sind 2 Dinge benötigt. Einmal dein Prompt an die KI (Hinweise dazu unter "Prompting Hinweise") und die Aufgaben, die du Planen möchtest.',
+      images: [require('../../../src/assets/help/calendar_create_tasks.jpg')],
+    },
+    {
+      title: 'Aufgaben auswählen',
+      text: 'Du hast hier eine Übersicht von all deinen Aufgaben und Habits. Du kannst hier nochmal entscheiden, welche für die Wochenplanung berücksichtigt werden sollen und welche nicht.',
+      images: [require('../../../src/assets/help/calendar_create_input.jpg')],
+    },
+  ];
 
   useEffect(() => {
     fetchAll();
@@ -172,12 +202,35 @@ export default function CreateWeekplanPage() {
   return (
     <CustomImageBackground imageUrl="bgLong">
       <BackButton />
+      <Text style={styles.header}>Wochenplan erstellen</Text>
+      <IconButton
+        iconColor="#111c2d"
+        size={40}
+        icon="help-circle"
+        onPress={() => setShowModal(true)}
+        style={{ position: 'absolute', top: 5, right: 5, zIndex: 999 }}
+      />
+      <InfoModal
+        visible={showModal}
+        onClose={() => setShowModal(false)}
+        pages={helpPages}
+      />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.container}
       >
-        <Text style={styles.header}>Wochenplan erstellen</Text>
+        <InfoModal
+          visible={showPromptModal}
+          onClose={() => setShowPromptModal(false)}
+          pages={helpPromptPages}
+        />
 
+        <Text
+          onPress={() => setShowPromptModal(true)}
+          style={{ marginLeft: 20, marginBottom: 10 }}
+        >
+          Prompting Hinweise
+        </Text>
         <CustomInputfield
           placeholder="Was ist dir wichtig, für deinen Wochenplan?"
           style={styles.input}
@@ -228,11 +281,11 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   header: {
-    fontSize: 32,
+    fontSize: 27,
     fontWeight: 'bold',
     textAlign: 'center',
     color: '#111c2d',
-    marginBottom: 24,
+    marginTop: 20,
   },
   input: { minHeight: 100, textAlignVertical: 'top' },
   // base for both
@@ -246,7 +299,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   taskItemBase: { backgroundColor: '#ecdfd8' },
-  habitItem: { backgroundColor: '#d8ecdf' },
+  habitItem: { backgroundColor: '#D4B8A8' },
   taskText: { flex: 1 },
   taskTitle: {
     fontSize: 18,
