@@ -109,7 +109,7 @@ export default function TodoRead() {
     },
     {
       title: 'Erstellen',
-      text: 'Die Erstellung braucht ein paar Infos zur Aufgabe! "Von Ki Planen lassen" bedeutet, dass diese Aufgabe für den Wochenplan benutzt werden soll.',
+      text: 'Bei der Erstellung hinterlegst du ein paar Infos zu deiner Aufgabe! "Von KI Planen lassen" bedeutet, dass diese Aufgabe für deinen persönlichen Wochenplan benutzt werden soll.',
       images: [require('../../../src/assets/help/ki_planung.jpg')],
     },
     {

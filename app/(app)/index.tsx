@@ -17,7 +17,7 @@ export default function Index() {
   const helpPages: InfoModalPage[] = [
     {
       title: 'Dashboard',
-      text: 'Willkommen auf dem Dashboard! Hier siehst du alle aktuellen Möglichkeiten auf einen Blick. Von hier kannst du alle 4 Funktionien, sowie dein Profil erreichen.',
+      text: 'Willkommen auf dem Dashboard! Hier siehst du alle aktuellen Möglichkeiten auf einen Blick. Von hier kannst du alle 4 Funktionen, sowie dein Profil erreichen.',
     },
     {
       title: 'ToDos',

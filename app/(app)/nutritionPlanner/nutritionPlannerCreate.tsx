@@ -556,7 +556,7 @@ export default function NutritionPlannerCreate() {
                   onPress={() => setShowPromptModal(true)}
                   style={{ marginLeft: 10, marginBottom: 10 }}
                 >
-                  Prompting Hinweise
+                              *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier für mehr Infos.
                 </Text>
                 <CustomInputfield
                   placeholder="Was ist dir wichtig?"
@@ -607,7 +607,7 @@ export default function NutritionPlannerCreate() {
                   onPress={() => setShowPromptModal(true)}
                   style={{ marginLeft: 10, marginBottom: 10 }}
                 >
-                  Prompting Hinweise
+                              *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier für mehr Infos.
                 </Text>
                 <CustomInputfield
                   placeholder="Bearbeitungswunsch"

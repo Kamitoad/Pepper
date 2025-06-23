@@ -116,7 +116,7 @@ export default function CreateWeekplanPage() {
   const helpPages: InfoModalPage[] = [
     {
       title: 'Das Erstellen',
-      text: 'Für das Erstellen sind 2 Dinge benötigt. Einmal dein Prompt an die KI (Hinweise dazu unter "Prompting Hinweise") und die Aufgaben, die du Planen möchtest.',
+      text: 'Für das Erstellen werden 2 Dinge benötigt. Einmal deine Anweisung an die KI (Hinweise dazu unter "*Deine Antwort wird direkt an eine KI weitergegeben...") und die Aufgaben, die du Planen möchtest.',
       images: [require('../../../src/assets/help/calendar_create_tasks.jpg')],
     },
     {
@@ -229,7 +229,7 @@ export default function CreateWeekplanPage() {
           onPress={() => setShowPromptModal(true)}
           style={{ marginLeft: 20, marginBottom: 10 }}
         >
-          Prompting Hinweise
+                      *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier für mehr Infos.
         </Text>
         <CustomInputfield
           placeholder="Was ist dir wichtig, für deinen Wochenplan?"
