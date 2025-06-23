@@ -416,7 +416,8 @@ export default function CalendarPage() {
                   onPress={() => setShowPromptModal(true)}
                   style={{ marginLeft: 20, marginBottom: 10 }}
                 >
-                              *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier für mehr Infos.
+                  *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
+                  hier für mehr Infos.
                 </Text>
                 <CustomInputfield
                   placeholder="Änderungs-Prompt"

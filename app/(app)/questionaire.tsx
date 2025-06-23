@@ -39,7 +39,8 @@ export default function Questionnaire() {
     },
     {
       title: 'Tipps zum Prompting',
-      text: 'Achte darauf möglichst konkret und präzise deine Wünsche zu formulieren. \n\n ' +
+      text:
+        'Achte darauf möglichst konkret und präzise deine Wünsche zu formulieren. \n\n ' +
         'Beispiel: \n ❌ "morgens arbeiten"  \n ✅ "Von 9-15 Uhr ist Arbeitszeit, danach..."',
     },
     {
@@ -228,7 +229,8 @@ export default function Questionnaire() {
             onPress={() => setShowPromptModal(true)}
             style={{ marginLeft: 20, marginBottom: 10 }}
           >
-                        *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier für mehr Infos.
+            *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier für
+            mehr Infos.
           </Text>
           {q.type === 'singleChoice' && q.choices ? (
             q.choices.map(choice => (
