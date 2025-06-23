@@ -47,7 +47,7 @@ export default function DatePickerField({
           hour: '2-digit',
           minute: '2-digit',
         })}`
-      : ': Keins'
+      : ': Kein Datum ausgewählt'
   }`;
 
   // open the date-picker first
