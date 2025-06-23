@@ -109,7 +109,7 @@ export default function ContextBarMultiSelect({
                   style: 'destructive',
                   onPress: async () => {
                     await deleteTodos(selectedIds);
-                    onDelete?.(); // wichtig: damit TodoRead reagieren kann
+                    onDelete?.();
                   },
                 },
               ],

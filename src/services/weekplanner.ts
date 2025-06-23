@@ -194,7 +194,7 @@ export async function editWeeklyPlan(
         text:
           'Bitte passe den Wochenplan an gemäß folgendem Nutzerwunsch. Beachte dabei weiterhin alle vorherigen Prompts vom Nutzer eingegangen sind und vorallem auch auf deine System Inscructions!:\n' +
           editPrompt +
-          'Dafür bekommst du hier den momentanenn, aktuellen Wochenplan des Nutzers, von dem du bitte die änderungen aus umsetzt.' +
+          'Dafür bekommst du hier den momentanen, aktuellen Wochenplan des Nutzers, von dem du die Änderungen aus umsetzt.' +
           currentPlan,
       },
     ],

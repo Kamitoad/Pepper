@@ -1,4 +1,3 @@
-// src/utils/weekplannerUtils.ts
 import { DayPlan } from '../services/weekplanner';
 import { saveWeeklyPlan } from '../services/weekplanner';
 

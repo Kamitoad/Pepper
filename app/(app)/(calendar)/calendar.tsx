@@ -107,7 +107,7 @@ export default function CalendarPage() {
       try {
         await refreshAccessToken();
         const token = await AsyncStorage.getItem('google_access_token');
-        if (!token) throw new Error('Please sign in with Google first.');
+        if (!token) throw new Error(' Bitte erst mit Google einloggen.');
         setAccessToken(token);
         const saved = await getWeeklyPlan();
         setWeeklyPlan(saved);
@@ -226,10 +226,10 @@ export default function CalendarPage() {
   // confirm before pushing to Google Calendar
   function confirmPush() {
     Alert.alert(
-      'Confirm upload',
-      'Upload all tasks/habits for next week to your Google Calendar?',
+      'Hochladen bestätigen',
+      'Willst du alle Tasks/Habits der nächsten Woche in deinen Google Kalendar hochladen?',
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'Abbrechen', style: 'cancel' },
         { text: 'OK', onPress: handlePushToGoogleCalendar },
       ],
     );
@@ -238,10 +238,10 @@ export default function CalendarPage() {
   // confirm before deleting from Google Calendar
   function confirmDelete() {
     Alert.alert(
-      'Confirm delete',
-      'Delete all tasks/habits from Google Calendar?',
+      'Löschen bestätigen',
+      'Willst du alle Tasks/Habits aus deinem Google Kalendar löschen?',
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'Abbrechen', style: 'cancel' },
         { text: 'OK', onPress: handleDeleteFromGoogleCalendar },
       ],
     );
@@ -253,10 +253,10 @@ export default function CalendarPage() {
       setLoading(true);
       await pushPlanToGoogleCalendar();
       setLoading(false);
-      Alert.alert('Success', 'Your items were added to Google Calendar.');
+      Alert.alert('Erfolg', 'Deine Todos wurden in deinen Google Kalendar hochgeladen.');
     } catch (err) {
       console.error('Google Calendar Push Error:', err);
-      Alert.alert('Error', 'Something went wrong. Please try again later.');
+      Alert.alert('Error', 'Ups, etwas ist schiefgelaufen. Versuche es später erneut.');
     }
   }
 
@@ -266,10 +266,10 @@ export default function CalendarPage() {
       setLoading(true);
       await deletePlanFromGoogleCalendar();
       setLoading(false);
-      Alert.alert('Deleted', 'All items removed from Google Calendar.');
+      Alert.alert('Gelöscht', 'All deine Todos wurden aus deinem Google Kalender entfernt');
     } catch (err) {
       console.error('Google Calendar Delete Error:', err);
-      Alert.alert('Error', 'Something went wrong. Please try again later.');
+      Alert.alert('Error', 'Etwas ist schiefgelaufen. Versuche es später erneut');
     }
   }
 
@@ -327,7 +327,7 @@ export default function CalendarPage() {
         .flat()
         .map(ev => ({
           source: 'google',
-          title: ev.summary || '(No title)',
+          title: ev.summary || '(Kein Titel)',
           start: new Date(ev.start.dateTime || ev.start.date),
           end: new Date(ev.end.dateTime || ev.end.date),
           raw: ev,
@@ -489,7 +489,7 @@ export default function CalendarPage() {
                     onToggleSelect={handleToggleSelect}
                   />
                 ) : (
-                  <Text style={styles.infoText}>No weekly plan available.</Text>
+                  <Text style={styles.infoText}>Kein Wochenplan vorhanden.</Text>
                 )}
               </>
             )}
