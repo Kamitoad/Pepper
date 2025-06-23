@@ -16,7 +16,8 @@ import {
   DefaultTheme,
   Appbar,
   Snackbar,
-  Icon, IconButton,
+  Icon,
+  IconButton,
 } from 'react-native-paper';
 import { useRouter } from 'expo-router';
 import {
@@ -598,7 +599,9 @@ export default function NutritionPlannerCreate() {
               onDismiss={closeEditDialog}
               style={styles.dialogCard}
             >
-              <Dialog.Title style={styles.dialogTitle}>Rezepte bearbeiten</Dialog.Title>
+              <Dialog.Title style={styles.dialogTitle}>
+                Rezepte bearbeiten
+              </Dialog.Title>
               <Dialog.Content style={styles.dialogContent}>
                 <Text
                   onPress={() => setShowPromptModal(true)}
