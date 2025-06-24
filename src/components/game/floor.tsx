@@ -1,5 +1,5 @@
 // src/components/game/Floor.tsx
-import React, { memo, useMemo } from 'react';
+import React, {JSX, memo, useMemo } from 'react';
 import {
     Text,
     View,
@@ -9,13 +9,13 @@ import {
     ImageStyle,
     ImageSourcePropType,
 } from 'react-native';
-import GridOverlay from './GridOverlay';
 import { GestureDetector, Gesture } from 'react-native-gesture-handler';
+import { gameStyles } from '../../styles/gameStyles';
+import GridOverlay from './GridOverlay';
+import { FurnitureItem } from './FurnitureItem';
 // @ts-ignore – vorhandenes Modell
 import { PlacedItem } from '../../hooks/useDragAndDrop';
 import { WallAssetMap } from '../../models/WallAssetMap';
-import { gameStyles } from '../../styles/gameStyles';
-import {FurnitureItem} from "./FurnitureItem";
 
 type HoverPos = { cellX: number; cellY: number; valid: boolean };
 
@@ -30,19 +30,20 @@ export type FloorProps = {
     onPlaceGesture: (item: PlacedItem) => Gesture;
 };
 
-export const Floor = memo(function Floor({
-                                             floor,
-                                             width,
-                                             height,
-                                             buildMode = false,
-                                             placedItems = [],
-                                             hoverPos,
-                                             hoverSize,
-                                             onPlaceGesture,
-                                         }: FloorProps) {
-    /* ────── Zell‑Maße ────── */
+const FloorComponent = ({
+                            floor,
+                            width,
+                            height,
+                            buildMode = false,
+                            placedItems = [],
+                            hoverPos,
+                            hoverSize,
+                            onPlaceGesture,
+                        }: FloorProps) => {
     const cols = 10;
     const rows = 10;
+
+    // Zell-Dimensionen einmalig berechnen
     const rawCellW = width / cols;
     const rawCellH = height / rows;
     const cellW = PixelRatio.roundToNearestPixel(rawCellW);
@@ -50,7 +51,7 @@ export const Floor = memo(function Floor({
     const extraX = PixelRatio.roundToNearestPixel((width - cellW * cols) / 2);
     const extraY = PixelRatio.roundToNearestPixel((height - cellH * rows) / 2);
 
-    /* ────── Hover‑Highlights (nur wenige Views) ────── */
+    // Hover-Highlights memoisieren
     const highlights = useMemo(() => {
         if (!buildMode || !hoverPos || !hoverSize) return null;
         const views: JSX.Element[] = [];
@@ -71,14 +72,14 @@ export const Floor = memo(function Floor({
                                 ? 'rgba(255,165,0,0.35)'
                                 : 'rgba(255,0,0,0.35)',
                         }}
-                    />,
+                    />
                 );
             }
         }
         return views;
     }, [buildMode, hoverPos, hoverSize, cellW, cellH, extraX, extraY]);
 
-    /* ────── Wallpaper (nur 1 Image) ────── */
+    // Wallpaper-Quelle
     const wallKey = (floor.wall_key as string) || 'office_standard';
     const wallpaper: ImageSourcePropType = WallAssetMap[wallKey];
 
@@ -86,22 +87,17 @@ export const Floor = memo(function Floor({
         <View
             style={[
                 gameStyles.floor,
-                {
-                    width,
-                    height,
-                    position: 'relative',
-                    overflow: 'hidden',
-                },
+                { width, height, position: 'relative', overflow: 'hidden' },
             ]}
         >
-            {/* Hintergrund – ein einziges wiederholtes Image */}
+            {/** EIN Image statt viele Tiles **/}
             <Image
                 source={wallpaper}
                 style={styles.wallpaper}
                 resizeMode="repeat"
             />
 
-            {/* Gitternetz & Hover */}
+            {/** Gitternetz **/}
             {buildMode && (
                 <View
                     style={{
@@ -120,12 +116,14 @@ export const Floor = memo(function Floor({
                     />
                 </View>
             )}
+
+            {/** Hover-Layer **/}
             {highlights}
 
-            {/* Titel */}
+            {/** Etagen-Titel **/}
             <Text style={gameStyles.floorTitle}>Etage {floor.level}</Text>
 
-            {/* Möbel */}
+            {/** Möbel **/}
             {placedItems.map(pi => {
                 const key = pi.id;
                 const furnitureProps = {
@@ -136,7 +134,6 @@ export const Floor = memo(function Floor({
                 };
                 return buildMode ? (
                     <GestureDetector key={key} gesture={onPlaceGesture(pi)}>
-                        {/* @ts-ignore – vorhandene Komponente */}
                         <FurnitureItem {...furnitureProps} />
                     </GestureDetector>
                 ) : (
@@ -145,12 +142,14 @@ export const Floor = memo(function Floor({
             })}
         </View>
     );
-});
+};
+
+export const Floor = memo(FloorComponent);
 
 const styles = StyleSheet.create({
     wallpaper: {
         ...StyleSheet.absoluteFillObject,
-        width: undefined, // nötig, damit repeat korrekt funktioniert
-        height: undefined,
+        width: undefined,  // nötig für repeat
+        height: undefined, // nötig für repeat
     } as ImageStyle,
 });

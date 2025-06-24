@@ -19,6 +19,7 @@ import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useFloorOps } from '../../../src/hooks/useFloorOps';
 import BuyMenuModal from '../../../src/components/game/BuyMenuModal';
 
+
 import { useAuth } from '../../../src/services/Auth';
 import { useTowerData } from '../../../src/hooks/useTowerData';
 import { useInventory } from '../../../src/hooks/useInventory';
@@ -30,7 +31,6 @@ import { PlacedItem } from '../../../src/models/DragAndDrop';
 import BuildMenu from '../../../src/components/game/BuildMenu';
 import { InventoryItemType } from '../../../src/models/BuildMenu';
 import { Floor } from '../../../src/components/game/floor';
-import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
 import {
   gameStyles,
   TOWER_WIDTH,
@@ -265,9 +265,7 @@ export default function TowerScreen() {
                      }
                  }}
                />
-      <View style={styles.topRow}>
-        <CurrencyDisplay currencyId={Number(currencyId)}></CurrencyDisplay>
-      </View>
+
 
       {/* Scrollable tower area */}
       <AnimatedScrollView

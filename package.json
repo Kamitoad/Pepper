@@ -5,6 +5,7 @@
     "@react-native-community/datetimepicker": "8.3.0",
     "@react-native-google-signin/google-signin": "^13.2.0",
     "@react-native-picker/picker": "2.11.0",
+    "@shopify/flash-list": "^1.8.3",
     "@supabase/supabase-js": "^2.49.4",
     "eslint": "^9.27.0",
     "eslint-config-expo": "~9.2.0",
