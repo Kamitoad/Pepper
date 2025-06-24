@@ -35,11 +35,13 @@ export default function Questionnaire() {
   const helpPromptPages: InfoModalPage[] = [
     {
       title: 'Hinweis!',
-      text: 'Hier wird mit einer KI gearbeiten. Alles was in dieses Feld eingebenen wird, wird direkt an eine KI weitergegeben und verarbeitet.',
+      text: 'Hier wird mit einer KI gearbeitet. Alles was in dieses Feld eingegeben wird, wird direkt an eine KI weitergegeben und verarbeitet.',
     },
     {
       title: 'Tipps zum Prompting',
-      text: 'Achte darauf möglichst konkret und präzise deine Wünsche zu formulieren. Beispiel: \n morgens arbeiten ❌ \n Von 9-15 Uhr ist Arbeitszeit, danach... ✔',
+      text:
+        'Achte darauf möglichst konkret und präzise deine Wünsche zu formulieren. \n\n ' +
+        'Beispiel: \n ❌ "morgens arbeiten"  \n ✅ "Von 9-15 Uhr ist Arbeitszeit, danach..."',
     },
     {
       title: 'Warum wird es benötigt?',
@@ -227,7 +229,8 @@ export default function Questionnaire() {
             onPress={() => setShowPromptModal(true)}
             style={{ marginLeft: 20, marginBottom: 10 }}
           >
-            Prompting Hinweise
+            *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier für
+            mehr Infos.
           </Text>
           {q.type === 'singleChoice' && q.choices ? (
             q.choices.map(choice => (

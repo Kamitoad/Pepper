@@ -416,7 +416,8 @@ export default function CalendarPage() {
                   onPress={() => setShowPromptModal(true)}
                   style={{ marginLeft: 20, marginBottom: 10 }}
                 >
-                  Prompting Hinweise
+                  *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
+                  hier für mehr Infos.
                 </Text>
                 <CustomInputfield
                   placeholder="Änderungs-Prompt"
@@ -509,5 +510,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: Platform.OS === 'ios' ? 50 : 20,
   },
-  headerIcons: { flexDirection: 'row', marginLeft: 230 },
+  headerIcons: { flexDirection: 'row', marginLeft: 170 },
 });
