@@ -299,10 +299,16 @@ export default function CalendarPage() {
       setLoading(true);
       await pushPlanToGoogleCalendar();
       setLoading(false);
-      Alert.alert('Erfolg', 'Deine Todos wurden in deinen Google Kalendar hochgeladen.');
+      Alert.alert(
+        'Erfolg',
+        'Deine Todos wurden in deinen Google Kalendar hochgeladen.',
+      );
     } catch (err) {
       console.error('Google Calendar Push Error:', err);
-      Alert.alert('Error', 'Ups, etwas ist schiefgelaufen. Versuche es später erneut.');
+      Alert.alert(
+        'Error',
+        'Ups, etwas ist schiefgelaufen. Versuche es später erneut.',
+      );
     }
   }
 
@@ -312,10 +318,16 @@ export default function CalendarPage() {
       setLoading(true);
       await deletePlanFromGoogleCalendar();
       setLoading(false);
-      Alert.alert('Gelöscht', 'All deine Todos wurden aus deinem Google Kalender entfernt');
+      Alert.alert(
+        'Gelöscht',
+        'All deine Todos wurden aus deinem Google Kalender entfernt',
+      );
     } catch (err) {
       console.error('Google Calendar Delete Error:', err);
-      Alert.alert('Error', 'Etwas ist schiefgelaufen. Versuche es später erneut');
+      Alert.alert(
+        'Error',
+        'Etwas ist schiefgelaufen. Versuche es später erneut',
+      );
     }
   }
 
@@ -497,23 +509,28 @@ export default function CalendarPage() {
                   onPress={confirmPush}
                 />
               </View>
-            <IconButton
-              iconColor="#111c2d"
-              size={40}
-              icon="help-circle"
-              onPress={() => setShowModal(true)}
-              style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
-            />
-            <InfoModal
-              visible={showPromptModal}
-              onClose={() => setShowPromptModal(false)}
-              pages={helpPromptPages}
-            />
-            <InfoModal
-              visible={showModal}
-              onClose={() => setShowModal(false)}
-              pages={helpPages}
-            />
+              <IconButton
+                iconColor="#111c2d"
+                size={40}
+                icon="help-circle"
+                onPress={() => setShowModal(true)}
+                style={{
+                  position: 'absolute',
+                  top: 10,
+                  right: 10,
+                  zIndex: 999,
+                }}
+              />
+              <InfoModal
+                visible={showPromptModal}
+                onClose={() => setShowPromptModal(false)}
+                pages={helpPromptPages}
+              />
+              <InfoModal
+                visible={showModal}
+                onClose={() => setShowModal(false)}
+                pages={helpPages}
+              />
             </View>
           )}
           <ScrollView
@@ -562,7 +579,9 @@ export default function CalendarPage() {
                     onToggleSelect={handleToggleSelect}
                   />
                 ) : (
-                  <Text style={styles.infoText}>Kein Wochenplan vorhanden.</Text>
+                  <Text style={styles.infoText}>
+                    Kein Wochenplan vorhanden.
+                  </Text>
                 )}
               </>
             )}

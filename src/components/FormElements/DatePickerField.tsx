@@ -103,7 +103,6 @@ export default function DatePickerField({
     onChange(final);
   };
 
-
   return (
     <>
       <TouchableOpacity
@@ -113,7 +112,7 @@ export default function DatePickerField({
       >
         <Icon source="calendar-month" size={24} />
         <Text style={styles.label}>{displayLabel}</Text>
-        {date && !weekplanner &&  (
+        {date && !weekplanner && (
           <TouchableOpacity onPress={clearDate} style={styles.clearIcon}>
             <Icon source="close" size={20} />
           </TouchableOpacity>
