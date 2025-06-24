@@ -62,27 +62,25 @@ export default function DatePickerField({
   };
 
   // handle selection from date dialog
-  const onDateSelected = (_event: any, selected?: Date) => {
+  const onDateSelected = (event: any, selected?: Date) => {
     setShowDatePicker(false);
 
-    if (!selected) return;
+    if (event.type === 'dismissed' || !selected) return;
 
-    // store the picked date, then open time dialog
     setTempDate(selected);
     setShowTimePicker(true);
   };
 
-  // handle selection from time dialog
-  const onTimeSelected = (_event: any, selected?: Date) => {
+  const onTimeSelected = (event: any, selected?: Date) => {
     setShowTimePicker(false);
 
-    if (!selected) return;
+    if (event.type === 'dismissed' || !selected) return;
 
     const final = new Date(tempDate);
     final.setHours(selected.getHours());
     final.setMinutes(selected.getMinutes());
 
-    // validate same-day times
+    // Validate same-day times
     if (
       Platform.OS === 'android' &&
       tempDate.toDateString() === new Date().toDateString()
@@ -114,7 +112,7 @@ export default function DatePickerField({
       >
         <Icon source="calendar-month" size={24} />
         <Text style={styles.label}>{displayLabel}</Text>
-        {date && !weekplanner &&  (
+        {date && !weekplanner && (
           <TouchableOpacity onPress={clearDate} style={styles.clearIcon}>
             <Icon source="close" size={20} />
           </TouchableOpacity>

@@ -227,7 +227,11 @@ export default function CreateWeekplanPage() {
 
         <Text
           onPress={() => setShowPromptModal(true)}
-          style={{ marginLeft: 20, marginBottom: 10 }}
+          style={{
+            marginLeft: 20,
+            marginBottom: 10,
+            textDecorationLine: 'underline',
+          }}
         >
           *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier für
           mehr Infos.
