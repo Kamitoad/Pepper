@@ -72,7 +72,7 @@ export default function Profile() {
   }, []);
 
   useEffect(() => {
-    if (avatarUrl && avatarUrl.startsWith('file://')) {
+    if (avatarUrl?.startsWith('file://')) {
       saveProfile();
     }
   }, [avatarUrl]);
@@ -226,6 +226,7 @@ export default function Profile() {
                   icon={'pen'}
                   iconColor={'black'}
                   onPress={enableEditMode}
+                  testID="edit-button"
                 />
               </View>
             </View>
@@ -234,7 +235,11 @@ export default function Profile() {
             <View style={styles.userDetails}>
               <View style={styles.avatarSection}>
                 {editMode ? (
-                  <TouchableOpacity onPress={pickImage} disabled={loading}>
+                  <TouchableOpacity
+                    onPress={pickImage}
+                    disabled={loading}
+                    testID="pick-image-button"
+                  >
                     <View style={styles.imageContainer}>
                       <Image
                         source={require('../../src/assets/pbPlaceholder.png')}
