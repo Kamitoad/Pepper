@@ -141,8 +141,16 @@ export default function CompleteProfile() {
       });
 
       if (error) {
-        console.error(error);
-        Alert.alert('Error', 'Etwas ist hella schief gelaufen');
+        // handle duplicate username (unique constraint violation)
+        if (error.code === '23505') {
+          Alert.alert(
+            'Error',
+            'Benutzername ist schon vergeben. Bitte wähle einen anderen',
+          );
+        } else {
+          console.error('[saveProfile]', error);
+          Alert.alert('Error', 'Etwas ist hella schief gelaufen');
+        }
       } else {
         router.replace('/questionaire');
       }

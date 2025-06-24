@@ -318,6 +318,18 @@ export default function Profile() {
                 onPress={handleLogout}
               />
             </View>
+            <View style={styles.footerLinks}>
+              <TouchableOpacity
+                onPress={() => router.push('/impressumDatenschutz/datenschutz')}
+              >
+                <Text style={styles.footerLinkText}>Datenschutz</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => router.push('/impressumDatenschutz/impressum')}
+              >
+                <Text style={styles.footerLinkText}>Impressum</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </CustomImageBackground>
       )}
@@ -438,5 +450,25 @@ const styles = StyleSheet.create({
     gap: 20,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  footerLinks: {
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    marginTop: 40,
+    paddingVertical: 20,
+    backgroundColor: '#ecdfd8cc',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 30,
+  },
+  footerLinkText: {
+    textDecorationLine: 'underline',
+    color: '#000000',
   },
 });
