@@ -554,7 +554,11 @@ export default function NutritionPlannerCreate() {
               <Dialog.Content style={styles.dialogContent}>
                 <Text
                   onPress={() => setShowPromptModal(true)}
-                  style={{ marginLeft: 10, marginBottom: 10 }}
+                  style={{
+                    marginLeft: 10,
+                    marginBottom: 10,
+                    textDecorationLine: 'underline',
+                  }}
                 >
                   *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
                   hier für mehr Infos.
@@ -606,7 +610,11 @@ export default function NutritionPlannerCreate() {
               <Dialog.Content style={styles.dialogContent}>
                 <Text
                   onPress={() => setShowPromptModal(true)}
-                  style={{ marginLeft: 10, marginBottom: 10 }}
+                  style={{
+                    marginLeft: 10,
+                    marginBottom: 10,
+                    textDecorationLine: 'underline',
+                  }}
                 >
                   *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
                   hier für mehr Infos.

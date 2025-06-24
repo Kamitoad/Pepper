@@ -526,7 +526,11 @@ export default function CalendarPage() {
                 <Text style={styles.editLabel}>Was möchtest du ändern?</Text>
                 <Text
                   onPress={() => setShowPromptModal(true)}
-                  style={{ marginLeft: 20, marginBottom: 10 }}
+                  style={{
+                    marginLeft: 20,
+                    marginBottom: 10,
+                    textDecorationLine: 'underline',
+                  }}
                 >
                   *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
                   hier für mehr Infos.

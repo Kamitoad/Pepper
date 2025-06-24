@@ -348,33 +348,38 @@ export default function TodoForm() {
               mode={pickerMode}
               display="default"
               is24Hour
-              onChange={(event, selected) => {
+              onChange={(event, selectedDate) => {
                 if (event.type === 'dismissed') {
                   setShowDatePicker(false);
                   setPickerMode('date');
                   return;
                 }
-                if (!selected) return;
-
-                if (pickerMode === 'date') {
-                  const newDate = new Date(
-                    selected.getFullYear(),
-                    selected.getMonth(),
-                    selected.getDate(),
-                    (dueDate ?? selected).getHours(),
-                    (dueDate ?? selected).getMinutes(),
-                  );
-                  setDueDate(newDate);
-                  setPickerMode('time');
+                if (selectedDate) {
+                  if (pickerMode === 'date') {
+                    const currentTime = dueDate ?? new Date();
+                    const newDate = new Date(
+                      selectedDate.getFullYear(),
+                      selectedDate.getMonth(),
+                      selectedDate.getDate(),
+                      currentTime.getHours(),
+                      currentTime.getMinutes(),
+                    );
+                    setDueDate(newDate);
+                    setPickerMode('time');
+                  } else {
+                    const currentDate = dueDate ?? new Date();
+                    const newDate = new Date(
+                      currentDate.getFullYear(),
+                      currentDate.getMonth(),
+                      currentDate.getDate(),
+                      selectedDate.getHours(),
+                      selectedDate.getMinutes(),
+                    );
+                    setDueDate(newDate);
+                    setShowDatePicker(false);
+                    setPickerMode('date');
+                  }
                 } else {
-                  const final = new Date(
-                    (dueDate ?? selected).getFullYear(),
-                    (dueDate ?? selected).getMonth(),
-                    (dueDate ?? selected).getDate(),
-                    selected.getHours(),
-                    selected.getMinutes(),
-                  );
-                  setDueDate(final);
                   setShowDatePicker(false);
                   setPickerMode('date');
                 }
