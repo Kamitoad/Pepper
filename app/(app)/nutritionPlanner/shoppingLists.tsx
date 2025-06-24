@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     fontFamily: 'serif',
     fontWeight: 'bold',
-    fontSize: 42,
+    fontSize: 34,
     lineHeight: 40,
     marginTop: 28,
   },

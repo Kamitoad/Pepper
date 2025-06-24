@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Alert, ScrollView, TextInput } from 'react-native';
-import { Text } from 'react-native-paper';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import { Snackbar, Text } from 'react-native-paper';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import * as Notifications from 'expo-notifications';
 import { useAuth } from '../../../src/services/Auth';
@@ -28,6 +28,7 @@ import { Task } from '../../../src/models/Task';
 import { Habit } from '../../../src/models/Habit';
 import { supabase } from '../../../src/utils/supabase';
 import { NotificationTriggerInput } from 'expo-notifications';
+import ErrorModal from '../../../src/components/ErrorModal';
 
 export type RepeatType = 'none' | 'daily' | 'weekly' | 'monthly';
 
@@ -62,6 +63,9 @@ export default function TodoForm() {
 
   const [hours, setHours] = useState(0);
   const [minutes, setMinutes] = useState(0);
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('Etwas ist schiefgelaufen.');
 
   const [editMode, setEditMode] = useState(false);
   const [editTaskBool, setEditTaskBool] = useState(false);
@@ -178,8 +182,8 @@ export default function TodoForm() {
 
   const handleCreateTodo = async () => {
     if (!title) {
-      Alert.alert('Fehler', 'Bitte gebe einen Titel ein.');
-      return;
+      setErrorMsg('Die Aufgabe muss einen Titel haben');
+      setErrorVisible(true);
     }
 
     try {
@@ -198,12 +202,7 @@ export default function TodoForm() {
         });
         await scheduleTodoNotifications(title, repeatType, dueDate, 'aufgabe');
 
-        Alert.alert('Erfolg', 'Aufgabe wurde gespeichert!', [
-          {
-            text: 'OK',
-            onPress: () => router.back(),
-          },
-        ]);
+        setSnackbarVisible(true);
       } else {
         await createHabit({
           title,
@@ -218,23 +217,19 @@ export default function TodoForm() {
         });
         await scheduleTodoNotifications(title, repeatType, dueDate, 'habit');
 
-        Alert.alert('Erfolg', 'Habit wurde gespeichert!', [
-          {
-            text: 'OK',
-            onPress: () => router.back(),
-          },
-        ]);
+        setSnackbarVisible(true);
       }
     } catch (error) {
       console.error(error);
-      Alert.alert('Fehler beim Speichern.');
+      setErrorMsg('Bitte versuche es erneut');
+      setErrorVisible(true);
     }
   };
 
   const handleEditTodo = async () => {
     if (!title || !todoId) {
-      Alert.alert('Fehler', 'Titel fehlt oder ID ungültig.');
-      return;
+      setErrorMsg('Bitte gebe einen titel ein.');
+      setErrorVisible(true);
     }
     try {
       const common = {
@@ -252,12 +247,11 @@ export default function TodoForm() {
         await updateHabit(Number(todoId), common);
       }
       await scheduleTodoNotifications(title, repeatType, dueDate, activeTab);
-      Alert.alert('Erfolg', 'Änderungen gespeichert!', [
-        { text: 'OK', onPress: () => router.back() },
-      ]);
+      setSnackbarVisible(true);
     } catch (err) {
       console.error(err);
-      Alert.alert('Fehler beim Aktualisieren.');
+      setErrorMsg('Die Verbindung zum Server ist fehlgeschlagen.');
+      setErrorVisible(true);
     }
   };
 
@@ -386,11 +380,34 @@ export default function TodoForm() {
               }}
             />
           )}
+          <ErrorModal
+            visible={errorVisible}
+            onClose={() => setErrorVisible(false)}
+            message={errorMsg}
+          />
 
           <ConfirmButton
             testID="submit-todo"
             onPress={editMode ? handleEditTodo : handleCreateTodo}
           />
+          <Snackbar
+            visible={snackbarVisible}
+            onDismiss={() => setSnackbarVisible(false)}
+            duration={3000}
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'center',
+              backgroundColor: '#617782',
+              borderRadius: 15,
+              borderWidth: 3,
+              borderColor: '#111c2d',
+              borderStyle: 'solid',
+              width: '90%',
+            }}
+          >
+            Todo erfolgreich hinzugefügt!
+          </Snackbar>
         </View>
       </ScrollView>
     </CustomImageBackground>

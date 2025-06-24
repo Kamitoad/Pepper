@@ -225,7 +225,6 @@ export default function NutritionPlannerCreate() {
     try {
       const updated = await editMealPlan(threadId, mealPlan, keys, editPrompt);
       setMealPlan(updated);
-      setSnackbarVisible(true);
     } catch (error) {
       console.error('Error editing meal plan:', error);
     } finally {
@@ -254,7 +253,6 @@ export default function NutritionPlannerCreate() {
         'neues Rezept',
       );
       setMealPlan(updated);
-      setSnackbarVisible(true);
     } catch (error) {
       console.error('Error editing meal plan:', error);
     } finally {
@@ -470,6 +468,7 @@ export default function NutritionPlannerCreate() {
               />
               <Appbar.Content
                 color="white"
+                titleStyle={{ fontSize: 14 }}
                 title={`${selectedItems.size} ausgewählt`}
               />
               <ContextBarButton
@@ -491,7 +490,7 @@ export default function NutritionPlannerCreate() {
           ) : (
             <>
               <BackButton />
-              <Text style={styles.title}> Dein Ernährungsplan </Text>
+              <Text style={styles.title}> Ernährungsplan </Text>
               <IconButton
                 iconColor="#111c2d"
                 size={40}
