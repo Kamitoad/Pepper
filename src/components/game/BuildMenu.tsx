@@ -16,10 +16,10 @@ import { assetMap } from '../../models/AssetMap';
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 // Layout-Konstanten
-const H_PADDING = 12;      // Padding links/rechts im Container
-const TILE_MARGIN = 8;     // Außenabstand jeder Kachel
-const NUM_COLS = 3;        // Anzahl Spalten im Grid
-const TILE_SCALE = 0.5;    // Faktor, um die Kachelgröße auf ~50% zu reduzieren
+const H_PADDING = 12;
+const TILE_MARGIN = 8;
+const NUM_COLS = 3;
+const TILE_SCALE = 0.5;
 
 // Breite pro Kachel (dank TILE_SCALE etwa halb so groß wie vorher)
 const baseTileWidth = (SCREEN_WIDTH - H_PADDING * 2 - NUM_COLS * TILE_MARGIN * 2) / NUM_COLS;

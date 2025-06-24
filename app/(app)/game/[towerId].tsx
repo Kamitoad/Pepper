@@ -208,6 +208,7 @@ export default function TowerScreen() {
 
 
 
+
   // Show loading spinner or errors for initial data fetch
   if (towerLoading || invLoading) {
     return (

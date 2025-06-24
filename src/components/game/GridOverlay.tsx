@@ -1,63 +1,62 @@
 // src/components/game/GridOverlay.tsx
-
-import React from 'react';
-import { View } from 'react-native';
+import React, {JSX, memo } from 'react';
+import Svg, { Line } from 'react-native-svg';
 
 export type GridOverlayProps = {
-  width: number;
-  height: number;
-  cols?: number;
-  rows?: number;
-  lineColor?: string;
-  lineWidth?: number;
+    width: number;
+    height: number;
+    cols?: number;
+    rows?: number;
+    stroke?: string;
+    strokeWidth?: number;
 };
 
-export default function GridOverlay({
-  width,
-  height,
-  cols = 10,
-  rows = 10,
-  lineColor = 'rgba(0,0,0,0.2)',
-  lineWidth = 1,
-}: GridOverlayProps) {
-  // Zellmaße exakt aus Container-Dimension
-  const cellW = width / cols;
-  const cellH = height / rows;
+const GridOverlay = ({
+                         width,
+                         height,
+                         cols = 10,
+                         rows = 10,
+                         stroke = 'rgba(0,0,0,0.15)',
+                         strokeWidth = 1,
+                     }: GridOverlayProps) => {
+    const cellW = width / cols;
+    const cellH = height / rows;
 
-  // Vertikale Linien
-  const verticalLines = Array.from({ length: cols + 1 }, (_, i) => (
-    <View
-      key={`v-${i}`}
-      style={{
-        position: 'absolute',
-        left: i * cellW,
-        top: 0,
-        width: lineWidth,
-        height: height,
-        backgroundColor: lineColor,
-      }}
-    />
-  ));
+    const lines: JSX.Element[] = [];
 
-  // Horizontale Linien
-  const horizontalLines = Array.from({ length: rows + 1 }, (_, j) => (
-    <View
-      key={`h-${j}`}
-      style={{
-        position: 'absolute',
-        left: 0,
-        top: j * cellH,
-        width: width,
-        height: lineWidth,
-        backgroundColor: lineColor,
-      }}
-    />
-  ));
+    // vertikal
+    for (let i = 0; i <= cols; i++) {
+        const x = i * cellW;
+        lines.push(
+            <Line
+                key={`v-${i}`}
+                x1={x}
+                y1={0}
+                x2={x}
+                y2={height}
+                stroke={stroke}
+                strokeWidth={strokeWidth}
+            />,
+        );
+    }
 
-  return (
-    <>
-      {verticalLines}
-      {horizontalLines}
-    </>
-  );
-}
+    // horizontal
+    for (let j = 0; j <= rows; j++) {
+        const y = j * cellH;
+        lines.push(
+            <Line
+                key={`h-${j}`}
+                x1={0}
+                y1={y}
+                x2={width}
+                y2={y}
+                stroke={stroke}
+                strokeWidth={strokeWidth}
+            />,
+        );
+    }
+
+    return <Svg width={width} height={height}>{lines}</Svg>;
+};
+
+export default memo(GridOverlay);
