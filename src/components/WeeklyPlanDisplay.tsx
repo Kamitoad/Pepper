@@ -5,28 +5,40 @@ import { Icon } from 'react-native-paper';
 export type DayPlan = {
   title: string;
   type: 'habit' | 'task' | 'google';
-  start: string; // ISO-Datum (oder RFC-3339) der Start-Zeit
+  start: string; // ISO date (or RFC-3339) for start time
   duration: string;
   todoId?: number;
 };
 
-type Props = { plan: Record<string, DayPlan[]> };
+type Props = {
+  plan: Record<string, (DayPlan & { instanceId: number })[]>;
+  selectionMode?: boolean;
+  selectedIds?: number[];
+  onLongSelect?: (id: number) => void;
+  onToggleSelect?: (id: number) => void;
+  onExitEditMode?: () => void;
+};
 
 const parseGermanDate = (d: string) => {
   const [day, month, year] = d.split('.').map(Number);
   return new Date(year, month - 1, day);
 };
 
-export default function WeeklyPlanDisplay({ plan }: Props) {
-  /**
-   * Sort keys once so the render order is deterministic.
-   */
+export default function WeeklyPlanDisplay({
+  plan,
+  selectionMode = false,
+  selectedIds = [],
+  onLongSelect,
+  onToggleSelect,
+  onExitEditMode,
+}: Props) {
   const sortedDates = Object.keys(plan).sort(
     (a, b) => parseGermanDate(a).getTime() - parseGermanDate(b).getTime(),
   );
 
   return (
     <View style={styles.container}>
+      {selectionMode && <View style={{ marginTop: 70 }} />}
       <Text style={styles.header}>Geplanter Wochenplan (KI)</Text>
 
       {sortedDates.map(dateKey => {
@@ -49,9 +61,42 @@ export default function WeeklyPlanDisplay({ plan }: Props) {
               <Text style={styles.dayHeader}>{prettyDate}</Text>
 
               {orderedEvents.length > 0 ? (
-                orderedEvents.map((event, idx) => (
-                  <PlanCard key={idx} event={event} />
-                ))
+                orderedEvents.map((event, idx) => {
+                  // generate unique key per item
+                  const key =
+                    event.instanceId != null
+                      ? event.instanceId.toString()
+                      : `${dateKey}-${idx}`;
+                  const isSelectable = event.type !== 'google';
+                  return (
+                    <View
+                      key={key}
+                      style={
+                        selectionMode && !isSelectable
+                          ? styles.disabledCard
+                          : undefined
+                      }
+                    >
+                      <PlanCard
+                        event={event}
+                        selectionMode={selectionMode}
+                        isSelected={
+                          isSelectable && selectedIds.includes(event.instanceId)
+                        }
+                        onLongPress={
+                          isSelectable
+                            ? () => onLongSelect?.(event.instanceId)
+                            : undefined
+                        }
+                        onPress={
+                          isSelectable
+                            ? () => onToggleSelect?.(event.instanceId)
+                            : undefined
+                        }
+                      />
+                    </View>
+                  );
+                })
               ) : (
                 <Text style={styles.noItems}>Keine geplanten Einträge</Text>
               )}
@@ -63,7 +108,21 @@ export default function WeeklyPlanDisplay({ plan }: Props) {
   );
 }
 
-function PlanCard({ event }: { event: DayPlan }) {
+type PlanCardProps = {
+  event: DayPlan & { instanceId: number };
+  selectionMode?: boolean;
+  isSelected?: boolean;
+  onLongPress?: () => void;
+  onPress?: () => void;
+};
+
+function PlanCard({
+  event,
+  selectionMode = false,
+  isSelected = false,
+  onLongPress,
+  onPress,
+}: PlanCardProps) {
   let iconName: string;
   let cardBackground: string;
 
@@ -76,7 +135,7 @@ function PlanCard({ event }: { event: DayPlan }) {
       iconName = 'calendar';
       cardBackground = COLORS.taskBackground;
       break;
-    default: // task
+    default:
       iconName = 'check-circle-outline';
       cardBackground = COLORS.taskBackground;
   }
@@ -89,8 +148,14 @@ function PlanCard({ event }: { event: DayPlan }) {
 
   return (
     <TouchableOpacity
-      style={[styles.cardBase, { backgroundColor: cardBackground }]}
+      style={[
+        styles.cardBase,
+        { backgroundColor: cardBackground },
+        selectionMode && isSelected && styles.cardSelected,
+      ]}
       activeOpacity={0.7}
+      onLongPress={onLongPress}
+      onPress={onPress}
     >
       <View style={styles.iconWrapper}>
         <Icon source={iconName} size={28} color={COLORS.accent} />
@@ -125,9 +190,6 @@ const COLORS = {
   border: '#111c2d',
 };
 
-// -----------------------------------------------------------------------------
-// Styles
-// -----------------------------------------------------------------------------
 const styles = StyleSheet.create({
   container: {
     alignItems: 'stretch',
@@ -143,9 +205,6 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     alignSelf: 'stretch',
   },
-  /**
-   * Tag-Container: enthält Datum + alle Events
-   */
   dayCard: {
     alignSelf: 'stretch',
     backgroundColor: COLORS.dayBackground,
@@ -165,7 +224,7 @@ const styles = StyleSheet.create({
     color: '#aaa',
   },
   cardBase: {
-    alignSelf: 'stretch', // ➜ Card volle Breite
+    alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
@@ -204,5 +263,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.secondary,
     marginLeft: 4,
+  },
+  cardSelected: {
+    borderColor: COLORS.accent,
+    borderWidth: 4,
+  },
+  disabledCard: {
+    opacity: 0.5,
   },
 });
