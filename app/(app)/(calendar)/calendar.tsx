@@ -117,6 +117,11 @@ export default function CalendarPage() {
       images: [require('../../../src/assets/help/calender_edit_button.jpg')],
     },
     {
+      title: 'Manuelle Änderungen',
+      text: 'Wenn du mal selbst etwas ändern oder löschen möchtest, halte einfach die Aufgabe gedrückt und wähle aus was du machen möchtest.',
+      images: [require('../../../src/assets/help/calendar_manual_edit.jpg')],
+    },
+    {
       title: 'Löschen',
       text: 'Durch das drücken des Löschen Button, wird der Wochenplan komplett geleert.',
       images: [require('../../../src/assets/help/calendar_delete_button.jpg')],

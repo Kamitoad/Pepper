@@ -106,14 +106,9 @@ export default function NutritionPlannerCreate() {
       images: [require('../../../src/assets/help/add_todo.jpg')],
     },
     {
-      title: 'Die Einkaufsliste',
-      text: 'Durch des Einkauflisten Buttons landest du auf deiner Einkaufsliste. Durch Wischen findest du für jedes Gericht - und auch insgesamt für alle - eine passende Einkaufliste mit direkten Angaben, darüber wie viel du von einer Zutat brauchst.',
-      images: [require('../../../src/assets/help/einkaufliste.jpg')],
-    },
-    {
-      title: 'Zur Einkaufsliste hinzufügen',
-      text: 'Durch das drücken des Buttons, werden alle ausgewählten Rezepte zu deiner persönlichen Einkaufsliste hinzugefügt.',
-      images: [require('../../../src/assets/help/recipe_einkaufliste.jpg')],
+      title: 'Rezepte Auswählen',
+      text: 'Wenn du Änderungen an Rezepten durchführen, oder sie auf die Einkaufsliste setzen möchtest, kannst du jegliche Rezepte einfach gedrückt halten um sie auszuwählen!',
+      images: [require('../../../src/assets/help/select_recipes.jpg')],
     },
     {
       title: 'Rezepte Ersetzen',
@@ -124,6 +119,16 @@ export default function NutritionPlannerCreate() {
       title: 'Rezepte bearbeiten',
       text: 'Durch das drücken des bearbeiten Buttons werden alle ausgewählten Rezepte durch andere Rezepte - nach deinen Wünschen - ersetzt.',
       images: [require('../../../src/assets/help/recipe_edit.jpg')],
+    },
+    {
+      title: 'Die Einkaufsliste',
+      text: 'Durch des Einkauflisten Buttons landest du auf deiner Einkaufsliste. Durch Wischen findest du für jedes Gericht - und auch insgesamt für alle - eine passende Einkaufliste mit direkten Angaben, darüber wie viel du von einer Zutat brauchst.',
+      images: [require('../../../src/assets/help/einkaufliste.jpg')],
+    },
+    {
+      title: 'Zur Einkaufsliste hinzufügen',
+      text: 'Durch das drücken des Buttons, werden alle ausgewählten Rezepte zu deiner persönlichen Einkaufsliste hinzugefügt.',
+      images: [require('../../../src/assets/help/recipe_einkaufliste.jpg')],
     },
   ];
 
