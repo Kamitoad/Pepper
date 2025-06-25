@@ -6,7 +6,8 @@ import {
   Provider as PaperProvider,
   Appbar,
   DefaultTheme,
-  Text, IconButton,
+  Text,
+  IconButton,
 } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
