@@ -29,7 +29,7 @@ export default function Index() {
       }
     };
     checkVisited();
-  }, [])
+  }, []);
 
   const helpPages: InfoModalPage[] = [
     {
@@ -63,6 +63,7 @@ export default function Index() {
     {
       title: 'Nett dich kennenzulernen!',
       text: 'Willkommen auf dem Dashboard! Hier siehst du alle aktuellen Möglichkeiten auf einen Blick. Von hier kannst du alle 4 Funktionen, sowie dein Profil erreichen. Wenn du irgendwann nicht weißt, wie du weiterkommst, drücke einfach auf das ? Symbol in der Ecke!',
+      images: [require('../../src/assets/help/help_button.jpg')],
     },
   ];
 

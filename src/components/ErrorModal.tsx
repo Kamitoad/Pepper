@@ -38,6 +38,7 @@ export default function ErrorModal({
             icon="close"
             size={28}
             onPress={onClose}
+            iconColor={'#111c2d'}
             style={styles.closeButton}
           />
         </View>
@@ -55,7 +56,7 @@ const styles = StyleSheet.create({
   },
   modal: {
     width: '85%',
-    backgroundColor: '#fbe9e7',
+    backgroundColor: '#d4b8a8',
     padding: 24,
     borderRadius: 20,
     borderWidth: 4,
@@ -80,9 +81,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     right: 8,
-    backgroundColor: '#fff',
+    backgroundColor: '#b58763',
     borderRadius: 50,
     borderWidth: 2,
-    borderColor: '#b00020',
+    borderColor: '#111c2d',
   },
 });
