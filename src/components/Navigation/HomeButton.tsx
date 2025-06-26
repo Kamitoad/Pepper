@@ -40,7 +40,6 @@ const styles = StyleSheet.create({
   button: {
     position: 'absolute',
     top: 20,
-    left: 10,
     zIndex: 1000,
   },
 });

@@ -20,6 +20,7 @@ import CustomInputfield from '../../src/components/FormElements/CustomInputfield
 import LoadingScreen from '../../src/components/LoadingScreen';
 import InfoModal, { InfoModalPage } from '../../src/components/InfoModal';
 import HomeButton from '../../src/components/Navigation/HomeButton';
+import ConfirmModal from '../../src/components/FormElements/ConfirmModal';
 
 export default function Questionnaire() {
   const { session } = useAuth();
@@ -33,6 +34,32 @@ export default function Questionnaire() {
   >('questions');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showPromptModal, setShowPromptModal] = useState(false);
+  const [hasResponses, setHasResponses] = useState<boolean>(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+
+  // check if the user already has question_responses in their profile
+  const checkQuestionResponses = useCallback(async (): Promise<boolean> => {
+    // query the profiles table for question_responses
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('question_responses')
+      .eq('profile_id', session?.user?.id)
+      .single();
+
+    if (error) {
+      console.error('Error fetching question_responses:', error);
+      return false;
+    }
+    // return true if the field is non-null / non-empty
+    return !!data?.question_responses;
+  }, [session]);
+
+  useEffect(() => {
+    // determine whether to show HomeButton
+    if (session?.user?.id) {
+      checkQuestionResponses().then(setHasResponses);
+    }
+  }, [session, checkQuestionResponses]);
 
   const helpPromptPages: InfoModalPage[] = [
     {
@@ -123,19 +150,6 @@ export default function Questionnaire() {
     }
   };
 
-  const handleHome = () => {
-    // ask user to confirm leaving without saving changes
-    Alert.alert(
-      'Änderungen verwerfen?',
-      'Zum Hauptmenü zurückkehren? Änderungen werden verworfen.',
-      [
-        { text: 'Abbrechen', style: 'cancel' },
-        { text: 'Ja', onPress: handleHomeAccept },
-      ],
-      { cancelable: true },
-    );
-  };
-
   const handleHomeAccept = async () => {
     const { error: updateError } = await supabase
       .from('profiles')
@@ -152,6 +166,10 @@ export default function Questionnaire() {
     if (currentIndex > 0) {
       setCurrentIndex(i => i - 1);
     }
+  };
+
+  const handleHome = () => {
+    setShowConfirmModal(true);
   };
 
   const submitAll = async () => {
@@ -241,7 +259,9 @@ export default function Questionnaire() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <HomeButton onPress={handleHome} />
+          {hasResponses && (
+            <HomeButton style={{ marginTop: 30 }} onPress={handleHome} />
+          )}
           <Text variant="headlineLarge" style={textStyles.subtitle}>
             Kennenlernbogen
           </Text>
@@ -249,6 +269,16 @@ export default function Questionnaire() {
             visible={showPromptModal}
             onClose={() => setShowPromptModal(false)}
             pages={helpPromptPages}
+          />
+          <ConfirmModal
+            visible={showConfirmModal}
+            title="Zur Startseite?"
+            message="Deine nicht gespeicherten Änderungen werden verworfen."
+            onCancel={() => setShowConfirmModal(false)}
+            onConfirm={() => {
+              setShowConfirmModal(false);
+              handleHomeAccept();
+            }}
           />
         </View>
         <View style={styles.container}>
