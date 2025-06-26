@@ -1,4 +1,3 @@
-// app/createWeekplan.tsx
 import React, { useEffect, useState, useRef } from 'react';
 import {
   ScrollView,
@@ -13,7 +12,7 @@ import CustomImageBackground from '../../../src/components/CustomImageBackground
 import BackButton from '../../../src/components/Navigation/BackButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
-import { readTask, readHabit } from '../../../src/services/Todos';
+import {readTask, readHabit, readNotDoneTask, readNotDoneHabit} from '../../../src/services/Todos';
 import { supabase } from '../../../src/utils/supabase';
 import type { Task } from '../../../src/models/Task';
 import type { Habit } from '../../../src/models/Habit';
@@ -133,7 +132,7 @@ export default function CreateWeekplanPage() {
   async function fetchAll() {
     setLoading(true);
     try {
-      const [t, h] = await Promise.all([readTask(), readHabit()]);
+      const [t, h] = await Promise.all([readNotDoneTask(), readNotDoneHabit()]);
       t.sort(
         (a, b) =>
           new Date(a.dueDate || '').getTime() -
