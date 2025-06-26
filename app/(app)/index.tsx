@@ -65,52 +65,58 @@ export default function Index() {
 
   return (
     <CustomImageBackground imageUrl="bgLong">
-      <IconButton
-        iconColor="#111c2d"
-        size={40}
-        icon="help-circle"
-        onPress={() => setShowModal(true)}
-        style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
-        testID={"help-circle"}
-      />
-      <InfoModal
-        visible={showModal}
-        onClose={() => setShowModal(false)}
-        pages={helpPages}
-        testID={"info-modal"}
-      />
-      <View style={styles.signetContainer}>
-        <Text variant="headlineLarge" style={textStyles.signetFront}>
-          Pep
-        </Text>
-        <Text variant="headlineLarge" style={textStyles.signetBack}>
-          Per
-        </Text>
-      </View>
-      <View style={styles.container}>
-        <DashboardIcon
-          imageUrl="todo"
-          onPress={sendToTodoRead}
-          testID={"dashboard-icon-todo"}
+      <View style={styles.background}>
+        <IconButton
+          iconColor="#111c2d"
+          size={40}
+          icon="help-circle"
+          onPress={() => setShowModal(true)}
+          style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
+          testID={'help-circle'}
         />
-        <DashboardIcon
-          imageUrl="calender"
-          onPress={sendToWeekplanner}
-          testID={"dashboard-icon-week"}
+        <InfoModal
+          visible={showModal}
+          onClose={() => setShowModal(false)}
+          pages={helpPages}
+          testID={'info-modal'}
         />
-        <DashboardIcon
-          imageUrl="apple"
-          onPress={sendToNutritionPlanner}
-          testID={"dashboard-icon-nutrition"}
-        />
-        <DashboardIcon
-          imageUrl="controller"
-          onPress={sendToGameMap}
-          testID={"dashboard-icon-game"}
-        />
-      </View>
-      <View style={styles.profileButton}>
-        <SecondaryButton title="Profil" onPress={sendToProfile} testID="dashboard-profile-button" />
+        <View style={styles.signetContainer}>
+          <Text variant="headlineLarge" style={textStyles.signetFront}>
+            Pep
+          </Text>
+          <Text variant="headlineLarge" style={textStyles.signetBack}>
+            Per
+          </Text>
+        </View>
+        <View style={styles.container}>
+          <DashboardIcon
+            imageUrl="todo"
+            onPress={sendToTodoRead}
+            testID={'dashboard-icon-todo'}
+          />
+          <DashboardIcon
+            imageUrl="calender"
+            onPress={sendToWeekplanner}
+            testID={'dashboard-icon-week'}
+          />
+          <DashboardIcon
+            imageUrl="apple"
+            onPress={sendToNutritionPlanner}
+            testID={'dashboard-icon-nutrition'}
+          />
+          <DashboardIcon
+            imageUrl="controller"
+            onPress={sendToGameMap}
+            testID={'dashboard-icon-game'}
+          />
+        </View>
+        <View style={styles.profileButton}>
+          <SecondaryButton
+            title="Profil"
+            onPress={sendToProfile}
+            testID="dashboard-profile-button"
+          />
+        </View>
       </View>
     </CustomImageBackground>
   );
