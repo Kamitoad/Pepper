@@ -100,14 +100,18 @@ export default function NutritionPlannerCreate() {
     })();
   }, []);
 
-  const goToTower = () => {
-    if (todoTowerId) {
-      console.log(todoTowerId);
-      router.push(
-        `/game/${todoTowerId}` +
-          `?from=module&towerType=nutritionTower&moduleRoute=/nutritionPlanner/nutritionPlannerCreate`,
-      );
-    }
+  // Navigate to the user's nutrition tower via FAB
+  const goToTower = (): void => {
+    if (!todoTowerId) return;
+    router.push({
+      pathname: '/game/[towerId]',
+      params: {
+        towerId: todoTowerId,
+        from: 'module',
+        towerType: 'nutritionTower',
+        moduleRoute: '/nutritionPlanner/nutritionPlannerCreate',
+      },
+    });
   };
 
   const helpPages: InfoModalPage[] = [
