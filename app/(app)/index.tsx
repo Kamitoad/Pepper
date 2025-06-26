@@ -8,6 +8,7 @@ import SecondaryButton from '../../src/components/SecondaryButton';
 import DashboardIcon from '../../src/components/DashboardIcon';
 import { useState } from 'react';
 import InfoModal, { InfoModalPage } from '../../src/components/InfoModal';
+import CustomImageBackground from '../../src/components/CustomImageBackground';
 
 export default function Index() {
   const { session } = useAuth();
@@ -63,21 +64,20 @@ export default function Index() {
   };
 
   return (
-    <ImageBackground
-      source={require('../../src/assets/bgLong.png')}
-      style={styles.background}
-    >
+    <CustomImageBackground imageUrl="bgLong">
       <IconButton
         iconColor="#111c2d"
         size={40}
         icon="help-circle"
         onPress={() => setShowModal(true)}
         style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
+        testID={"help-circle"}
       />
       <InfoModal
         visible={showModal}
         onClose={() => setShowModal(false)}
         pages={helpPages}
+        testID={"info-modal"}
       />
       <View style={styles.signetContainer}>
         <Text variant="headlineLarge" style={textStyles.signetFront}>
@@ -88,15 +88,31 @@ export default function Index() {
         </Text>
       </View>
       <View style={styles.container}>
-        <DashboardIcon imageUrl="todo" onPress={sendToTodoRead} />
-        <DashboardIcon imageUrl="calender" onPress={sendToWeekplanner} />
-        <DashboardIcon imageUrl="apple" onPress={sendToNutritionPlanner} />
-        <DashboardIcon imageUrl="controller" onPress={sendToGameMap} />
+        <DashboardIcon
+          imageUrl="todo"
+          onPress={sendToTodoRead}
+          testID={"dashboard-icon-todo"}
+        />
+        <DashboardIcon
+          imageUrl="calender"
+          onPress={sendToWeekplanner}
+          testID={"dashboard-icon-week"}
+        />
+        <DashboardIcon
+          imageUrl="apple"
+          onPress={sendToNutritionPlanner}
+          testID={"dashboard-icon-nutrition"}
+        />
+        <DashboardIcon
+          imageUrl="controller"
+          onPress={sendToGameMap}
+          testID={"dashboard-icon-game"}
+        />
       </View>
       <View style={styles.profileButton}>
-        <SecondaryButton title="Profil" onPress={sendToProfile} />
+        <SecondaryButton title="Profil" onPress={sendToProfile} testID="dashboard-profile-button" />
       </View>
-    </ImageBackground>
+    </CustomImageBackground>
   );
 }
 
