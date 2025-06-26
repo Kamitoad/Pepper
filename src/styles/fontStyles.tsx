@@ -9,7 +9,7 @@ export const textStyles = StyleSheet.create({
   title: {
     fontFamily: 'serif', //change to Katibeh later
     alignSelf: 'center',
-    fontSize: scaleFont(40),
+    fontSize: scaleFont(34),
     lineHeight: scaleFont(48),
     marginBottom: -10,
     fontWeight: 'bold', //remove later
