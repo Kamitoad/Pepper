@@ -22,9 +22,10 @@ interface InfoModalProps {
   visible: boolean;
   onClose: () => void;
   pages: InfoModalPage[];
+  testID?: string;
 }
 
-export default function InfoModal({ visible, onClose, pages }: InfoModalProps) {
+export default function InfoModal({ visible, onClose, pages, testID }: InfoModalProps) {
   const [pageIndex, setPageIndex] = useState(0);
   const total = pages.length;
   const page = pages[pageIndex];
@@ -64,6 +65,7 @@ export default function InfoModal({ visible, onClose, pages }: InfoModalProps) {
       animationType="fade"
       transparent
       onRequestClose={onClose}
+      testID={testID}
     >
       <View style={styles.overlay}>
         <View style={styles.modal}>

@@ -11,6 +11,7 @@ interface SecondaryButtonProps {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   labelstyle?;
+  testID?: string;
 }
 
 export default function SecondaryButton({
@@ -21,6 +22,7 @@ export default function SecondaryButton({
   disabled = false,
   style,
   labelstyle,
+  testID,
 }: SecondaryButtonProps) {
   const scale = useRef(new Animated.Value(1)).current;
 
@@ -63,6 +65,7 @@ export default function SecondaryButton({
         ]}
         onPressIn={onPressIn}
         onPressOut={onPressOut}
+        testID={testID}
       >
         {title}
       </Button>
