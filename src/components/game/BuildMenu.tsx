@@ -1,4 +1,3 @@
-// src/components/game/BuildMenu.tsx
 import React, { forwardRef, useMemo } from 'react';
 import {
   View,
@@ -8,8 +7,8 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
+import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { BuildMenuProps, InventoryItemType } from '../../models/BuildMenu';
 import { assetMap } from '../../models/AssetMap';
 
@@ -21,16 +20,39 @@ const TILE_MARGIN = 8;
 const NUM_COLS = 3;
 const TILE_SCALE = 0.5;
 
-// Breite pro Kachel (dank TILE_SCALE etwa halb so groß wie vorher)
-const baseTileWidth = (SCREEN_WIDTH - H_PADDING * 2 - NUM_COLS * TILE_MARGIN * 2) / NUM_COLS;
+// Breite pro Kachel
+const baseTileWidth =
+    (SCREEN_WIDTH - H_PADDING * 2 - NUM_COLS * TILE_MARGIN * 2) / NUM_COLS;
 const TILE_WIDTH = baseTileWidth * TILE_SCALE;
 const TILE_HEIGHT = TILE_WIDTH + 24;
 
-const BuildMenu = forwardRef<View, BuildMenuProps>(
-    ({ items, onCreateGesture, returnZoneActive = false, onMenuLayout }, ref) => {
+type AnimatedBuildMenuProps = BuildMenuProps & {
+  /** Wenn true, ist das Menü animiert ausgeblendet und nicht interaktiv */
+  hidden?: boolean;
+};
+
+const BuildMenu = forwardRef<View, AnimatedBuildMenuProps>(
+    (
+        { items, onCreateGesture, onMenuLayout, hidden = false },
+        ref
+    ) => {
+      // Animation: Slide und Fade
+      const animStyle = useAnimatedStyle(() => ({
+        transform: [
+          {
+            translateY: withTiming(hidden ? TILE_HEIGHT * 2 : 0, {
+              duration: 200,
+            }),
+          },
+        ],
+        opacity: withTiming(hidden ? 0 : 1, { duration: 200 }),
+        height: withTiming(hidden ? 0 : SCREEN_HEIGHT * 0.3, { duration: 200 }),
+      }));
+
+      // Gruppierung identischer Items
       const grouped = useMemo(() => {
         const map: Record<string, { sample: InventoryItemType; count: number }> = {};
-        items.forEach(item => {
+        items.forEach((item) => {
           const key = item.furniture_id;
           if (!map[key]) map[key] = { sample: item, count: 1 };
           else map[key].count++;
@@ -39,83 +61,81 @@ const BuildMenu = forwardRef<View, BuildMenuProps>(
       }, [items]);
 
       return (
-          <View ref={ref} onLayout={onMenuLayout} style={styles.container}>
-            {returnZoneActive && (
-                <View style={styles.overlay}>
-                  <MaterialCommunityIcons
-                      name="arrow-down-bold"
-                      size={60}
-                      color="rgba(0,0,255,0.7)"
-                  />
-                </View>
-            )}
+          <View style={styles.wrapper}>
+            <Animated.View
+                ref={ref}
+                onLayout={onMenuLayout}
+                style={[styles.container, animStyle]}
+                pointerEvents={hidden ? 'none' : 'auto'}
+            >
+              {grouped.length === 0 ? (
+                  <Text style={styles.emptyText}>Your inventory is empty.</Text>
+              ) : (
+                  <>
+                    <Text style={styles.title}>Build Menu</Text>
+                    <ScrollView
+                        style={styles.scrollView}
+                        contentContainerStyle={styles.gridContent}
+                        showsVerticalScrollIndicator
+                    >
+                      {grouped.map(({ sample, count }) => {
+                        const assetKey = sample.furniture_templates.asset_key;
+                        const assetSource = assetMap[assetKey];
+                        const gesture = onCreateGesture(sample);
 
-            {grouped.length === 0 ? (
-                <Text style={styles.emptyText}>Your inventory is empty.</Text>
-            ) : (
-                <>
-                  <Text style={styles.title}>Build Menu</Text>
-                  <ScrollView
-                      style={styles.scrollView}
-                      contentContainerStyle={styles.gridContent}
-                      showsVerticalScrollIndicator
-                  >
-                    {grouped.map(({ sample, count }) => {
-                      const assetKey = sample.furniture_templates.asset_key;
-                      const assetSource = assetMap[assetKey];
-                      const gesture = onCreateGesture(sample);
-
-                      return (
-                          <GestureDetector key={sample.furniture_id} gesture={gesture}>
-                            <View style={styles.tile}>
-                              {assetSource ? (
-                                  <Image
-                                      source={assetSource}
-                                      style={styles.tileImage}
-                                      resizeMode="contain"
-                                  />
-                              ) : (
-                                  <View style={[styles.tileImage, styles.noImage]}>
-                                    <Text>?</Text>
-                                  </View>
-                              )}
-                              <Text style={styles.itemLabel} numberOfLines={1}>
-                                {sample.furniture_templates.name}
-                              </Text>
-                              {count > 1 && (
-                                  <View style={styles.countBadge}>
-                                    <Text style={styles.countText}>×{count}</Text>
-                                  </View>
-                              )}
-                            </View>
-                          </GestureDetector>
-                      );
-                    })}
-                  </ScrollView>
-                </>
-            )}
+                        return (
+                            <GestureDetector
+                                key={sample.furniture_id}
+                                gesture={gesture}
+                            >
+                              <View style={styles.tile}>
+                                {assetSource ? (
+                                    <Image
+                                        source={assetSource}
+                                        style={styles.tileImage}
+                                        resizeMode="contain"
+                                    />
+                                ) : (
+                                    <View style={[styles.tileImage, styles.noImage]}>
+                                      <Text>?</Text>
+                                    </View>
+                                )}
+                                <Text style={styles.itemLabel} numberOfLines={1}>
+                                  {sample.furniture_templates.name}
+                                </Text>
+                                {count > 1 && (
+                                    <View style={styles.countBadge}>
+                                      <Text style={styles.countText}>×{count}</Text>
+                                    </View>
+                                )}
+                              </View>
+                            </GestureDetector>
+                        );
+                      })}
+                    </ScrollView>
+                  </>
+              )}
+            </Animated.View>
           </View>
       );
     }
 );
 
 const styles = StyleSheet.create({
-  container: {
+  wrapper: {
     position: 'absolute',
     bottom: 0,
     width: SCREEN_WIDTH,
-    height: SCREEN_HEIGHT * 0.3, // etwas kompakter
+    alignItems: 'center',
+  },
+  container: {
+    width: SCREEN_WIDTH,
+    height: SCREEN_HEIGHT * 0.3,
     backgroundColor: '#fff',
     borderTopWidth: 1,
     borderColor: '#ccc',
     paddingTop: 8,
     zIndex: 2,
-  },
-  overlay: {
-    position: 'absolute',
-    top: -40,
-    alignSelf: 'center',
-    zIndex: 3,
   },
   title: {
     fontSize: 18,
