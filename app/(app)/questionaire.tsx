@@ -260,9 +260,12 @@ export default function Questionnaire() {
       >
         <View style={styles.header}>
           {hasResponses && (
-            <HomeButton style={{ marginTop: 30 }} onPress={handleHome} />
+            <HomeButton style={{ marginTop: 0 }} onPress={handleHome} />
           )}
-          <Text variant="headlineLarge" style={textStyles.subtitle}>
+          <Text
+            variant="headlineLarge"
+            style={[textStyles.subtitle, { marginTop: 60 }]}
+          >
             Kennenlernbogen
           </Text>
           <InfoModal
@@ -346,7 +349,7 @@ export default function Questionnaire() {
 
 const styles = StyleSheet.create({
   header: {
-    marginTop: 40,
+    marginTop: 20,
     marginBottom: Dimensions.get('window').height / 10,
   },
   scrollContainer: {
