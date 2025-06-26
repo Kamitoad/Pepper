@@ -183,7 +183,7 @@ export default function TodoRead() {
     if (todoTowerId) {
       router.push(
         `/game/${todoTowerId}` +
-          `?from=module&towerType=todoTower&moduleRoute=/todosAndHabits/todoRead`,
+        `?from=module&towerType=todoTower&moduleRoute=/todosAndHabits/todoRead`,
       );
     }
   };
@@ -316,6 +316,7 @@ export default function TodoRead() {
 
   const openTodos = displayedTodos.filter(todo => !todo.isDone);
   const doneTodos = displayedTodos.filter(todo => todo.isDone);
+  const todosGiven: boolean = openTodos.length + doneTodos.length > 0;
 
   const labels = {
     aufgabe: { singular: 'Aufgabe', plural: 'Aufgaben' },
@@ -371,52 +372,54 @@ export default function TodoRead() {
                 currencyId={1}
                 refreshTrigger={currencyTrigger}
               />
+              {todosGiven && (
+                <>
+                  <Text style={textStyles.label}>Sortieren:</Text>
 
-              <Text style={textStyles.label}>Sortieren:</Text>
-
-              <View>
-                <CustomInputfield
-                  placeholder="Suche Titel oder Beschreibung"
-                  value={searchQuery}
-                  onChangeText={setSearchQuery}
-                />
-              </View>
-
-              <View style={styles.sortRow}>
-                {activeTab === 'aufgabe' && (
-                  <View style={styles.sortButtonWrapper}>
-                    <SecondaryButton
-                      onPress={sortTodoPrio}
-                      title={
-                        prioSort
-                          ? `Priorität ${prioASC ? '▲' : '▼'}`
-                          : 'Priorität'
-                      }
-                      paddingX={0}
-                      color={prioSort ? '#b58763' : '#ecdfd8'}
-                    />
-                  </View>
-                )}
-
-                <View style={styles.sortButtonWrapper}>
-                  <SecondaryButton
-                    onPress={sortTodoDueDate}
-                    title={
-                      dueDateSort
-                        ? `Fälligkeit ${dueDateASC ? '▲' : '▼'}`
-                        : 'Fälligkeit'
-                    }
-                    paddingX={0}
-                    color={dueDateSort ? '#b58763' : '#ecdfd8'}
+                  <CustomInputfield
+                    showSearchIcon={true}
+                    placeholder="Suche Titel oder Beschreibung"
+                    value={searchQuery}
+                    onChangeText={setSearchQuery}
                   />
-                </View>
-              </View>
+
+                  <View style={styles.sortRow}>
+                    {activeTab === 'aufgabe' && (
+                      <View style={styles.sortButtonWrapper}>
+                        <SecondaryButton
+                          onPress={sortTodoPrio}
+                          title={
+                            prioSort
+                              ? `Priorität ${prioASC ? '▲' : '▼'}`
+                              : 'Priorität'
+                          }
+                          paddingX={0}
+                          color={prioSort ? '#b58763' : '#ecdfd8'}
+                        />
+                      </View>
+                    )}
+
+                    <View style={styles.sortButtonWrapper}>
+                      <SecondaryButton
+                        onPress={sortTodoDueDate}
+                        title={
+                          dueDateSort
+                            ? `Fälligkeit ${dueDateASC ? '▲' : '▼'}`
+                            : 'Fälligkeit'
+                        }
+                        paddingX={0}
+                        color={dueDateSort ? '#b58763' : '#ecdfd8'}
+                      />
+                    </View>
+                  </View>
+                </>
+              )}
 
               <View style={{ flex: 1, minHeight: 100 }}>
                 {loading ? null : error ? (
                   <Text style={styles.error}>Fehler: {error}</Text>
                 ) : !loadedTabs[activeTab] ? null : displayedTodos.length ===
-                  0 ? (
+                0 ? (
                   <Text style={{ textAlign: 'center', marginTop: 20 }}>
                     Keine {labels[activeTab].plural} gefunden.
                   </Text>
