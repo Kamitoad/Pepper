@@ -541,7 +541,7 @@ export default function CalendarPage() {
               <View style={!weeklyPlan && styles.editCenter}>
                 {editResult && (
                   <Text style={{ textAlign: 'center' }}>
-                    Vorläufig, bitte unten bestätigen
+                    Vorläufiger Wochenplan, bitte unten bestätigen
                   </Text>
                 )}
                 {editResult && <WeeklyPlanDisplay plan={editResult} />}
