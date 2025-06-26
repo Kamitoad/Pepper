@@ -94,7 +94,6 @@ const FloorComponent = ({
             <Image
                 source={wallpaper}
                 style={styles.wallpaper}
-                resizeMode="repeat"
             />
 
             {/** Gitternetz **/}

@@ -43,6 +43,7 @@ const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 const OFFICE_BG = require('../../../src/assets/backgrounds/OfficeBackground.jpg');
 const RESTAURANT_BG = require('../../../src/assets/backgrounds/RestaurantBackground.jpg');
 
+
 export default function TowerScreen() {
   const router = useRouter();
   const { towerId, currencyId } = useLocalSearchParams<{
@@ -51,6 +52,7 @@ export default function TowerScreen() {
   }>();
   const { session } = useAuth();
   const userId = session?.user.id; // current authenticated user ID
+  const [inventoryLoaded, setInventoryLoaded] = useState(false);
 
 
   // Fetch tower data, floors, and provide a refetch function
@@ -84,7 +86,11 @@ export default function TowerScreen() {
     refetch: refetchInventory,
   } = useInventory(userId, allowedType);
 
-
+  useEffect(() => {
+    if (!invLoading && !inventoryLoaded) {
+      setInventoryLoaded(true);
+    }
+  }, [invLoading, inventoryLoaded]);
 
 
   // Hooks for placing, moving, and removing furniture
@@ -209,16 +215,18 @@ export default function TowerScreen() {
 
 
 
-  // Show loading spinner or errors for initial data fetch
-  if (towerLoading || invLoading) {
+
+  if (towerLoading || (!inventoryLoaded && invLoading)) {
+    // → nur blocken, solange tower noch lädt oder das Inventory noch nie geladen wurde
     return (
-      <View style={gameStyles.center}>
-        <ActivityIndicator size="large" />
-        <Text>Loading data…</Text>
-      </View>
+        <View style={gameStyles.center}>
+          <ActivityIndicator size="large" />
+          <Text>Loading data…</Text>
+        </View>
     );
   }
-  const bgSource = tower?.type === 'todoTower' ? OFFICE_BG : RESTAURANT_BG;
+
+  const bgSource = tower?.type === 'todoTower' ? RESTAURANT_BG : OFFICE_BG;
 
 
   if (towerError || !tower) {
@@ -248,9 +256,12 @@ export default function TowerScreen() {
       <View style={[styles.overlay, buildMode && styles.buildBorder]}>
         <BuyMenuModal
             visible={buyModalVisible}
-            towerType={tower?.type!}
+            towerType={tower.type!}
             currencyId={Number(currencyId)}
             onClose={() => setBuyModalVisible(false)}
+            onBuySuccess={() => {
+              refetchInventory();
+            }}
         />
         <WallpaperPicker
                  visible={modalVisible}
