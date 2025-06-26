@@ -348,9 +348,9 @@ export default function NutritionPlannerCreate() {
   };
 
   const renderItem = ({
-                        item,
-                        index,
-                      }: {
+    item,
+    index,
+  }: {
     item: NutritionPlanItem;
     index: number;
   }) => {

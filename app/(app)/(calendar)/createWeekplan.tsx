@@ -31,9 +31,9 @@ interface Item {
 
 // SwitchButton extracted from CustomBooleanSwitchRow
 function SwitchButton({
-                        value,
-                        onToggle,
-                      }: {
+  value,
+  onToggle,
+}: {
   value: boolean;
   onToggle: (v: boolean) => void;
 }) {
@@ -252,8 +252,8 @@ export default function CreateWeekplanPage() {
               marginLeft: 10,
             }}
           >
-            *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
-            hier für mehr Infos.
+            *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier für
+            mehr Infos.
           </Text>
         </View>
         <CustomInputfield

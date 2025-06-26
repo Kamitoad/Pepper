@@ -252,8 +252,8 @@ export default function Questionnaire() {
                 marginLeft: 10,
               }}
             >
-              *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
-              hier für mehr Infos.
+              *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier
+              für mehr Infos.
             </Text>
           </View>
           {q.type === 'singleChoice' && q.choices ? (

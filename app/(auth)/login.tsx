@@ -47,10 +47,7 @@ export default function Login() {
               </Text>
             </View>
 
-            <TouchableRipple
-              style={styles.loginButton}
-              onPress={handleLogin}
-            >
+            <TouchableRipple style={styles.loginButton} onPress={handleLogin}>
               <GoogleAuth onPress={handleLogin} />
             </TouchableRipple>
 

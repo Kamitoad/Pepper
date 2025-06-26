@@ -183,7 +183,7 @@ export default function TodoRead() {
     if (todoTowerId) {
       router.push(
         `/game/${todoTowerId}` +
-        `?from=module&towerType=todoTower&moduleRoute=/todosAndHabits/todoRead`,
+          `?from=module&towerType=todoTower&moduleRoute=/todosAndHabits/todoRead`,
       );
     }
   };
@@ -419,7 +419,7 @@ export default function TodoRead() {
                 {loading ? null : error ? (
                   <Text style={styles.error}>Fehler: {error}</Text>
                 ) : !loadedTabs[activeTab] ? null : displayedTodos.length ===
-                0 ? (
+                  0 ? (
                   <Text style={{ textAlign: 'center', marginTop: 20 }}>
                     Keine {labels[activeTab].plural} gefunden.
                   </Text>

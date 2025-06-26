@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
+import {
+  GoogleSignin,
+  statusCodes,
+} from '@react-native-google-signin/google-signin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../utils/supabase';
 import PrimaryButton from './PrimaryButton';
@@ -22,7 +25,8 @@ GoogleSignin.configure({
     'email',
     'https://www.googleapis.com/auth/calendar',
   ],
-  webClientId: '551198970548-7b5gnnmjrm5n5br6d8hkii6nc5pe9u8v.apps.googleusercontent.com',
+  webClientId:
+    '551198970548-7b5gnnmjrm5n5br6d8hkii6nc5pe9u8v.apps.googleusercontent.com',
 });
 
 // Function exported for external use
