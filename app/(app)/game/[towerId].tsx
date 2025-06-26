@@ -281,8 +281,10 @@ export default function TowerScreen() {
       {/* Scrollable tower area */}
       <AnimatedScrollView
         style={gameStyles.scroll}
-        contentContainerStyle={gameStyles.contentContainer}
-        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+                   gameStyles.contentContainer,
+          { flexGrow: 1, justifyContent: 'flex-end' }
+               ]}        showsVerticalScrollIndicator={false}
         onScroll={() => {
           // update tower layout on scroll for hit testing
           towerRef.current?.measureInWindow((x, y, w, h) => {
@@ -345,15 +347,6 @@ export default function TowerScreen() {
             />
           ))}
 
-          {/* Ground section at the bottom */}
-          <View
-            style={[
-              gameStyles.ground,
-              { width: TOWER_WIDTH + 20, height: GROUND_HEIGHT },
-            ]}
-          >
-            <Text style={gameStyles.groundText}>🌍 Ground</Text>
-          </View>
         </View>
       </AnimatedScrollView>
 

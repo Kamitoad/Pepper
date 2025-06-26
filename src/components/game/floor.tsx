@@ -1,5 +1,4 @@
-// src/components/game/Floor.tsx
-import React, {JSX, memo, useMemo } from 'react';
+import React, { JSX, memo, useMemo } from 'react';
 import {
     Text,
     View,
@@ -27,6 +26,7 @@ export type FloorProps = {
     placedItems?: PlacedItem[];
     hoverPos?: HoverPos | null;
     hoverSize?: { w: number; h: number } | null;
+    // @ts-ignore
     onPlaceGesture: (item: PlacedItem) => Gesture;
 };
 
@@ -43,13 +43,20 @@ const FloorComponent = ({
     const cols = 10;
     const rows = 10;
 
-    // Zell-Dimensionen einmalig berechnen
-    const rawCellW = width / cols;
-    const rawCellH = height / rows;
-    const cellW = PixelRatio.roundToNearestPixel(rawCellW);
-    const cellH = PixelRatio.roundToNearestPixel(rawCellH);
-    const extraX = PixelRatio.roundToNearestPixel((width - cellW * cols) / 2);
-    const extraY = PixelRatio.roundToNearestPixel((height - cellH * rows) / 2);
+    // Border-Dicke muss mit gameStyles.floor übereinstimmen
+    const BORDER = StyleSheet.flatten(gameStyles.floor).borderWidth as number;
+
+    // Gesamt-Inhalt ohne Border
+    const contentW = width;
+    const contentH = height;
+
+    // Zellenmaße (auf ganze Pixel runden)
+    const cellW = PixelRatio.roundToNearestPixel(contentW / cols);
+    const cellH = PixelRatio.roundToNearestPixel(contentH / rows);
+
+    // Offset für Grid und Hover (hier 0, da wir im Inneren arbeiten)
+    const extraX = 0;
+    const extraY = 0;
 
     // Hover-Highlights memoisieren
     const highlights = useMemo(() => {
@@ -84,61 +91,64 @@ const FloorComponent = ({
     const wallpaper: ImageSourcePropType = WallAssetMap[wallKey];
 
     return (
-        <View
-            style={[
-                gameStyles.floor,
-                { width, height, position: 'relative', overflow: 'hidden' },
-            ]}
-        >
-            {/** EIN Image statt viele Tiles **/}
-            <Image
-                source={wallpaper}
-                style={styles.wallpaper}
-            />
+        // Äußerer Container mit Border
+        <View style={[gameStyles.floor, { overflow: 'visible', marginTop: -3 }] }>
+            {/* Innerer Content-Container mit overflow:hidden */}
+            <View
+                style={{
+                    width: contentW,
+                    height: contentH,
+                    position: 'relative',
+                    overflow: 'hidden',
+                }}
+            >
+                {/** EIN Image statt viele Tiles **/}
+                <Image source={wallpaper} style={styles.wallpaper} />
 
-            {/** Gitternetz **/}
-            {buildMode && (
-                <View
-                    style={{
-                        position: 'absolute',
-                        left: extraX,
-                        top: extraY,
-                        width: cellW * cols,
-                        height: cellH * rows,
-                    }}
-                >
-                    <GridOverlay
-                        width={cellW * cols}
-                        height={cellH * rows}
-                        cols={cols}
-                        rows={rows}
-                    />
-                </View>
-            )}
+                {/** Gitternetz **/}
+                {buildMode && (
+                    <View
+                        style={{
+                            position: 'absolute',
+                            left: extraX,
+                            top: extraY,
+                            width: contentW,
+                            height: contentH,
+                        }}
+                    >
+                        <GridOverlay
+                            width={contentW}
+                            height={contentH}
+                            cols={cols}
+                            rows={rows}
+                        />
+                    </View>
+                )}
 
-            {/** Hover-Layer **/}
-            {highlights}
+                {/** Hover-Layer **/}
+                {highlights}
 
-            {/** Etagen-Titel **/}
-            <Text style={gameStyles.floorTitle}>Etage {floor.level}</Text>
+                {/** Etagen-Titel **/}
+                <Text style={gameStyles.floorTitle}>Etage {floor.level}</Text>
 
-            {/** Möbel **/}
-            {placedItems.map(pi => {
-                const key = pi.id;
-                const furnitureProps = {
-                    item: pi,
-                    layout: { width, height },
-                    gridCols: cols,
-                    gridRows: rows,
-                };
-                return buildMode ? (
-                    <GestureDetector key={key} gesture={onPlaceGesture(pi)}>
-                        <FurnitureItem {...furnitureProps} />
-                    </GestureDetector>
-                ) : (
-                    <FurnitureItem key={key} {...furnitureProps} />
-                );
-            })}
+                {/** Möbel **/}
+                {placedItems.map(pi => {
+                    const key = pi.id;
+                    const furnitureProps = {
+                        item: pi,
+                        layout: { width: contentW, height: contentH },
+                        gridCols: cols,
+                        gridRows: rows,
+                    };
+                    return buildMode ? (
+                        <GestureDetector key={key} gesture={onPlaceGesture(pi)}>
+                            <FurnitureItem {...furnitureProps} />
+                        </GestureDetector>
+                    ) : (
+                        <FurnitureItem key={key} {...furnitureProps} />
+                    );
+                })}
+            </View>
         </View>
     );
 };

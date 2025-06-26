@@ -14,7 +14,6 @@ export const gameStyles = StyleSheet.create({
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'flex-end',
-    paddingBottom: 16,
   },
 
   center: {
@@ -29,8 +28,8 @@ export const gameStyles = StyleSheet.create({
 
   // Floors und alles, was drinnen ist, behalten ihr Styling
   floor: {
-    borderWidth: 1,
-    borderColor: '#48f',
+    borderWidth: 3,
+    borderColor: '#b58863',
     position: 'relative',
   },
 
@@ -42,16 +41,7 @@ export const gameStyles = StyleSheet.create({
     color: '#004',
   },
 
-  ground: {
-    backgroundColor: '#8B4513',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: -1,
-  },
 
-  groundText: {
-    color: '#fff',
-  },
 
 
   fab: {
