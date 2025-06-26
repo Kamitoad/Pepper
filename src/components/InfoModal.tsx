@@ -25,7 +25,12 @@ interface InfoModalProps {
   testID?: string;
 }
 
-export default function InfoModal({ visible, onClose, pages, testID }: InfoModalProps) {
+export default function InfoModal({
+  visible,
+  onClose,
+  pages,
+  testID,
+}: InfoModalProps) {
   const [pageIndex, setPageIndex] = useState(0);
   const total = pages.length;
   const page = pages[pageIndex];

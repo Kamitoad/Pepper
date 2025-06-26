@@ -12,9 +12,18 @@ jest.mock('expo-router', () => ({
   useRouter: jest.fn(),
 }));
 
-jest.mock('../../../src/assets/help/todo_overview_dashboardjpg.jpg', () => 'mocked-image');
-jest.mock('../../../src/assets/help/wochenplan_overview_dashboard.jpg', () => 'mocked-image');
-jest.mock('../../../src/assets/help/food_overview_dashboard.jpg', () => 'mocked-image');
+jest.mock(
+  '../../../src/assets/help/todo_overview_dashboardjpg.jpg',
+  () => 'mocked-image',
+);
+jest.mock(
+  '../../../src/assets/help/wochenplan_overview_dashboard.jpg',
+  () => 'mocked-image',
+);
+jest.mock(
+  '../../../src/assets/help/food_overview_dashboard.jpg',
+  () => 'mocked-image',
+);
 jest.mock('../../../src/assets/bgLong.png', () => 'mocked-image');
 
 describe('Index screen', () => {
@@ -39,7 +48,6 @@ describe('Index screen', () => {
   test('renders all dashboard icons and navigates to correct screens', async () => {
     const { getByTestId } = render(<Index />);
 
-
     fireEvent.press(getByTestId('help-circle'));
 
     await waitFor(() => {
@@ -50,7 +58,9 @@ describe('Index screen', () => {
     expect(mockPush).toHaveBeenCalledWith('/todosAndHabits/todoRead');
 
     fireEvent.press(getByTestId('dashboard-icon-nutrition'));
-    expect(mockPush).toHaveBeenCalledWith('/nutritionPlanner/nutritionPlannerCreate');
+    expect(mockPush).toHaveBeenCalledWith(
+      '/nutritionPlanner/nutritionPlannerCreate',
+    );
 
     fireEvent.press(getByTestId('dashboard-icon-game'));
     expect(mockPush).toHaveBeenCalledWith('/game/map');
