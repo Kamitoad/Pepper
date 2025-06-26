@@ -5,6 +5,7 @@ import {
   ScrollView,
   ImageBackground,
   Dimensions,
+  Alert,
 } from 'react-native';
 import { Text } from 'react-native-paper';
 import { useRouter } from 'expo-router';
@@ -18,6 +19,7 @@ import SelectButton from '../../src/components/SelectButton';
 import CustomInputfield from '../../src/components/FormElements/CustomInputfield';
 import LoadingScreen from '../../src/components/LoadingScreen';
 import InfoModal, { InfoModalPage } from '../../src/components/InfoModal';
+import HomeButton from '../../src/components/Navigation/HomeButton';
 
 export default function Questionnaire() {
   const { session } = useAuth();
@@ -121,6 +123,31 @@ export default function Questionnaire() {
     }
   };
 
+  const handleHome = () => {
+    // ask user to confirm leaving without saving changes
+    Alert.alert(
+      'Änderungen verwerfen?',
+      'Zum Hauptmenü zurückkehren? Änderungen werden verworfen.',
+      [
+        { text: 'Abbrechen', style: 'cancel' },
+        { text: 'Ja', onPress: handleHomeAccept },
+      ],
+      { cancelable: true },
+    );
+  };
+
+  const handleHomeAccept = async () => {
+    const { error: updateError } = await supabase
+      .from('profiles')
+      .update({ questionnaire_completed: true })
+      .eq('profile_id', session.user.id);
+    if (updateError) {
+      console.error('Failed to save questionnaire completion:', updateError);
+      return;
+    }
+    router.replace('/');
+  };
+
   const handleBack = () => {
     if (currentIndex > 0) {
       setCurrentIndex(i => i - 1);
@@ -214,6 +241,7 @@ export default function Questionnaire() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
+          <HomeButton onPress={handleHome} />
           <Text variant="headlineLarge" style={textStyles.subtitle}>
             Kennenlernbogen
           </Text>
