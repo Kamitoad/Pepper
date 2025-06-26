@@ -12,7 +12,12 @@ import CustomImageBackground from '../../../src/components/CustomImageBackground
 import BackButton from '../../../src/components/Navigation/BackButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
-import {readTask, readHabit, readNotDoneTask, readNotDoneHabit} from '../../../src/services/Todos';
+import {
+  readTask,
+  readHabit,
+  readNotDoneTask,
+  readNotDoneHabit,
+} from '../../../src/services/Todos';
 import { supabase } from '../../../src/utils/supabase';
 import type { Task } from '../../../src/models/Task';
 import type { Habit } from '../../../src/models/Habit';
