@@ -1,15 +1,12 @@
 // app/calendar.tsx
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
   ScrollView,
-  ActivityIndicator,
   StyleSheet,
-  TouchableOpacity,
   BackHandler,
   Platform,
-  Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -21,6 +18,7 @@ import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import WeeklyPlanDisplay from '../../../src/components/WeeklyPlanDisplay';
 import { IconButton, Button, Icon } from 'react-native-paper';
+import EditEntryModal from '../../../src/components/EditEntryModal';
 
 import {
   getFurthestDueDate,
@@ -33,6 +31,7 @@ import {
   saveWeeklyPlan,
   editWeeklyPlan,
   saveThreadId,
+  DayPlan,
 } from '../../../src/services/weekplanner';
 import type { unifiedEvent } from '../../../src/models/unifiedEvent';
 
@@ -42,8 +41,16 @@ import {
   deletePlanFromGoogleCalendar,
 } from '../../../src/services/GoogleCalendarUtils';
 
+import ContextBarMultiSelect from '../../../src/components/ContextBarMultiSelect';
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import LoadingScreen from '../../../src/components/LoadingScreen';
+import {
+  deleteEntriesFromPlan,
+  moveEntryInPlan,
+} from '../../../src/services/weekplannerUtils';
+import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
+import ErrorModal from '../../../src/components/ErrorModal';
+import DuplicateConfirmDialog from '../../../src/components/NutritionPlanner/DuplicateConfirmDialog';
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -51,25 +58,107 @@ export default function CalendarPage() {
     refresh?: string;
     prompt?: string;
   }>();
+
+  // authentication & plan state
   const [accessToken, setAccessToken] = useState<string | null>(null);
-  const [weeklyPlan, setWeeklyPlan] = useState<any | null>(null);
+  const [weeklyPlan, setWeeklyPlan] = useState<Record<
+    string,
+    DayPlan[]
+  > | null>(null);
+  // editing & selection state
   const [editMode, setEditMode] = useState<boolean>(false);
+  const [selectionMode, setSelectionMode] = useState<boolean>(false);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [editPrompt, setEditPrompt] = useState<string>('');
   const [editResult, setEditResult] = useState<any | null>(null);
+
+  // loading & error state
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [dupDialogVisible, setdupDialogVisible] = useState(false);
+  const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('Etwas ist schiefgelaufen.');
+
+  // calendar data
   const [calendarData, setCalendarData] = useState<any[]>([]);
   const [eventsByCalendar, setEventsByCalendar] = useState<
     Record<string, any[]>
   >({});
+  const [showModal, setShowModal] = useState(false);
+  const [showPromptModal, setShowPromptModal] = useState(false);
 
-  // Initial load token + saved plan
+  const helpPromptPages: InfoModalPage[] = [
+    {
+      title: 'Hinweis!',
+      text: 'Hier wird mit einer KI gearbeiten. Alles was in dieses Feld eingebenen wird, wird direkt an eine KI weitergegeben und verarbeitet.',
+    },
+    {
+      title: 'Tipps zum Prompting',
+      text: 'Achte darauf möglichst konkret und präzise deine Wünsche zu formulieren. Beispiel: \n morgens arbeiten ❌ \n Von 9-15 Uhr ist Arbeitszeit, danach... ✔',
+    },
+    {
+      title: 'Was ändert sich hier?',
+      text: 'Hier kannst du deinen aktuellen Wochenplan anpassen, falls du merkst, dass die Planung noch nicht zufriedenstellend oder passend ist.',
+    },
+  ];
+
+  const helpPages: InfoModalPage[] = [
+    {
+      title: 'Der Wochenplan',
+      text: 'Hier siehst du für eine Woche all deine, zur Planung ausgewählten, Termine und Aufgaben direkt und übersichtlich.',
+      images: [
+        require('../../../src/assets/help/wochenplan_overview_dashboard.jpg'),
+      ],
+    },
+    {
+      title: 'Erstellen',
+      text: 'Durch das drücken des Buttons kannst du einen Wochenplan für die Woche erstellen! Weitere Hinweise findest du dort.',
+      images: [require('../../../src/assets/help/calendar_create_button.jpg')],
+    },
+    {
+      title: 'Bearbeiten',
+      text: 'Das Bearbeiten ermöglicht es dir, kleine Änderungen für die Woche schnell vorzunehmen.',
+      images: [require('../../../src/assets/help/calender_edit_button.jpg')],
+    },
+    {
+      title: 'Löschen',
+      text: 'Durch das drücken des Löschen Button, wird der Wochenplan komplett geleert.',
+      images: [require('../../../src/assets/help/calendar_delete_button.jpg')],
+    },
+    {
+      title: 'Zu Google Hinzufügen',
+      text: 'Durch das drücken des Google Button, wird der Wochenplan in deinen Google Kalender übertragen.',
+      images: [require('../../../src/assets/help/calendar_google_button.jpg')],
+    },
+  ];
+
+  const planWithIds = useMemo(() => {
+    if (!weeklyPlan) return null;
+    let counter = 0;
+    const result: Record<string, any[]> = {};
+
+    // assert that each value is an array
+    for (const [day, events] of Object.entries(weeklyPlan) as [
+      string,
+      any[],
+    ][]) {
+      result[day] = events.map(ev => ({
+        ...ev,
+        instanceId: counter++,
+      }));
+    }
+
+    return result;
+  }, [weeklyPlan]);
+
+  // load token and saved plan on mount
   useEffect(() => {
     (async () => {
       try {
         await refreshAccessToken();
         const token = await AsyncStorage.getItem('google_access_token');
-        if (!token) throw new Error('Bitte zuerst mit Google einloggen.');
+        if (!token) throw new Error(' Bitte erst mit Google einloggen.');
         setAccessToken(token);
         const saved = await getWeeklyPlan();
         setWeeklyPlan(saved);
@@ -79,7 +168,7 @@ export default function CalendarPage() {
     })();
   }, []);
 
-  // refresh & generate if navigated with ?refresh=1
+  // regenerate plan when navigated with ?refresh=1
   useFocusEffect(
     useCallback(() => {
       if (refresh === '1' && accessToken) {
@@ -88,120 +177,160 @@ export default function CalendarPage() {
     }, [refresh, accessToken]),
   );
 
+  // handle Android back during edit or selection
   useFocusEffect(
     useCallback(() => {
       const onBackPress = () => {
-        if (editMode) {
-          setEditMode(false);
+        if (selectionMode || editMode) {
+          handleExitSelection();
           return true;
         }
         return false;
       };
-
       const sub = BackHandler.addEventListener(
         'hardwareBackPress',
         onBackPress,
       );
-
       return () => sub.remove();
-    }, [editMode]),
+    }, [selectionMode, editMode]),
   );
 
-  /**
-   * Handler to delete only the app-created tasks & habits
-   * from Google Calendar (now…+1 Woche).
-   */
-  async function handleDeleteFromGoogleCalendar(): Promise<void> {
-    try {
-      setLoading(true);
-      await deletePlanFromGoogleCalendar();
-      setLoading(false);
-      Alert.alert(
-        'Gelöscht',
-        'Alle Tasks und Habits wurden erfolgreich aus dem Google Kalender gelöscht.',
-      );
-    } catch (error) {
-      console.error('Google Calendar Delete Error:', error);
-      Alert.alert(
-        'Error',
-        'Ups, etwas ist schiefgelaufen. Bitte versuche es später nochmal.',
-      );
-    }
+  // state for entry editing modal
+  const [editEntryModalVisible, setEditEntryModalVisible] =
+    useState<boolean>(false);
+  const [entryToEdit, setEntryToEdit] = useState<{
+    day: string;
+    event: DayPlan;
+    originalIndex: number;
+  } | null>(null);
+  const [editedDate, setEditedDate] = useState<Date>(new Date());
+
+  // open the edit modal when pencil is pressed
+  const handleEditEntry = useCallback(
+    (id: number) => {
+      if (!planWithIds || !weeklyPlan) return;
+      for (const [day, events] of Object.entries(planWithIds)) {
+        const idx = events.findIndex(e => e.instanceId === id);
+        if (idx !== -1) {
+          // strip off instanceId before editing
+          const { instanceId, ...plainEvent } = events[idx];
+          setEntryToEdit({ day, event: plainEvent, originalIndex: idx });
+          setEditedDate(new Date(plainEvent.start));
+          setEditEntryModalVisible(true);
+          break;
+        }
+      }
+    },
+    [planWithIds, weeklyPlan],
+  );
+
+  // confirm edit: move event to new date/time and persist
+
+  async function confirmEditEntry(newDate: Date): Promise<void> {
+    if (!entryToEdit || !weeklyPlan) return;
+    // move the entry within the plan and persist
+    const updatedPlan = await moveEntryInPlan(entryToEdit, newDate, weeklyPlan);
+    setWeeklyPlan(updatedPlan);
+    handleExitSelection();
+    setEditEntryModalVisible(false);
   }
 
-  function confirmPush() {
-    Alert.alert(
-      'Hochladen bestätigen',
-      'Willst du alle Tasks/Habit der nächsten Woche in deinen Google Kalender hochladen?',
-      [
-        { text: 'Abbrechen', style: 'cancel' },
-        { text: 'OK', onPress: handlePushToGoogleCalendar },
-      ],
-    );
+  async function handleDeleteFromPlan(): Promise<void> {
+    if (!planWithIds) return;
+    const idsToDelete = Array.from(selectedIds);
+    // remove selected entries and persist
+    const newPlan = deleteEntriesFromPlan(planWithIds, idsToDelete);
+    await saveWeeklyPlan(newPlan);
+    setWeeklyPlan(newPlan);
+    handleExitSelection();
   }
 
-  function confirmDelete() {
-    Alert.alert(
-      'Löschen bestätigen',
-      'Willst du alle Tasks/Habits aus dem Google Kalender löschen?',
-      [
-        { text: 'Abbrechen', style: 'cancel' },
-        { text: 'OK', onPress: handleDeleteFromGoogleCalendar },
-      ],
-    );
+  // start multi-select on long press
+  const handleLongSelect = useCallback((id: number) => {
+    setSelectionMode(true);
+    setSelectedIds(new Set([id]));
+  }, []);
+
+  async function onSaveEdit() {
+    if (!editResult) return;
+    await saveWeeklyPlan(editResult);
+    setWeeklyPlan(editResult);
+    setEditMode(false);
   }
 
+  // toggle selection on tap when in selection mode
+  const handleToggleSelect = useCallback((id: number) => {
+    setSelectedIds(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  }, []);
+
+  // exit both edit and selection modes
+  const handleExitSelection = useCallback(() => {
+    setSelectionMode(false);
+    setSelectedIds(new Set());
+    setEditMode(false);
+  }, []);
+
+  // push plan to Google Calendar
   async function handlePushToGoogleCalendar(): Promise<void> {
     try {
       setLoading(true);
       await pushPlanToGoogleCalendar();
       setLoading(false);
-      Alert.alert(
-        'Erfolg',
-        'Deine Tasks und Habits wurden im Google Kalender hinzugefügt.',
-      );
-    } catch (error) {
-      console.error('Google Calendar Push Error:', error);
-      Alert.alert(
-        'Error',
-        'Ups, etwas ist schiefgelaufen. Bitte versuche es später nochmal.',
-      );
+      setErrorMsg('Deine');
+      setErrorVisible(true);
+    } catch (err) {
+      console.error('Google Calendar Push Error:', err);
+      setErrorMsg('Da ist etwas schief gelaufen.');
+      setErrorVisible(true);
     }
   }
 
-  // fetch Google calendars, events, tasks/habits, then generate plan
+  // delete plan from Google Calendar
+  async function handleDeleteFromGoogleCalendar(): Promise<void> {
+    try {
+      setLoading(true);
+      await deletePlanFromGoogleCalendar();
+      setLoading(false);
+      setErrorMsg('All deine ToDos wurden erfolgreich gelöscht');
+      setErrorVisible(true);
+    } catch (err) {
+      console.error('Google Calendar Delete Error:', err);
+      setErrorMsg('Bitte versuche es erneut');
+      setErrorVisible(true);
+    }
+  }
+
+  // fetch tasks, habits, calendars, events, then generate new plan
   async function fetchCalendarAndGenerate(promptStr: string) {
     setLoading(true);
     setError(null);
+
     try {
-      // load tasks and habits
       const [tasksData, habitsData] = await Promise.all([
         readKINotDoneTask(),
         readKINotDoneHabit(),
       ]);
 
-      // load calendar list
       const calRes = await fetch(
         'https://www.googleapis.com/calendar/v3/users/me/calendarList',
-        {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        },
+        { headers: { Authorization: `Bearer ${accessToken}` } },
       );
-      if (!calRes.ok)
-        throw new Error(
-          `Fehler beim Laden der Kalenderliste: ${calRes.status}`,
-        );
+      if (!calRes.ok) {
+        throw new Error(`Error loading calendars: ${calRes.status}`);
+      }
       const { items: calendars } = await calRes.json();
       setCalendarData(calendars);
 
-      // define time window
       const today = new Date();
       const timeMin = today.toISOString();
-      const sevenDaysLater = new Date(today);
-      sevenDaysLater.setDate(today.getDate() + 7);
-      const timeMax = sevenDaysLater.toISOString();
+      const timeMax = new Date(
+        today.getTime() + 7 * 24 * 60 * 60 * 1000,
+      ).toISOString();
 
-      // fetch events per calendar
       const byCal: Record<string, any[]> = {};
       await Promise.all(
         calendars.map(async cal => {
@@ -218,14 +347,13 @@ export default function CalendarPage() {
               return start >= today;
             });
           } else {
-            console.warn(`Fehler Kalender ${cal.summary}:`, res.status);
+            console.warn(`Calendar ${cal.summary} error:`, res.status);
             byCal[cal.id] = [];
           }
         }),
       );
       setEventsByCalendar(byCal);
 
-      // unify events
       const googleEvents: unifiedEvent[] = Object.values(byCal)
         .flat()
         .map(ev => ({
@@ -235,6 +363,7 @@ export default function CalendarPage() {
           end: new Date(ev.end.dateTime || ev.end.date),
           raw: ev,
         }));
+
       const taskEvents: unifiedEvent[] = tasksData.map(task => ({
         source: 'task',
         title: task.title,
@@ -256,45 +385,40 @@ export default function CalendarPage() {
         ...habitEvents,
       ].sort((a, b) => a.start.getTime() - b.start.getTime());
 
-      // generate weekly plan
       const plan = await generateWeeklyPlan(combined, promptStr);
       setWeeklyPlan(plan);
       await saveWeeklyPlan(plan);
       setLoading(false);
     } catch (e: any) {
-      console.error('Fehler beim Abrufen/Planen:', e);
+      console.error('Error fetching or planning:', e);
       setError(e.message);
     }
   }
 
+  // enter edit mode
   function onEdit() {
-    setEditPrompt('');
-    setEditResult(null);
     setEditMode(true);
   }
 
   async function onStartEdit() {
     await refreshAccessToken();
-
     setError(null);
+
+    const existingPlan = await getWeeklyPlan();
     try {
       setLoading(true);
-      const result = await editWeeklyPlan(editPrompt);
+      // ask the AI to revise based on the user's editPrompt
+      const result = await editWeeklyPlan(editPrompt, existingPlan);
       setLoading(false);
+      // put the returned plan into editResult so it can be shown and confirmed
       setEditResult(result);
     } catch (e: any) {
-      console.error('🔴 onStartEdit error:', e);
+      console.error('Edit error:', e);
       setError(e.message);
     }
   }
 
-  async function onSaveEdit() {
-    if (!editResult) return;
-    await saveWeeklyPlan(editResult);
-    setWeeklyPlan(editResult);
-    setEditMode(false);
-  }
-
+  // navigate to create new plan
   function onCreateNew() {
     router.push({
       pathname: '/createWeekplan',
@@ -314,41 +438,112 @@ export default function CalendarPage() {
 
   return (
     <>
+      <EditEntryModal
+        visible={editEntryModalVisible}
+        initialDate={editedDate}
+        onSave={confirmEditEntry}
+        onCancel={() => setEditEntryModalVisible(false)}
+      />
       {loading ? (
         <CustomImageBackground imageUrl="bgLong">
           <LoadingScreen />
         </CustomImageBackground>
       ) : (
         <CustomImageBackground imageUrl="bg">
-          <View style={styles.headerContainer}>
-            {!editMode ? (
-              <BackButton />
-            ) : (
-              <BackButton onPress={() => setEditMode(false)} />
-            )}
-            <View style={styles.headerIcons}>
-              <ContextBarButton
-                icon={'trash-can'}
-                iconColor={'black'}
-                onPress={confirmDelete}
-              />
-
-              <ContextBarButton
-                icon={'upload'}
-                iconColor={'black'}
-                onPress={confirmPush}
+          {/* replace header when in multi-select mode */}
+          {selectionMode ? (
+            <View style={{ marginBottom: 20 }}>
+              <ContextBarMultiSelect
+                visible={selectionMode}
+                selectedCount={selectedIds.size}
+                selectedIds={Array.from(selectedIds)}
+                onCancel={handleExitSelection}
+                onDelete={handleDeleteFromPlan}
+                onEdit={handleEditEntry}
+                weekplanner={true}
               />
             </View>
-          </View>
-
+          ) : (
+            <View style={styles.headerContainer}>
+              {!editMode ? (
+                <BackButton onPress={() => router.navigate('/')} />
+              ) : (
+                <BackButton onPress={() => setEditMode(false)} />
+              )}
+              <View style={styles.headerIcons}>
+                <ContextBarButton
+                  icon="trash-can"
+                  iconColor="black"
+                  onPress={() => setDeleteDialogVisible(true)}
+                />
+                <ContextBarButton
+                  icon="google"
+                  iconColor="black"
+                  onPress={() => setdupDialogVisible(true)}
+                />
+              </View>
+              <IconButton
+                iconColor="#111c2d"
+                size={40}
+                icon="help-circle"
+                onPress={() => setShowModal(true)}
+                style={{
+                  position: 'absolute',
+                  top: 10,
+                  right: 10,
+                  zIndex: 999,
+                }}
+              />
+              <ErrorModal
+                visible={errorVisible}
+                onClose={() => setErrorVisible(false)}
+                message={errorMsg}
+              />
+              <DuplicateConfirmDialog
+                visible={dupDialogVisible}
+                onConfirm={handlePushToGoogleCalendar}
+                onCancel={() => setdupDialogVisible(false)}
+                title="Hochladen bestätigen"
+                message="Willst du alle Tasks/Habits der nächsten Woche in deinen Google Kalendar hochladen?"
+              />
+              <DuplicateConfirmDialog
+                visible={deleteDialogVisible}
+                onConfirm={handleDeleteFromGoogleCalendar}
+                onCancel={() => setDeleteDialogVisible(false)}
+                title="Löschen bestätigen"
+                message="Willst du alle Tasks/Habits aus deinem Google Kalendar löschen?"
+              />
+              <InfoModal
+                visible={showPromptModal}
+                onClose={() => setShowPromptModal(false)}
+                pages={helpPromptPages}
+              />
+              <InfoModal
+                visible={showModal}
+                onClose={() => setShowModal(false)}
+                pages={helpPages}
+              />
+            </View>
+          )}
           <ScrollView
             style={styles.scroll}
             contentContainerStyle={styles.container}
           >
             {editMode ? (
-              <View style={!editResult && styles.editCenter}>
+              <View style={!weeklyPlan && styles.editCenter}>
                 {editResult && <WeeklyPlanDisplay plan={editResult} />}
                 <Text style={styles.editLabel}>Was möchtest du ändern?</Text>
+                <Text
+                  onPress={() => setShowPromptModal(true)}
+                  style={{
+                    marginLeft: 20,
+                    marginBottom: 10,
+                    textDecorationLine: 'underline',
+                  }}
+                >
+                  *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
+                  hier für mehr Infos.
+                </Text>
                 <CustomInputfield
                   placeholder="Änderungs-Prompt"
                   value={editPrompt}
@@ -367,10 +562,14 @@ export default function CalendarPage() {
               </View>
             ) : (
               <>
-                {weeklyPlan ? (
-                  <View>
-                    <WeeklyPlanDisplay plan={weeklyPlan} />
-                  </View>
+                {planWithIds ? (
+                  <WeeklyPlanDisplay
+                    plan={planWithIds}
+                    selectionMode={selectionMode}
+                    selectedIds={Array.from(selectedIds)}
+                    onLongSelect={handleLongSelect}
+                    onToggleSelect={handleToggleSelect}
+                  />
                 ) : (
                   <Text style={styles.infoText}>
                     Kein Wochenplan vorhanden.
@@ -378,12 +577,10 @@ export default function CalendarPage() {
                 )}
               </>
             )}
-
             {error && <Text style={styles.error}>{error}</Text>}
           </ScrollView>
 
-          {/* Floating Action Buttons */}
-          {!editMode && (
+          {!editMode && !selectionMode && (
             <View style={styles.fabContainer}>
               <SecondaryButton
                 title="Bearbeiten"
@@ -400,25 +597,33 @@ export default function CalendarPage() {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1 },
+  scroll: {
+    flex: 1,
+  },
   container: {
     padding: 24,
     paddingTop: 16,
     paddingBottom: 120,
     alignItems: 'stretch',
   },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  editCenter: { paddingTop: 100 },
-  editLabel: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#111c2d',
-    marginBottom: 16,
-    textAlign: 'center',
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  editInput: { minHeight: 100, textAlignVertical: 'top' },
-  infoText: { textAlign: 'center', color: '#888', marginVertical: 16 },
-  error: { color: 'red', textAlign: 'center', marginTop: 16 },
+  editCenter: {
+    paddingTop: 100,
+  },
+  infoText: {
+    textAlign: 'center',
+    color: '#888',
+    marginVertical: 16,
+  },
+  error: {
+    color: 'red',
+    textAlign: 'center',
+    marginTop: 16,
+  },
   fabContainer: {
     position: 'absolute',
     bottom: 32,
@@ -427,12 +632,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
   },
-  button: {
-    position: 'absolute',
-    top: 20,
-    left: 10,
-    zIndex: 1000,
-  },
   headerContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -440,5 +639,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: Platform.OS === 'ios' ? 50 : 20,
   },
-  headerIcons: { flexDirection: 'row', marginLeft: 'auto' },
+  headerIcons: { flexDirection: 'row', marginLeft: 170 },
+  editLabel: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#111c2d',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  editInput: { minHeight: 100, textAlignVertical: 'top' },
 });

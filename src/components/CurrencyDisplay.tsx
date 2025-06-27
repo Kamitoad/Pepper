@@ -16,12 +16,14 @@ interface CurrencyDisplayProps {
   currencyId: number;
   refreshTrigger?: number;
   style?: StyleProp<ViewStyle>;
+  popupOffset?: number;
 }
 
 export default function CurrencyDisplay({
   currencyId = 1,
   refreshTrigger = 0,
   style,
+  popupOffset = 0,
 }: CurrencyDisplayProps) {
   // state for the current displayed amount
   const [amount, setAmount] = useState<number | null>(null);
@@ -130,11 +132,12 @@ export default function CurrencyDisplay({
           style={[
             styles.popup,
             {
-              transform: [{ translateY: popupY }],
+              transform: [{ translateY: popupY }, { translateY: popupOffset }],
               opacity: popupOpacity,
             },
           ]}
         >
+          {/* always display full delta without wrapping or clipping */}
           <Text style={styles.popupText}>+{delta}</Text>
         </Animated.View>
       )}
@@ -172,6 +175,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: '#b58763',
     fontWeight: 'bold',
+    flexWrap: 'nowrap',
+    overflow: 'visible',
   },
   // horizontal row for the currency symbol and amount
   field: {

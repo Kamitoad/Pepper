@@ -5,7 +5,6 @@ import {
   Keyboard,
   TouchableOpacity,
   Image,
-  Alert,
 } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 import SecondaryButton from '../../src/components/SecondaryButton';
@@ -21,6 +20,7 @@ import BackButton from '../../src/components/Navigation/BackButton';
 import CurrencyDisplay from '../../src/components/CurrencyDisplay';
 import LoadingScreen from '../../src/components/LoadingScreen';
 import ContextBarButton from '../../src/components/ContextBarButton';
+import ErrorModal from '../../src/components/ErrorModal';
 
 export default function Profile() {
   const [avatarUrl, setAvatarUrl] = useState(null);
@@ -28,6 +28,8 @@ export default function Profile() {
   const [editedName, setEditedName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [editMode, setEditMode] = useState<boolean>(false);
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('Etwas ist schiefgelaufen.');
   const router = useRouter();
   const { session } = useAuth();
 
@@ -49,7 +51,6 @@ export default function Profile() {
       if (error) console.error(error);
       else {
         setProfileName(data.profile_name);
-        setEditedName(data.profile_name);
       }
     };
 
@@ -73,7 +74,7 @@ export default function Profile() {
   }, []);
 
   useEffect(() => {
-    if (avatarUrl && avatarUrl.startsWith('file://')) {
+    if (avatarUrl?.startsWith('file://')) {
       saveProfile();
     }
   }, [avatarUrl]);
@@ -111,8 +112,8 @@ export default function Profile() {
 
       if (uploadError) {
         console.error(uploadError);
-        Alert.alert('Error', 'Beim Hochladen des Bilds ging etwas schief.');
-        setLoading(false);
+        setErrorMsg('Beim hochladen des Bilds lief etwas schief.');
+        setErrorVisible(true);
         return;
       }
 
@@ -133,15 +134,15 @@ export default function Profile() {
       });
 
       if (error) {
-        console.error(error);
-        Alert.alert('Error', 'Etwas ist hella schief gelaufen');
+        setErrorMsg('Beim Server ist etwas sehr schief gelaufen');
+        setErrorVisible(true);
       } else {
         setAvatarUrl(imageUrl); // show the uploaded image
         setLoading(false);
       }
     } catch (err) {
-      console.error(err);
-      Alert.alert('Error', 'Bitte versuche es erneut');
+      setErrorMsg('Bitte versuche es erneut.');
+      setErrorVisible(true);
     }
   };
 
@@ -199,6 +200,8 @@ export default function Profile() {
 
   const enableEditMode = () => {
     setEditMode(!editMode);
+    console.log(editedName);
+    setEditedName(profileName);
     if (editMode === false) setEditedName('');
   };
 
@@ -225,6 +228,7 @@ export default function Profile() {
                   icon={'pen'}
                   iconColor={'black'}
                   onPress={enableEditMode}
+                  testID="edit-button"
                 />
               </View>
             </View>
@@ -233,7 +237,11 @@ export default function Profile() {
             <View style={styles.userDetails}>
               <View style={styles.avatarSection}>
                 {editMode ? (
-                  <TouchableOpacity onPress={pickImage} disabled={loading}>
+                  <TouchableOpacity
+                    onPress={pickImage}
+                    disabled={loading}
+                    testID="pick-image-button"
+                  >
                     <View style={styles.imageContainer}>
                       <Image
                         source={require('../../src/assets/pbPlaceholder.png')}
@@ -283,9 +291,9 @@ export default function Profile() {
                 ) : (
                   <TextInput
                     style={styles.editName}
-                    value={editedName}
+                    value={profileName}
                     onSubmitEditing={Keyboard.dismiss}
-                    onChangeText={setEditedName}
+                    onChangeText={setProfileName}
                     selectionColor="#b58763"
                     outlineColor="#111c2d"
                     activeOutlineColor="#617782"
@@ -300,6 +308,10 @@ export default function Profile() {
                   currencyId={1}
                   style={{ alignItems: 'flex-start' }}
                 />
+                <CurrencyDisplay
+                  currencyId={2}
+                  style={{ alignItems: 'flex-start' }}
+                />
               </View>
             </View>
             <View style={styles.profileButtons}>
@@ -312,6 +324,23 @@ export default function Profile() {
                 color="#b58763"
                 onPress={handleLogout}
               />
+              <ErrorModal
+                visible={errorVisible}
+                onClose={() => setErrorVisible(false)}
+                message={errorMsg}
+              />
+            </View>
+            <View style={styles.footerLinks}>
+              <TouchableOpacity
+                onPress={() => router.push('/impressumDatenschutz/datenschutz')}
+              >
+                <Text style={styles.footerLinkText}>Datenschutz</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => router.push('/impressumDatenschutz/impressum')}
+              >
+                <Text style={styles.footerLinkText}>Impressum</Text>
+              </TouchableOpacity>
             </View>
           </View>
         </CustomImageBackground>
@@ -433,5 +462,25 @@ const styles = StyleSheet.create({
     gap: 20,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  footerLinks: {
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    marginTop: 40,
+    paddingVertical: 20,
+    backgroundColor: '#ecdfd8cc',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 30,
+  },
+  footerLinkText: {
+    textDecorationLine: 'underline',
+    color: '#000000',
   },
 });

@@ -18,15 +18,19 @@ interface Props {
   onDelete?: () => void;
   onCancel?: () => void;
   style?: ViewStyle;
+  weekplanner?: boolean;
+  onEdit?: (id: number) => void;
 }
 
 export default function ContextBarMultiSelect({
   selectedCount,
   selectedIds,
   onDelete = () => {},
+  onEdit,
   onCancel,
   visible,
   style,
+  weekplanner = false,
 }: Readonly<Props>) {
   const opacity = useRef(new Animated.Value(0)).current;
 
@@ -56,37 +60,62 @@ export default function ContextBarMultiSelect({
       <Text style={styles.counter}>{selectedCount} Ausgewählt</Text>
       {selectedCount === 1 && (
         <ContextBarButton
-          onPress={() =>
-            router.push({
-              pathname: './todoForm',
-              params: { todoId: String(selectedIds[0]) },
-            })
-          }
+          onPress={() => {
+            if (weekplanner) {
+              onEdit?.(selectedIds[0]);
+            } else {
+              router.push({
+                pathname: './todoForm',
+                params: { todoId: String(selectedIds[0]) },
+              });
+            }
+          }}
           icon="pencil"
           iconColor="black"
         />
       )}
       <ContextBarButton
         onPress={() => {
-          Alert.alert(
-            'Löschen bestätigen',
-            'Möchtest du die ausgewählten Todos wirklich löschen?',
-            [
-              {
-                text: 'Abbrechen',
-                style: 'cancel',
-              },
-              {
-                text: 'Löschen',
-                style: 'destructive',
-                onPress: async () => {
-                  await deleteTodos(selectedIds);
-                  onDelete?.(); // wichtig: damit TodoRead reagieren kann
+          if (weekplanner) {
+            Alert.alert(
+              'Löschen bestätigen',
+              'Möchtest du die ausgewählten Todos wirklich löschen?',
+              [
+                {
+                  text: 'Abbrechen',
+                  style: 'cancel',
                 },
-              },
-            ],
-            { cancelable: true },
-          );
+                {
+                  text: 'Löschen',
+                  style: 'destructive',
+                  onPress: async () => {
+                    onDelete?.();
+                  },
+                },
+              ],
+              { cancelable: true },
+            );
+          } else {
+            Alert.alert(
+              'Löschen bestätigen',
+              'Möchtest du die ausgewählten Todos wirklich löschen?',
+              [
+                {
+                  text: 'Abbrechen',
+                  style: 'cancel',
+                },
+                {
+                  text: 'Löschen',
+                  style: 'destructive',
+                  onPress: async () => {
+                    await deleteTodos(selectedIds);
+                    onDelete?.();
+                  },
+                },
+              ],
+              { cancelable: true },
+            );
+          }
         }}
         icon="trash-can"
         iconColor="black"

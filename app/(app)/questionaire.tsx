@@ -17,6 +17,7 @@ import SecondaryButton from '../../src/components/SecondaryButton';
 import SelectButton from '../../src/components/SelectButton';
 import CustomInputfield from '../../src/components/FormElements/CustomInputfield';
 import LoadingScreen from '../../src/components/LoadingScreen';
+import InfoModal, { InfoModalPage } from '../../src/components/InfoModal';
 
 export default function Questionnaire() {
   const { session } = useAuth();
@@ -29,6 +30,24 @@ export default function Questionnaire() {
     'questions' | 'submitting' | 'success' | 'error'
   >('questions');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [showPromptModal, setShowPromptModal] = useState(false);
+
+  const helpPromptPages: InfoModalPage[] = [
+    {
+      title: 'Hinweis!',
+      text: 'Hier wird mit einer KI gearbeitet. Alles was in dieses Feld eingegeben wird, wird direkt an eine KI weitergegeben und verarbeitet.',
+    },
+    {
+      title: 'Tipps zum Prompting',
+      text:
+        'Achte darauf möglichst konkret und präzise deine Wünsche zu formulieren. \n\n ' +
+        'Beispiel: \n ❌ "morgens arbeiten"  \n ✅ "Von 9-15 Uhr ist Arbeitszeit, danach..."',
+    },
+    {
+      title: 'Warum wird es benötigt?',
+      text: 'Der Kennenlernbogen dient dazu, Angaben über dich, die für die Verarbeitung von manchen Funktionen wichtig sind, zu erfassen.',
+    },
+  ];
 
   // fetchQuestions.tsx
   const fetchQuestions = useCallback(async () => {
@@ -198,9 +217,25 @@ export default function Questionnaire() {
           <Text variant="headlineLarge" style={textStyles.subtitle}>
             Kennenlernbogen
           </Text>
+          <InfoModal
+            visible={showPromptModal}
+            onClose={() => setShowPromptModal(false)}
+            pages={helpPromptPages}
+          />
         </View>
         <View style={styles.container}>
           <Text style={bigHighlightedText}>{q.question}</Text>
+          <Text
+            onPress={() => setShowPromptModal(true)}
+            style={{
+              marginLeft: 20,
+              marginBottom: 10,
+              textDecorationLine: 'underline',
+            }}
+          >
+            *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier für
+            mehr Infos.
+          </Text>
           {q.type === 'singleChoice' && q.choices ? (
             q.choices.map(choice => (
               <SelectButton
