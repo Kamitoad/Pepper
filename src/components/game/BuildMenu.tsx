@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     maxWidth: TILE_WIDTH * 0.9,
     textAlign: 'center',
   },
-  /** Badge showing count of duplicate items */
+  /** Badge showing count of duplicate items f*/
   countBadge: {
     position: 'absolute',
     top: 4,
