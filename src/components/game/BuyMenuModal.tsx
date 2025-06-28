@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState, useRef } from 'react';
 import {
   View,
@@ -13,8 +12,9 @@ import {
   UIManager,
   Platform,
   Animated,
+  TouchableOpacity,
 } from 'react-native';
-import { Button } from 'react-native-paper';
+import { Button, Icon } from 'react-native-paper';
 import {
   getFurnitureBuyMenu,
   getInventoryCounts,
@@ -23,6 +23,10 @@ import {
 } from '../../services/furniture';
 import CurrencyDisplay from '../CurrencyDisplay';
 import { assetMap } from '../../models/AssetMap';
+import ErrorModal from '../ErrorModal';
+
+const NutritionIcon = require('../../../src/assets/icons/nutrition.png');
+const RegularIcon = require('../../../src/assets/icons/regular.png');
 
 interface Props {
   /** Whether the modal is visible */
@@ -49,6 +53,7 @@ if (Platform.OS === 'android') {
  * Modal component that displays a grid of furniture items available for purchase.
  * Shows the current currency amount and live-updates the count of owned items.
  */
+let currentTower;
 export default function BuyMenuModal({
   visible,
   towerType,
@@ -64,6 +69,7 @@ export default function BuyMenuModal({
   const [counts, setCounts] = useState<Record<string, number>>({});
   // Trigger to re-render CurrencyDisplay when buying succeeds
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [errorVisible, setErrorVisible] = useState(false);
 
   /**
    * Load furniture menu and current inventory counts
@@ -87,6 +93,9 @@ export default function BuyMenuModal({
         Alert.alert('Error', e.message);
       } finally {
         setLoading(false);
+        setTimeout(() => {
+          currentTower = towerType;
+        }, 1000);
       }
     })();
   }, [visible, towerType]);
@@ -107,7 +116,7 @@ export default function BuyMenuModal({
     // Verify currency
     const ok = await checkCurrency(item.price, item.type);
     if (!ok) {
-      Alert.alert('Not enough funds', 'You do not have enough currency.');
+      setErrorVisible(true);
       LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       // Roll back count
       setCounts(prev => ({
@@ -152,7 +161,7 @@ export default function BuyMenuModal({
       <View style={styles.backdrop}>
         <View style={styles.container}>
           {/* Modal title */}
-          <Text style={styles.title}>Buy Furniture</Text>
+          <Text style={styles.title}>Möbel kaufen</Text>
 
           {/* Display current currency and trigger bounce on refreshTrigger */}
           <CurrencyDisplay
@@ -172,11 +181,17 @@ export default function BuyMenuModal({
               renderItem={renderTile}
             />
           )}
+          <ErrorModal
+            visible={errorVisible}
+            onClose={() => setErrorVisible(false)}
+            message="Du hast leider nicht genügend Geld für das Möbelstück"
+            title="Nicht genug Geld"
+          />
 
           {/* Close button */}
-          <Button onPress={onClose} style={styles.closeBtn}>
-            Close
-          </Button>
+          <TouchableOpacity style={styles.cancel} onPress={onClose}>
+            <Icon source="check" size={40} />
+          </TouchableOpacity>
         </View>
       </View>
     </Modal>
@@ -201,6 +216,10 @@ function FurnitureTile({
   const scale = useRef(new Animated.Value(1)).current;
   // Keep previous count to detect changes
   const prevCount = useRef(count);
+  const [showBuyButton, setShowBuyButton] = useState(false);
+
+  const currencyIcon =
+    currentTower === 'nutritionTower' ? NutritionIcon : RegularIcon;
 
   // Trigger bounce animation if count changes
   useEffect(() => {
@@ -217,23 +236,53 @@ function FurnitureTile({
   const imgSrc = assetMap[item.asset_key];
 
   return (
-    <View style={styles.tile}>
+    <TouchableOpacity
+      onPress={() => setShowBuyButton(!showBuyButton)}
+      style={styles.tile}
+    >
       {imgSrc ? (
-        <Image source={imgSrc} style={styles.tileImage} />
+        <Image
+          source={imgSrc}
+          style={showBuyButton ? styles.tileImageExtend : styles.tileImage}
+        />
       ) : (
-        <View style={[styles.tileImage, styles.noImage]}>
+        <View
+          style={[
+            showBuyButton ? styles.tileImageExtend : styles.tileImage,
+            styles.noImage,
+          ]}
+        >
           <Text>?</Text>
         </View>
       )}
+      {showBuyButton ? (
+        <>
+          <TouchableOpacity
+            style={styles.buyButtonArea}
+            onPress={() => console.log('buy')}
+          >
+            <Button
+              mode="contained"
+              onPress={onBuy}
+              style={styles.buyButton}
+              labelStyle={{
+                fontSize: 18,
+              }}
+            >
+              Buy
+            </Button>
+          </TouchableOpacity>
+        </>
+      ) : null}
       <Text style={styles.itemName}>{item.name}</Text>
-      <Text style={styles.itemPrice}>Price: {item.price}</Text>
+      <View style={styles.priceRow}>
+        <Image source={currencyIcon} style={styles.currencyIcon} />
+        <Text style={styles.itemPrice}>{item.price}</Text>
+      </View>
       <Animated.Text style={[styles.itemCount, { transform: [{ scale }] }]}>
-        Owned: {count}
+        Bestand: {count}
       </Animated.Text>
-      <Button mode="contained" onPress={onBuy} compact>
-        Buy
-      </Button>
-    </View>
+    </TouchableOpacity>
   );
 }
 
@@ -245,14 +294,17 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   container: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
+    backgroundColor: '#ecdfd8',
+    borderRadius: 20,
+    borderStyle: 'solid',
+    borderWidth: 5,
+    borderColor: '#111c2d',
     padding: 16,
     maxHeight: '80%',
   },
   title: {
     fontSize: 20,
-    fontWeight: '600',
+    fontWeight: 'bold',
     textAlign: 'center',
     marginBottom: 12,
   },
@@ -264,36 +316,83 @@ const styles = StyleSheet.create({
     margin: 8,
     padding: 8,
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
-    borderRadius: 8,
+  },
+  buyButton: {
+    backgroundColor: 'transparent',
   },
   tileImage: {
-    width: 80,
-    height: 80,
+    width: 160,
+    height: 160,
     resizeMode: 'contain',
-    marginBottom: 8,
+    borderRadius: 20,
+    padding: 16,
+    borderStyle: 'solid',
+    borderWidth: 4,
+    borderColor: '#111c2d',
+    backgroundColor: '#d4b8a8',
+  },
+  tileImageExtend: {
+    width: 160,
+    height: 160,
+    resizeMode: 'contain',
+    borderRadius: 20,
+    borderBottomRightRadius: 0,
+    borderBottomLeftRadius: 0,
+    padding: 16,
+    borderStyle: 'solid',
+    borderWidth: 4,
+    borderColor: '#111c2d',
+    backgroundColor: '#d4b8a8',
+  },
+  buyButtonArea: {
+    width: 160,
+    backgroundColor: '#617782',
+    borderRadius: 20,
+    borderTopRightRadius: 0,
+    borderTopLeftRadius: 0,
+    borderWidth: 4,
+    borderTopWidth: 0,
+    borderColor: '#111c2d',
+    borderStyle: 'solid',
   },
   noImage: {
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#ddd',
+    backgroundColor: 'transparent',
   },
   itemName: {
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 16,
+    fontWeight: 'bold',
     textAlign: 'center',
   },
   itemPrice: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     marginTop: 4,
+  },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  currencyIcon: {
+    width: 24,
+    height: 24,
+    marginRight: 4,
   },
   itemCount: {
     fontSize: 12,
     color: '#666',
     marginBottom: 8,
   },
-  closeBtn: {
+  cancel: {
+    backgroundColor: '#b58763',
+    borderRadius: 40,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    borderStyle: 'solid',
+    padding: 3,
     marginTop: 12,
+    alignSelf: 'center',
   },
 });

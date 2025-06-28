@@ -82,11 +82,11 @@ const BuildMenu = forwardRef<View, AnimatedBuildMenuProps>(
         >
           {/* Show placeholder text if inventory is empty */}
           {grouped.length === 0 ? (
-            <Text style={styles.emptyText}>Your inventory is empty.</Text>
+            <Text style={styles.emptyText}>Dein Inventar ist leer.</Text>
           ) : (
             <>
               {/* Menu title */}
-              <Text style={styles.title}>Build Menu</Text>
+              <Text style={styles.title}>Baumenü</Text>
 
               {/* Scrollable grid of item tiles */}
               <ScrollView
@@ -157,10 +157,12 @@ const styles = StyleSheet.create({
   container: {
     width: SCREEN_WIDTH,
     height: SCREEN_HEIGHT * 0.3,
-    backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderColor: '#ccc',
+    backgroundColor: '#ecdfd8',
+    borderTopWidth: 6,
+    borderColor: '#111c2d',
+    borderStyle: 'solid',
     paddingTop: 8,
+    paddingRight: 60,
     zIndex: 2,
   },
   /** Title text at top of menu */
@@ -168,7 +170,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     color: '#333',
-    marginLeft: 12,
+    marginLeft: 14,
     marginBottom: 6,
   },
   /** ScrollView styling */
@@ -183,12 +185,15 @@ const styles = StyleSheet.create({
   },
   /** Individual item tile */
   tile: {
-    width: TILE_WIDTH,
+    width: TILE_WIDTH * 1.2,
     height: TILE_HEIGHT,
     margin: TILE_MARGIN,
     alignItems: 'center',
     borderRadius: 8,
-    backgroundColor: '#f5f5f5',
+    borderStyle: 'solid',
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    backgroundColor: '#d4b8a8',
     paddingTop: 8,
   },
   /** Image inside tile */
@@ -205,8 +210,8 @@ const styles = StyleSheet.create({
   },
   /** Label under the image */
   itemLabel: {
-    fontSize: 10,
-    color: '#333',
+    fontSize: 14,
+    color: 'black',
     maxWidth: TILE_WIDTH * 0.9,
     textAlign: 'center',
   },
@@ -221,13 +226,13 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   countText: {
-    fontSize: 10,
+    fontSize: 14,
     color: '#333',
   },
   /** Text when inventory is empty */
   emptyText: {
     color: '#555',
-    fontSize: 14,
+    fontSize: 18,
     textAlign: 'center',
     marginTop: 16,
   },

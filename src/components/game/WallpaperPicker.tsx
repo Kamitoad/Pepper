@@ -12,6 +12,7 @@ import {
 import { useWallpaperTemplates } from '../../hooks/useWallpaperTemplates';
 import { WallAssetMap } from '../../models/WallAssetMap'; // maps a wall_key to a local image asset
 import CurrencyDisplay from '../CurrencyDisplay';
+import { Icon } from 'react-native-paper';
 
 // Base price added to each wallpaper’s individual template price
 const BASE_FLOOR_PRICE = 1000;
@@ -61,7 +62,7 @@ export default function WallpaperPicker({
         {/* White container card for the picker */}
         <View style={styles.container}>
           {/* Modal title */}
-          <Text style={styles.title}>Buy New Floor</Text>
+          <Text style={styles.title}>Neue Etage bauen</Text>
 
           {/* Display the user’s current currency balance */}
           <CurrencyDisplay currencyId={currencyId} />
@@ -115,7 +116,7 @@ export default function WallpaperPicker({
 
           {/* Cancel button to close the modal without selecting */}
           <TouchableOpacity style={styles.cancel} onPress={onCancel}>
-            <Text>Cancel</Text>
+            <Icon source="check" size={40} />
           </TouchableOpacity>
         </View>
       </View>
@@ -134,9 +135,12 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   container: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    padding: 16,
+    backgroundColor: '#ecdfd8',
+    borderRadius: 24,
+    borderWidth: 5,
+    borderColor: '#111c2d',
+    borderStyle: 'solid',
+    padding: 12,
     maxHeight: '80%', // prevent overflow on short screens
   },
   title: {
@@ -158,13 +162,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   image: {
-    width: 100,
-    height: 100,
+    width: 160,
+    height: 160,
     resizeMode: 'cover',
-    borderRadius: 4,
+    borderRadius: 20,
+    borderWidth: 4,
+    borderColor: '#111c2d',
+    borderStyle: 'solid',
   },
   label: {
+    fontSize: 16,
     marginTop: 4,
+    fontWeight: 'bold',
     textAlign: 'center',
   },
   priceRow: {
@@ -173,8 +182,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   currencyIcon: {
-    width: 16,
-    height: 16,
+    width: 24,
+    height: 24,
     marginRight: 4,
   },
   price: {
@@ -182,7 +191,13 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   cancel: {
+    backgroundColor: '#b58763',
+    borderRadius: 40,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    borderStyle: 'solid',
+    padding: 3,
     marginTop: 12,
-    alignSelf: 'flex-end',
+    alignSelf: 'center',
   },
 });

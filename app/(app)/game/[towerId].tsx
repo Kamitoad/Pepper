@@ -48,6 +48,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { FurnitureTemplate } from '../../../src/models/Tower';
 import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
 import GameHudButton from '../../../src/components/game/GameHudButton';
+import ErrorModal from '../../../src/components/ErrorModal';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 // Create an animated version of ScrollView
@@ -283,6 +284,7 @@ export default function TowerScreen() {
   const [nextLevel, setNextLevel] = useState(0);
   const [modalVisible, setModalVisible] = useState(false);
   const [buyModalVisible, setBuyModalVisible] = useState(false);
+  const [errorVisible, setErrorVisible] = useState(false);
 
   // Show loading spinner until both tower and inventory are ready
   if (towerLoading || (!inventoryLoaded && invLoading)) {
@@ -343,7 +345,7 @@ export default function TowerScreen() {
               setModalVisible(false);
               await addFloor(nextLevel, wallKey);
             } catch (e: any) {
-              alert(e.message);
+              setErrorVisible(true);
             }
           }}
         />
@@ -362,6 +364,12 @@ export default function TowerScreen() {
           }}
           scrollEventThrottle={16}
         >
+          <ErrorModal
+            visible={errorVisible}
+            onClose={() => setErrorVisible(false)}
+            message="Du hast leider nicht genügend Geld für das Möbelstück"
+            title="Nicht genug Geld"
+          />
           {/* Button to add a new floor (launches wallpaper picker) */}
           <View style={styles.newFloorWrapper}>
             <FAB
@@ -413,18 +421,17 @@ export default function TowerScreen() {
           </View>
         </AnimatedScrollView>
 
+        {/* Build-mode toggle */}
+        <GameHudButton
+          onPress={() => setBuildMode(b => !b)}
+          color="#b58763"
+          iconColor="#111c2d"
+          icon={buildMode ? 'cancel' : 'briefcase'}
+          bottom={190}
+          right={20}
+        />
 
-          {/* Build-mode toggle */}
-          <GameHudButton
-            onPress={() => setBuildMode(b => !b)}
-            color="#b58763"
-            iconColor="#111c2d"
-            icon={buildMode ? 'cancel' : 'briefcase'}
-            bottom={190}
-            right={20}
-          />
-
-          {/* Open Buy Menu */}
+        {/* Open Buy Menu */}
         <GameHudButton
           onPress={() => setBuyModalVisible(true)}
           color="#617782"

@@ -7,6 +7,7 @@ import {
   StyleProp,
   ViewStyle,
   Animated,
+  Image,
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { textStyles } from '../styles/fontStyles';
@@ -145,12 +146,21 @@ export default function CurrencyDisplay({
       {/* currency badge with bounce animation */}
       <Animated.View style={[styles.field, { transform: [{ scale }] }]}>
         {showBitcoin && (
-          <Text style={[textStyles.secondaryButtonFont, styles.text]}>₿</Text>
+          <Image
+            source={require('../assets/cash/regular.png')}
+            style={{ width: 35, height: 35, padding: 6 }}
+          />
+        )}
+        {!showBitcoin && (
+          <Image
+            source={require('../assets/cash/nutrition.png')}
+            style={{ width: 30, height: 40, padding: 6 }}
+          />
         )}
         <Text
           style={[textStyles.secondaryButtonFont, styles.text, styles.number]}
         >
-          {showBitcoin ? amount : `${prefix}${amount}`}
+          {amount}
         </Text>
       </Animated.View>
     </View>
