@@ -6,7 +6,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   ImageBackground,
-  LayoutChangeEvent,
+  LayoutChangeEvent, Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { supabase } from '../../../src/utils/supabase';
@@ -22,6 +22,8 @@ const MAP_BG = require('../../../src/assets/backgrounds/mapBackground.jpg');
 const IMAGE_WIDTH = 600;
 const IMAGE_HEIGHT = 1900;
 const IMG_RATIO = IMAGE_WIDTH / IMAGE_HEIGHT;
+const NutritionIcon = require('../../../src/assets/icons/nutrition.png');
+const RegularIcon  = require('../../../src/assets/icons/regular.png');
 
 const HIT_AREAS: Record<'todoTower' | 'nutritionTower', { x: number; y: number; w: number; h: number }> = {
   todoTower:      { x: -19.0, y: 45.5, w: 51.0, h: 30.0 },
@@ -120,7 +122,7 @@ export default function MapScreen() {
             const count = currencies[currencyId - 1] ?? 0;
 
             // Icon wählen
-            const iconName = currencyId === 2 ? 'apple' : 'cash';
+            const iconName = currencyId === 2 ? NutritionIcon : RegularIcon;
 
             return (
                 <React.Fragment key={t.id}>
@@ -145,10 +147,9 @@ export default function MapScreen() {
                     styles.currencyBadge,
                     { left: badgeLeft, top: badgeTop, width: BADGE_W, height: BADGE_H }
                   ]}>
-                    <IconButton
-                        icon={iconName}
-                        size={30}
-                        style={{ margin: 0 }}
+                    <Image
+                      source={iconName}
+                      style={styles.currencyIcon}
                     />
                     <Text style={styles.badgeText}>{count}</Text>
                   </View>
@@ -168,6 +169,12 @@ const styles = StyleSheet.create({
   map: { flex: 1, position: 'relative' },
   mapImage: {},
   hitBox: { position: 'absolute' },
+  currencyIcon: {
+    width: 26,
+    height: 26,
+    marginLeft: 2,
+    marginRight: 4,
+  },
   currencyBadge: {
     position: 'absolute',
     flexDirection: 'row',
@@ -177,12 +184,11 @@ const styles = StyleSheet.create({
     elevation: 4,
     borderWidth: 2,
     borderColor: '#000',
-
   },
   badgeText: {
     color: '#000',
     fontWeight: 'bold',
-    fontSize: 14,
+    fontSize: 16,
     marginRight: 4,
   },
 });

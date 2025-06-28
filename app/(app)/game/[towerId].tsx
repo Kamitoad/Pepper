@@ -40,6 +40,8 @@ import { Floor } from '../../../src/components/game/floor';
 import WallpaperPicker from '../../../src/components/game/WallpaperPicker';
 import { gameStyles, TOWER_WIDTH, FLOOR_HEIGHT } from '../../../src/styles/gameStyles';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
+import GameHudButton from '../../../src/components/game/GameHudButton';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
@@ -310,7 +312,7 @@ export default function TowerScreen() {
             {/* Add-Floor FAB */}
             <View style={styles.newFloorWrapper}>
               <FAB
-                  icon="plus"
+                  icon="hammer"
                   style={styles.newFloorFab}
                   loading={floorBuyLoading}
                   onPress={() => {
@@ -359,18 +361,24 @@ export default function TowerScreen() {
 
 
           {/* Build-mode toggle */}
-          <FAB
-              icon={buildMode ? 'eye-outline' : 'hammer'}
-              style={styles.buildFab}
-              onPress={() => setBuildMode((b) => !b)}
+          <GameHudButton
+            onPress={() => setBuildMode((b) => !b)}
+            color="#b58763"
+            iconColor="#111c2d"
+            icon={buildMode ? 'cancel' : 'briefcase'}
+            bottom={190}
+            right={20}
           />
 
           {/* Open Buy Menu */}
-          <FAB
-              icon="plus"
-              style={styles.addFab}
-              onPress={() => setBuyModalVisible(true)}
-          />
+        <GameHudButton
+          onPress={() => setBuyModalVisible(true)}
+          color="#617782"
+          iconColor="white"
+          icon="cart-arrow-down"
+          bottom={60}
+          right={20}
+        />
 
           {/* Inventory menu (slide/fade) */}
           {buildMode && (
@@ -443,7 +451,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   newFloorFab: {
-    backgroundColor: '#4caf50',
+    justifyContent: 'center',
+    textAlign: 'center',
+    backgroundColor: '#b58763',
+    paddingHorizontal: 60,
+    borderRadius: 20,
+    borderColor: '#111c2d',
+    borderWidth: 4,
+    borderStyle: 'solid',
   },
   buildFab: {
     position: 'absolute',

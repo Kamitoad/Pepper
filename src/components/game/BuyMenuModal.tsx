@@ -198,8 +198,11 @@ const s = StyleSheet.create({
         padding: 16,
     },
     container: {
-        backgroundColor: '#fff',
-        borderRadius: 8,
+        backgroundColor: '#ecdfd8',
+        borderRadius: 22,
+        borderColor: '#111c2d',
+        borderStyle: 'solid',
+        borderWidth: 4,
         padding: 16,
         maxHeight: '80%',
     },
@@ -215,8 +218,8 @@ const s = StyleSheet.create({
         margin: 8,
         padding: 8,
         alignItems: 'center',
-        backgroundColor: '#f5f5f5',
-        borderRadius: 8,
+        backgroundColor: '#d4b8a8',
+        borderRadius: 20,
     },
     tileImage: {
         width: 80,
@@ -232,5 +235,7 @@ const s = StyleSheet.create({
     itemName: { fontSize: 14, fontWeight: '500', textAlign: 'center' },
     itemPrice: { fontSize: 14, fontWeight: '600', marginTop: 4 },
     itemCount: { fontSize: 12, color: '#666', marginBottom: 8 },
-    closeBtn: { marginTop: 12 },
+    closeBtn: {
+        marginTop: 12,
+    },
 });
