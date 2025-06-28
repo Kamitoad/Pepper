@@ -1,7 +1,7 @@
 import { Gesture } from 'react-native-gesture-handler';
 
 export type InventoryItemType = {
-  id: string;
+  id: string | number;
   furniture_id: string;
   furniture_templates: {
     name: string;

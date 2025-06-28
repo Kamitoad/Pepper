@@ -11,8 +11,8 @@ import { supabase } from '../../utils/supabase';
  * @param inventoryIds – array of inventory record IDs to delete
  */
 export async function deleteInventoryItems(
-  userId: string,
-  inventoryIds: string[],
+    userId: string,
+    inventoryIds: (string | number)[],
 ): Promise<void> {
   const { error } = await supabase
     .from('inventory')

@@ -1,16 +1,17 @@
-// src/components/game/FurnitureItem.tsx
 import React from 'react';
-import {View, Text, PixelRatio, StyleSheet, Image} from 'react-native';
+import { View, Text, PixelRatio, StyleSheet, Image } from 'react-native';
 import { FurnitureTemplate, UserFurniture } from '../../models/Tower';
-import {PlacedAssetMap} from "../../models/PlacedAssetMap";
+import { PlacedAssetMap } from '../../models/PlacedAssetMap';
 
 export function FurnitureItem({
-                                item,
-                                layout,
+  item,
+  layout,
   gridCols,
-                                gridRows,
-                              }: {
-  item: UserFurniture & { furniture_templates: FurnitureTemplate & { assetKey: string } };
+  gridRows,
+}: {
+  item: UserFurniture & {
+    furniture_templates: FurnitureTemplate & { assetKey: string };
+  };
   layout: { width: number; height: number };
   gridCols: number;
   gridRows: number;
@@ -28,24 +29,22 @@ export function FurnitureItem({
   // pull the image out of your map
   const source = PlacedAssetMap[item.furniture_templates.asset_key];
 
-
   return (
-      <View style={[styles.container, { left, top, width: w, height: h }]}>
-        {source ? (
+    <View style={[styles.container, { left, top, width: w, height: h }]}>
+      {source ? (
         <Image
-                source={source}
-                style={{ width: w, height: h }}
+          source={source}
+          style={{ width: w, height: h }}
           resizeMode="contain"
-            />
-        ) : (
-            <View style={styles.fallback}>
-              <Text style={styles.text}>?</Text>
-            </View>
-        )}
-      </View>
+        />
+      ) : (
+        <View style={styles.fallback}>
+          <Text style={styles.text}>?</Text>
+        </View>
+      )}
+    </View>
   );
 }
-
 
 export const styles = StyleSheet.create({
   container: {
