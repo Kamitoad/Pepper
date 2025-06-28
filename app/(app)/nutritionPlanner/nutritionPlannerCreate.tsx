@@ -551,17 +551,37 @@ export default function NutritionPlannerCreate() {
                 Wie möchtest du deinen nächsten Ernährungsplan haben?
               </Dialog.Title>
               <Dialog.Content style={styles.dialogContent}>
-                <Text
-                  onPress={() => setShowPromptModal(true)}
+                <View
                   style={{
-                    marginLeft: 10,
-                    marginBottom: 10,
-                    textDecorationLine: 'underline',
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    width: '80%',
                   }}
                 >
-                  *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
-                  hier für mehr Infos.
-                </Text>
+                  <IconButton
+                    size={20}
+                    style={{
+                      borderWidth: 3,
+                      borderColor: '#111c2d',
+                      backgroundColor: '#617782',
+                      borderRadius: 40,
+                    }}
+                    icon="information"
+                    onPress={() => setShowPromptModal(true)}
+                    iconColor="white"
+                  />
+                  <Text
+                    onPress={() => setShowPromptModal(true)}
+                    style={{
+                      textDecorationLine: 'underline',
+                      marginLeft: 10,
+                    }}
+                  >
+                    *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
+                    hier für mehr Infos.
+                  </Text>
+                </View>
                 <CustomInputfield
                   placeholder="Was ist dir wichtig?"
                   value={prompt}
@@ -607,17 +627,37 @@ export default function NutritionPlannerCreate() {
                 Rezepte bearbeiten
               </Dialog.Title>
               <Dialog.Content style={styles.dialogContent}>
-                <Text
-                  onPress={() => setShowPromptModal(true)}
+                <View
                   style={{
-                    marginLeft: 10,
-                    marginBottom: 10,
-                    textDecorationLine: 'underline',
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    width: '80%',
                   }}
                 >
-                  *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
-                  hier für mehr Infos.
-                </Text>
+                  <IconButton
+                    size={20}
+                    style={{
+                      borderWidth: 3,
+                      borderColor: '#111c2d',
+                      backgroundColor: '#617782',
+                      borderRadius: 40,
+                    }}
+                    icon="information"
+                    onPress={() => setShowPromptModal(true)}
+                    iconColor="white"
+                  />
+                  <Text
+                    onPress={() => setShowPromptModal(true)}
+                    style={{
+                      textDecorationLine: 'underline',
+                      marginLeft: 10,
+                    }}
+                  >
+                    *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
+                    hier für mehr Infos.
+                  </Text>
+                </View>
                 <CustomInputfield
                   placeholder="Bearbeitungswunsch"
                   value={editPrompt}

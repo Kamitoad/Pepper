@@ -13,6 +13,7 @@ export type UserFurniture = {
   profile_id: string; // FK → profiles(id)
   floor_id: string; // FK → floors(id)
   furniture_id: string; // FK → furniture_templates(id)
+  templateid: string;
   purchased: boolean; // nur true wird mitgeladen
   pos_x: number; // Prozent innerhalb des Floors
   pos_y: number;
@@ -21,6 +22,7 @@ export type UserFurniture = {
 
 // src/models/FurnitureTemplate.ts
 export type FurnitureTemplate = {
+  price: number;
   id: string;
   name: string;
   type: 'todoFloor' | 'nutritionFloor' | 'mentalHealthFloor';

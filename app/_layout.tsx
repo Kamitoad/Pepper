@@ -12,15 +12,7 @@ import 'react-native-get-random-values';
 enableScreens();
 
 export default function RootLayout() {
-  useEffect(() => {
-    const lockOrientation = async () => {
-      await ScreenOrientation.lockAsync(
-        ScreenOrientation.OrientationLock.PORTRAIT_UP,
-      );
-    };
 
-    lockOrientation();
-  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

@@ -6,7 +6,7 @@ import {
   ImageBackground,
   Dimensions,
 } from 'react-native';
-import { Text } from 'react-native-paper';
+import { IconButton, Text } from 'react-native-paper';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/services/Auth';
 import { supabase } from '../../src/utils/supabase';
@@ -225,17 +225,37 @@ export default function Questionnaire() {
         </View>
         <View style={styles.container}>
           <Text style={bigHighlightedText}>{q.question}</Text>
-          <Text
-            onPress={() => setShowPromptModal(true)}
+          <View
             style={{
-              marginLeft: 20,
-              marginBottom: 10,
-              textDecorationLine: 'underline',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              width: '80%',
             }}
           >
-            *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier für
-            mehr Infos.
-          </Text>
+            <IconButton
+              size={20}
+              style={{
+                borderWidth: 3,
+                borderColor: '#111c2d',
+                backgroundColor: '#617782',
+                borderRadius: 40,
+              }}
+              icon="information"
+              onPress={() => setShowPromptModal(true)}
+              iconColor="white"
+            />
+            <Text
+              onPress={() => setShowPromptModal(true)}
+              style={{
+                textDecorationLine: 'underline',
+                marginLeft: 10,
+              }}
+            >
+              *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier
+              für mehr Infos.
+            </Text>
+          </View>
           {q.type === 'singleChoice' && q.choices ? (
             q.choices.map(choice => (
               <SelectButton
