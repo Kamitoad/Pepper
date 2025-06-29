@@ -113,6 +113,21 @@ export default function TodoRead() {
       images: [require('../../../src/assets/help/ki_planung.jpg')],
     },
     {
+      title: 'Aufgabe Erledigen',
+      text: 'Wenn du deine Aufgabe erldigt hast, drücke einfach auf den braunen Knopf. Somit hast du die Aufgabe erledigt und bekommst eine Belohnung dafür!',
+      images: [require('../../../src/assets/help/task_erledigen.jpg')],
+    },
+    {
+      title: 'Aufgabe erweitern',
+      text: 'Wenn eine Aufgabe mal eine sehr ausführliche Beschreibung benötigt, kann es vorkommen, dass der Beschreibungstext nicht mehr sichtbar ist.',
+      images: [require('../../../src/assets/help/task_expanding_1.jpg')],
+    },
+    {
+      title: 'Aufgabe erweitern',
+      text: 'Um dann trotzdem noch deine Beschreibung lesen zu können - einfach die Aufgabe andrücken!',
+      images: [require('../../../src/assets/help/task_expanding_2.jpg')],
+    },
+    {
       title: 'Sortierung',
       text: 'Sortieren geht entweder anhand der Priorität der Aufgabe oder nach der Fälligkeitkeit. Je nachdem was du präferierst.',
       images: [require('../../../src/assets/help/sorting_search.jpg')],

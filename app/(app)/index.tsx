@@ -34,11 +34,11 @@ export default function Index() {
   const helpPages: InfoModalPage[] = [
     {
       title: 'Dashboard',
-      text: 'Willkommen auf dem Dashboard! Hier siehst du alle aktuellen Möglichkeiten auf einen Blick. Von hier kannst du alle 4 Funktionen, sowie dein Profil erreichen.',
+      text: 'Willkommen auf dem Dashboard! Hier siehst du alle aktuellen Möglichkeiten auf einen Blick. Von hier kannst du alle vier Funktionen, sowie dein Profil erreichen.',
     },
     {
       title: 'ToDos',
-      text: 'Hier kannst du persönliche Aufgaben und Ziele für dich Erstellen und sie managen.',
+      text: 'Hier kannst du persönliche Aufgaben und Ziele für dich erstellen und sie managen.',
       images: [require('../../src/assets/help/todo_overview_dashboardjpg.jpg')],
     },
     {
