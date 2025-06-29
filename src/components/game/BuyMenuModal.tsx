@@ -321,8 +321,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   tileImage: {
-    width: 160,
-    height: 160,
+    width: 120,
+    height: 120,
     resizeMode: 'contain',
     borderRadius: 20,
     padding: 16,
@@ -332,8 +332,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#d4b8a8',
   },
   tileImageExtend: {
-    width: 160,
-    height: 160,
+    width: 120,
+    height: 120,
     resizeMode: 'contain',
     borderRadius: 20,
     borderBottomRightRadius: 0,
