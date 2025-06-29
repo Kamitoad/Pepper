@@ -42,6 +42,9 @@ import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
+import towerFab from '../../../src/components/Navigation/toweFab';
+import TowerFab from '../../../src/components/Navigation/toweFab';
+import { supabase } from '../../../src/utils/supabase';
 
 const theme = {
   ...DefaultTheme,
@@ -83,6 +86,33 @@ export default function NutritionPlannerCreate() {
   const [pendingIndices, setPendingIndices] = useState<number[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [showPromptModal, setShowPromptModal] = useState(false);
+
+  // Tower-ID für direct jump
+  const [todoTowerId, setTodoTowerId] = useState<string | null>(null);
+  useEffect(() => {
+    (async () => {
+      const { data, error } = await supabase
+        .from('towers')
+        .select('id')
+        .eq('type', 'nutritionTower')
+        .single();
+      if (!error && data) setTodoTowerId(data.id);
+    })();
+  }, []);
+
+  // Navigate to the user's nutrition tower via FAB
+  const goToTower = (): void => {
+    if (!todoTowerId) return;
+    router.push({
+      pathname: '/game/[towerId]',
+      params: {
+        towerId: todoTowerId,
+        from: 'module',
+        towerType: 'nutritionTower',
+        moduleRoute: '/nutritionPlanner/nutritionPlannerCreate',
+      },
+    });
+  };
 
   const helpPages: InfoModalPage[] = [
     {
@@ -511,6 +541,11 @@ export default function NutritionPlannerCreate() {
             </>
           )}
         </Appbar.Header>
+
+        <TowerFab
+          onPress={goToTower}
+          style={{ bottom: 140, right: 20 }}
+        ></TowerFab>
 
         <View style={styles.container}>
           <InfoModal
