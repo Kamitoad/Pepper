@@ -409,6 +409,7 @@ export default function TowerScreen() {
                   placedItems={placedItems.filter(pi => pi.floorId === fl.id)}
                   hoverPos={hover}
                   hoverSize={hoverSize}
+                  // @ts-ignore
                   loadingItemIds={loadingItems}
                   onCreateGesture={createGestureForItem}
                   onPlaceGesture={createGestureForPlaced}
