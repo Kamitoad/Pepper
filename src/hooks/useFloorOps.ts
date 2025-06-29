@@ -40,7 +40,7 @@ export function useFloorOps(
    * @returns the newly created Floor record (from buyFloor), or undefined if invalid params
    */
   const addFloor = useCallback(
-    async (nextLevel: number) => {
+    async (nextLevel: number, wallKey: string) => {
       // Guard: do nothing if required parameters are missing
       if (!userId || !towerId || !towerType) {
         return;
@@ -52,7 +52,13 @@ export function useFloorOps(
 
       try {
         // Perform the purchase + DB insertion
-        const newFloor = await buyFloor(userId, towerId, towerType, nextLevel);
+        const newFloor = await buyFloor(
+          userId,
+          towerId,
+          towerType,
+          nextLevel,
+          wallKey,
+        );
         // Reload tower & floor data to reflect the new floor
         await refetch?.();
         return newFloor;

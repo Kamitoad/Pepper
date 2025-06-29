@@ -1,27 +1,21 @@
 {
   "expo": {
-    "name": "pepper2",
+    "name": "Pepper",
     "icon": "./src/assets/new_logo.png",
     "slug": "pepper2",
     "scheme": "pepper2",
     "android": {
       "package": "com.leonfs0412.pepper"
     },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": ["**/*",
+      "**/assets/**"
+    ],
     "splash": {
       "image": "./src/assets/new_logo.png",
       "resizeMode": "contain",
       "backgroundColor": "#111c2d"
     },
     "plugins": [
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "kotlinVersion": "1.9.25"
-          }
-        }
-      ],
       [
         "@react-native-google-signin/google-signin"
       ],

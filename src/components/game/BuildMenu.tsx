@@ -1,197 +1,241 @@
-// src/components/game/BuildMenu.tsx
-
 import React, { forwardRef, useMemo } from 'react';
-import { View, Text, StyleSheet, Dimensions, ScrollView } from 'react-native';
-import { GestureDetector, Gesture } from 'react-native-gesture-handler';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Dimensions,
+  ScrollView,
+  Image,
+} from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  withTiming,
+} from 'react-native-reanimated';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { BuildMenuProps, InventoryItemType } from '../../models/BuildMenu';
+import { assetMap } from '../../models/AssetMap';
 
-// Get screen dimensions for responsive styling
+// Retrieve device screen dimensions for responsive layout
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
-// Define a base cell size for icon placeholders
-const ICON_CELL_SIZE = 20;
+
+// Layout constants: horizontal padding, tile margins, number of columns, and scale factor
+const H_PADDING = 12;
+const TILE_MARGIN = 8;
+const NUM_COLS = 3;
+const TILE_SCALE = 0.5;
+
+// Calculate base tile width based on screen width and margins, then apply scale
+const baseTileWidth =
+  (SCREEN_WIDTH - H_PADDING * 2 - NUM_COLS * TILE_MARGIN * 2) / NUM_COLS;
+const TILE_WIDTH = baseTileWidth * TILE_SCALE;
+// Add extra space below the image for labels/badges
+const TILE_HEIGHT = TILE_WIDTH + 24;
+
+type AnimatedBuildMenuProps = BuildMenuProps & {
+  /**
+   * When true, the menu is hidden (animated off-screen) and not interactive
+   */
+  hidden?: boolean;
+};
 
 /**
- * BuildMenu
- *
- * A bottom-docked panel that shows the user's inventory as draggable items.
- * Identical items are grouped with a count badge.
- * Supports an overlay when the return/drop zone is active.
+ * BuildMenu component: displays inventory items in a bottom sheet
+ * Supports grouping identical items and drag gestures for each tile
  */
 // eslint-disable-next-line react/display-name
-const BuildMenu = forwardRef<View, BuildMenuProps>(
-  (
-    {
-      items, // full list of inventory items
-      onCreateGesture, // factory to create drag gestures for each item
-      returnZoneActive = false, // whether the drop zone is highlighted
-      onMenuLayout, // callback for when the menu is laid out
-    },
-    ref,
-  ) => {
-    // Group items by their template ID and count duplicates
+const BuildMenu = forwardRef<View, AnimatedBuildMenuProps>(
+  ({ items, onCreateGesture, onMenuLayout, hidden = false }, ref) => {
+    // Define animated style: slide up/down and fade in/out based on `hidden`
+    const animStyle = useAnimatedStyle(() => ({
+      transform: [
+        {
+          translateY: withTiming(hidden ? TILE_HEIGHT * 2 : 0, {
+            duration: 200,
+          }),
+        },
+      ],
+      opacity: withTiming(hidden ? 0 : 1, { duration: 200 }),
+      height: withTiming(hidden ? 0 : SCREEN_HEIGHT * 0.3, { duration: 200 }),
+    }));
+
+    // Group items by furniture_id so duplicates show a badge count
     const grouped = useMemo(() => {
       const map: Record<string, { sample: InventoryItemType; count: number }> =
         {};
       items.forEach(item => {
         const key = item.furniture_id;
-        if (!map[key]) {
-          // store one sample and initialize count
-          map[key] = { sample: item, count: 1 };
-        } else {
-          // increment count for duplicates
-          map[key].count++;
-        }
+        if (!map[key]) map[key] = { sample: item, count: 1 };
+        else map[key].count++;
       });
       return Object.values(map);
     }, [items]);
 
     return (
-      <View ref={ref} onLayout={onMenuLayout} style={styles.container}>
-        {/* Overlay indicator when dropping back into inventory */}
-        {returnZoneActive && (
-          <View style={styles.overlay}>
-            <MaterialCommunityIcons
-              name="arrow-down-bold"
-              size={60}
-              color="rgba(0,0,255,0.7)"
-            />
-          </View>
-        )}
+      <View style={styles.wrapper}>
+        {/* Animated container with slide/fade and layout callback */}
+        <Animated.View
+          ref={ref}
+          onLayout={onMenuLayout}
+          style={[styles.container, animStyle]}
+          pointerEvents={hidden ? 'none' : 'auto'}
+        >
+          {/* Show placeholder text if inventory is empty */}
+          {grouped.length === 0 ? (
+            <Text style={styles.emptyText}>Dein Inventar ist leer.</Text>
+          ) : (
+            <>
+              {/* Menu title */}
+              <Text style={styles.title}>Baumenü</Text>
 
-        {/* If no items, show empty state */}
-        {grouped.length === 0 ? (
-          <Text style={styles.emptyText}>Your inventory is empty.</Text>
-        ) : (
-          <>
-            {/* Title of the build menu */}
-            <Text style={styles.title}>Build Menu</Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.scrollContent}
-            >
-              {/* Render each group as one draggable icon */}
-              {grouped.map(({ sample, count }) => {
-                // create a drag gesture for this sample item
-                const gesture = onCreateGesture(sample);
-                // calculate placeholder size based on template dimensions
-                const w = sample.furniture_templates.width * ICON_CELL_SIZE;
-                const h = sample.furniture_templates.height * ICON_CELL_SIZE;
+              {/* Scrollable grid of item tiles */}
+              <ScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.gridContent}
+                showsVerticalScrollIndicator
+              >
+                {grouped.map(({ sample, count }) => {
+                  // Determine image asset for this item
+                  const assetKey = sample.furniture_templates.asset_key;
+                  const assetSource = assetMap[assetKey];
+                  // Create drag gesture for this tile
+                  const gesture = onCreateGesture(sample);
 
-                return (
-                  // @ts-ignore
-
-                  <GestureDetector key={sample.furniture_id} gesture={gesture}>
-                    <View style={styles.itemWrapper}>
-                      {/* Icon placeholder sized to item dimensions */}
-                      <View
-                        style={[
-                          styles.iconPlaceholder,
-                          { width: w, height: h },
-                        ]}
-                      >
-                        <Text style={styles.iconText}>
-                          {`${sample.furniture_templates.width}×${sample.furniture_templates.height}`}
-                        </Text>
-                      </View>
-                      {/* Label row with name and optional count badge */}
-                      <View style={styles.labelRow}>
+                  return (
+                    <GestureDetector
+                      key={sample.furniture_id}
+                      // @ts-ignore
+                      gesture={gesture}
+                    >
+                      <View style={styles.tile}>
+                        {assetSource ? (
+                          <Image
+                            source={assetSource}
+                            style={styles.tileImage}
+                            resizeMode="contain"
+                          />
+                        ) : (
+                          <View style={[styles.tileImage, styles.noImage]}>
+                            <Text>?</Text>
+                          </View>
+                        )}
+                        {/* Display item name, truncated if too long */}
                         <Text style={styles.itemLabel} numberOfLines={1}>
                           {sample.furniture_templates.name}
                         </Text>
+                        {/* Show badge if more than one of this item */}
                         {count > 1 && (
                           <View style={styles.countBadge}>
                             <Text style={styles.countText}>×{count}</Text>
                           </View>
                         )}
                       </View>
-                    </View>
-                  </GestureDetector>
-                );
-              })}
-            </ScrollView>
-          </>
-        )}
+                    </GestureDetector>
+                  );
+                })}
+              </ScrollView>
+            </>
+          )}
+        </Animated.View>
       </View>
     );
   },
 );
 
-export default BuildMenu;
-
-// Styles for BuildMenu component
 const styles = StyleSheet.create({
-  container: {
-    position: 'absolute', // dock to bottom
+  /**
+   * Wrapper positions the menu at the bottom of the screen
+   */
+  wrapper: {
+    position: 'absolute',
     bottom: 0,
     width: SCREEN_WIDTH,
-    height: SCREEN_HEIGHT * 0.25, // occupy quarter of screen height
-    backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderColor: '#ccc',
+    alignItems: 'center',
+  },
+  /**
+   * Container for menu content with border top
+   */
+  container: {
+    width: SCREEN_WIDTH,
+    height: SCREEN_HEIGHT * 0.3,
+    backgroundColor: '#ecdfd8',
+    borderTopWidth: 6,
+    borderColor: '#111c2d',
+    borderStyle: 'solid',
     paddingTop: 8,
+    paddingRight: 60,
     zIndex: 2,
   },
-  overlay: {
-    position: 'absolute',
-    top: -40, // float above the menu
-    alignSelf: 'center',
-    zIndex: 3,
-  },
+  /** Title text at top of menu */
   title: {
     fontSize: 18,
     fontWeight: '600',
     color: '#333',
-    marginLeft: 12,
+    marginLeft: 14,
     marginBottom: 6,
   },
-  scrollContent: {
-    paddingHorizontal: 12,
-    alignItems: 'flex-start',
+  /** ScrollView styling */
+  scrollView: {
+    flex: 1,
+    paddingHorizontal: H_PADDING,
   },
-  itemWrapper: {
-    width: 80,
+  /** Flex-wrap grid layout */
+  gridContent: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  /** Individual item tile */
+  tile: {
+    width: TILE_WIDTH * 1.2,
+    height: TILE_HEIGHT,
+    margin: TILE_MARGIN,
     alignItems: 'center',
-    marginRight: 12,
+    borderRadius: 8,
+    borderStyle: 'solid',
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    backgroundColor: '#d4b8a8',
+    paddingTop: 8,
   },
-  iconPlaceholder: {
-    backgroundColor: '#eee',
-    borderWidth: 1,
-    borderColor: '#bbb',
+  /** Image inside tile */
+  tileImage: {
+    width: TILE_WIDTH * 0.8,
+    height: TILE_WIDTH * 0.8,
+    marginBottom: 4,
+  },
+  /** Fallback styling for missing image */
+  noImage: {
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 4,
+    backgroundColor: '#ddd',
   },
-  iconText: {
-    fontSize: 10,
-    color: '#666',
-  },
-  labelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 4,
-  },
+  /** Label under the image */
   itemLabel: {
-    fontSize: 12,
-    color: '#333',
-    maxWidth: 60,
+    fontSize: 14,
+    color: 'black',
+    maxWidth: TILE_WIDTH * 0.9,
+    textAlign: 'center',
   },
+  /** Badge showing count of duplicate items */
   countBadge: {
-    marginLeft: 4,
+    position: 'absolute',
+    top: 4,
+    right: 4,
     backgroundColor: '#ddd',
     borderRadius: 8,
     paddingHorizontal: 4,
     paddingVertical: 1,
   },
   countText: {
-    fontSize: 10,
+    fontSize: 14,
     color: '#333',
   },
+  /** Text when inventory is empty */
   emptyText: {
     color: '#555',
-    fontSize: 14,
+    fontSize: 18,
     textAlign: 'center',
     marginTop: 16,
   },
 });
+
+export default BuildMenu;
