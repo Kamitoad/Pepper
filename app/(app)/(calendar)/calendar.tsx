@@ -156,6 +156,7 @@ export default function CalendarPage() {
   useEffect(() => {
     (async () => {
       try {
+        setLoading(true);
         await refreshAccessToken();
         const token = await AsyncStorage.getItem('google_access_token');
         if (!token) throw new Error(' Bitte erst mit Google einloggen.');
@@ -164,6 +165,8 @@ export default function CalendarPage() {
         setWeeklyPlan(saved);
       } catch (e: any) {
         setError(e.message);
+      } finally {
+        setLoading(false);
       }
     })();
   }, []);
@@ -577,7 +580,7 @@ export default function CalendarPage() {
                 )}
               </>
             )}
-            {error && <Text style={styles.error}>{error}</Text>}
+            {error && <Text testID="error-message" style={styles.error}>{error}</Text>}
           </ScrollView>
 
           {!editMode && !selectionMode && (
