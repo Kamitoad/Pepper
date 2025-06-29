@@ -1,0 +1,50 @@
+{
+  "catbot": {
+    "x": 6,
+    "y": 13,
+    "width": 837,
+    "height": 1157
+  },
+  "food_placed1": {
+    "x": 6,
+    "y": 3,
+    "width": 428,
+    "height": 237
+  },
+  "food_placed2": {
+    "x": 8,
+    "y": 6,
+    "width": 430,
+    "height": 198
+  },
+  "food_placed3": {
+    "x": 2,
+    "y": 4,
+    "width": 429,
+    "height": 164
+  },
+  "food_placed4": {
+    "x": 0,
+    "y": 3,
+    "width": 428,
+    "height": 177
+  },
+  "glasses": {
+    "x": 11,
+    "y": 10,
+    "width": 510,
+    "height": 792
+  },
+  "longchair": {
+    "x": 6,
+    "y": 0,
+    "width": 886,
+    "height": 394
+  },
+  "tablechair": {
+    "x": 4,
+    "y": 7,
+    "width": 807,
+    "height": 415
+  }
+}

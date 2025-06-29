@@ -61,7 +61,9 @@ describe('TodoForm', () => {
         dueDate: new Date().toISOString(),
       });
 
-      const { getByTestId, getByPlaceholderText } = renderWithProviders(<TodoForm />);
+      const { getByTestId, getByPlaceholderText } = renderWithProviders(
+        <TodoForm />,
+      );
 
       await act(async () => {
         fireEvent.changeText(getByPlaceholderText('Titel'), 'Testaufgabe');
@@ -125,7 +127,9 @@ describe('TodoForm', () => {
         new Error('Supabase down'),
       );
 
-      const { getByPlaceholderText, getByTestId } = renderWithProviders(<TodoForm />);
+      const { getByPlaceholderText, getByTestId } = renderWithProviders(
+        <TodoForm />,
+      );
 
       await act(async () => {
         fireEvent.changeText(getByPlaceholderText('Titel'), 'Fehlerfall');
@@ -153,7 +157,9 @@ describe('TodoForm', () => {
 
       (TodosService.createHabit as jest.Mock).mockResolvedValue({ todoId: 5 });
 
-      const { getByPlaceholderText, getByTestId } = renderWithProviders(<TodoForm />);
+      const { getByPlaceholderText, getByTestId } = renderWithProviders(
+        <TodoForm />,
+      );
 
       await act(async () => {
         fireEvent.changeText(getByPlaceholderText('Titel'), 'Mein Habit');

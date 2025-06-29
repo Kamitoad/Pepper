@@ -7,6 +7,7 @@ import {
   Appbar,
   DefaultTheme,
   Text,
+  IconButton,
 } from 'react-native-paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -20,6 +21,7 @@ import ShoppingListCard from '../../../src/components/NutritionPlanner/ShoppingL
 import { usePurchased } from '../../../src/hooks/usePurchased';
 import BackButton from '../../../src/components/Navigation/BackButton';
 import CustomImageBackground from '../../../src/components/CustomImageBackground';
+import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
 
 const INGREDIENT_DATA_KEY = 'userIngredientDataAll';
 
@@ -53,6 +55,25 @@ export default function ShoppingListsPage() {
   }
 
   const [userList, setUserList] = useState<AggregatedIngredient[]>([]);
+  const [showModal, setShowModal] = useState(false);
+
+  const helpPages: InfoModalPage[] = [
+    {
+      title: 'Deine Einkaufsliste',
+      text: 'Auf deiner Einkaufsliste befinden sich alle Zutaten zu deinen ausgewählten Rezepten. Alle Rezepte, welche du selbst ausgewählt hast, wenn du bspw. nur für bestimmte einkaufen möchtest.',
+      images: [require('../../../src/assets/help/deine_einkaufsliste.jpg')],
+    },
+    {
+      title: 'Gesamte Einkaufsliste',
+      text: 'Wenn du die Einkaufsliste für alle Rezepte einsehen möchtest, kannst du dies auf der Gesamt-Einkaufsliste! Dort befinden sich direkt alle Zutaten, die du für die Woche brauchst.',
+      images: [require('../../../src/assets/help/gesamte_einkaufliste.jpg')],
+    },
+    {
+      title: 'Wischen',
+      text: 'Um zwischen den beiden Einkaufslisten zu wechseln, wische nach links oder rechts!',
+      images: [require('../../../src/assets/help/swipe_einkaufsliste.jpg')],
+    },
+  ];
 
   useFocusEffect(
     React.useCallback(() => {
@@ -127,8 +148,25 @@ export default function ShoppingListsPage() {
         <Appbar.Header style={styles.header}>
           <BackButton />
           <Text style={styles.title}>Einkaufslisten</Text>
+          <IconButton
+            iconColor="#111c2d"
+            size={40}
+            icon="help-circle"
+            onPress={() => setShowModal(true)}
+            style={{
+              position: 'absolute',
+              top: 5,
+              right: 5,
+              zIndex: 999,
+            }}
+          />
         </Appbar.Header>
         <View style={styles.infoText}>
+          <InfoModal
+            visible={showModal}
+            onClose={() => setShowModal(false)}
+            pages={helpPages}
+          />
           <Text style={styles.infoTextStyle}>
             Wischen um Gerichte zu wechseln
           </Text>

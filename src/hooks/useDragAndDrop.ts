@@ -1,9 +1,13 @@
+// src/hooks/useDragAndDrop.ts
+
 import { useState } from 'react';
 import { Gesture } from 'react-native-gesture-handler';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   useAnimatedReaction,
+  withSpring,
+  withSequence,
   runOnJS,
 } from 'react-native-reanimated';
 import { InventoryItemType } from '../models/BuildMenu';
@@ -11,16 +15,15 @@ import { FLOOR_HEIGHT } from '../styles/gameStyles';
 import { PlacedItem, HoverState } from '../models/DragAndDrop';
 
 /**
- * Hook: useDragAndDrop
+ * Custom hook to enable drag-and-drop functionality for both inventory items
+ * and already placed items in a multi-floor grid.
  *
- * Manages drag & drop of furniture items onto a multi-floor grid,
- * including returning items to the inventory.
- *
- * @param floorsCount         number of floors in the tower
- * @param buildMode           whether we're in build/edit mode
- * @param occupied            shared animated value: 3D array [floor][row][col] of occupied cells
- * @param onPlace             callback when an item is placed on the grid
- * @param onReturnToInventory callback when an item is returned to inventory
+ * @param floorsCount     Number of floors in the tower/grid
+ * @param buildMode       Whether we are in “build” mode (allows placing/returning)
+ * @param occupied        SharedValue 3D-array marking occupied grid cells per floor
+ * @param onPlace         Callback when an item is successfully dropped into a cell
+ * @param onReturnToInventory
+ *                         Callback when an item is returned to inventory via drop zone
  */
 export function useDragAndDrop(
   floorsCount: number,
@@ -34,47 +37,91 @@ export function useDragAndDrop(
   ) => void,
   onReturnToInventory: (item: InventoryItemType | PlacedItem) => void,
 ) {
-  // Local React state
+  // React state: which item is currently being dragged (null if none)
   const [draggingItem, setDraggingItem] = useState<
     InventoryItemType | PlacedItem | null
   >(null);
-  const [hoverPos, setHoverPos] = useState<HoverState>(null);
-  const [overBuildMenu, setOverBuildMenu] = useState(false);
 
-  // Animated shared values for gesture tracking
+  // Hover preview state: floor index, cell coords, and whether placement is valid
+  const [hoverPos, setHoverPos] = useState<HoverState>(null);
+
+  // Flags for whether the drag is currently over the build menu or return box
+  const [overBuildMenu, setOverBuildMenu] = useState(false);
+  const [overReturnZone, setOverReturnZone] = useState(false);
+
+  // ===== Reanimated shared values =====
+
+  // Current translation of the preview (absolute screen coords)
   const translationX = useSharedValue(0);
   const translationY = useSharedValue(0);
-  const offset = useSharedValue({ x: 0, y: 0 }); // pointer offset within item
-  const initialOrigin = useSharedValue({ x: 0, y: 0 }); // original top-left of item
-  const dragSize = useSharedValue({ width: 0, height: 0 }); // computed size of draggable preview
-  const towerLayout = useSharedValue({ x: 0, y: 0, width: 0, height: 0 }); // tower container layout
-  const buildMenuLayout = useSharedValue({ y: 0, height: 0 }); // build menu layout
-  const overMenuSV = useSharedValue(false); // whether pointer is over build menu area
-  const isDragging = useSharedValue(false); // whether a drag is in progress
 
-  /**
-   * Animated reaction to update `overBuildMenu` whenever
-   * the pointer moves in build mode over the menu area.
-   */
+  // Offset to center the preview under the touch point
+  const offset = useSharedValue({ x: 0, y: 0 });
+
+  // Original origin of the preview (for resetting if drop fails)
+  const initialOrigin = useSharedValue({ x: 0, y: 0 });
+
+  // Size of the preview element (matches furniture dimensions * cell size)
+  const dragSize = useSharedValue({ width: 0, height: 0 });
+
+  // Measured layout of the tower area (for drop hit-testing)
+  const towerLayout = useSharedValue({ x: 0, y: 0, width: 0, height: 0 });
+
+  // Measured layout of the build menu (to detect menu hover)
+  const buildMenuLayout = useSharedValue({ y: 0, height: 0 });
+
+  // Measured layout of the return-to-inventory box
+  const boxLayout = useSharedValue({ y: 0, height: 0 });
+
+  // Flag indicating whether a drag gesture is active
+  const isDragging = useSharedValue(false);
+
+  // Scale for visual “pop” effect on long-press start
+  const scale = useSharedValue(1);
+
+  // Tracks if the item being dragged came from inventory (true) or was already placed (false)
+  const isFromInventory = useSharedValue(false);
+
+  // Internal flags mirroring overBuildMenu / overReturnZone for useAnimatedReaction
+  const overMenuSV = useSharedValue(false);
+  const overBoxSV = useSharedValue(false);
+
+  // Base coordinates for relative Pan translation
+  const startX = useSharedValue(0);
+  const startY = useSharedValue(0);
+
+  // ===== Animated style for the drag preview =====
+  const dragStyle = useAnimatedStyle(() => ({
+    position: 'absolute',
+    left: translationX.value - offset.value.x,
+    top: translationY.value - offset.value.y,
+    width: dragSize.value.width,
+    height: dragSize.value.height,
+    zIndex: 1000,
+    transform: [{ scale: scale.value }],
+  }));
+
+  // ===== Reactions for hover detection =====
+
+  // Detect when dragging over the build menu (only valid for inventory items)
   useAnimatedReaction(
     () => ({
-      y: translationY.value,
       dragging: isDragging.value,
       build: buildMode,
+      fromInv: isFromInventory.value,
+      y: translationY.value,
       menuY: buildMenuLayout.value.y,
       menuH: buildMenuLayout.value.height,
     }),
     (curr, prev) => {
-      // pointer is over the build menu region?
       const over =
         curr.dragging &&
         curr.build &&
+        curr.fromInv &&
         curr.y > curr.menuY &&
         curr.y < curr.menuY + curr.menuH;
       overMenuSV.value = over;
-      // if the over-state changed, sync to React state
       // @ts-ignore
-
       if (over !== prev?.over) {
         runOnJS(setOverBuildMenu)(over);
       }
@@ -82,23 +129,44 @@ export function useDragAndDrop(
     },
   );
 
-  /**
-   * Common end-of-gesture logic for both new and existing items.
-   * Determines whether to place on grid or return to inventory.
-   */
+  // Detect when dragging over the return-to-inventory box (only for placed items)
+  useAnimatedReaction(
+    () => ({
+      dragging: isDragging.value,
+      fromInv: isFromInventory.value,
+      y: translationY.value,
+      boxY: boxLayout.value.y,
+      boxH: boxLayout.value.height,
+    }),
+    (curr, prev) => {
+      const over =
+        curr.dragging &&
+        !curr.fromInv &&
+        curr.y > curr.boxY &&
+        curr.y < curr.boxY + curr.boxH;
+      overBoxSV.value = over;
+      // @ts-ignore
+      if (over !== prev?.over) {
+        runOnJS(setOverReturnZone)(over);
+      }
+      return { over };
+    },
+  );
+
+  // ===== Common end-of-gesture logic =====
   const commonOnEnd = (e: any) => {
     'worklet';
-    let dropped = false;
-    const layout = towerLayout.value;
-    const totalH = floorsCount * FLOOR_HEIGHT;
-    // calculate pointer relative to tower
-    const relX = e.absoluteX - layout.x;
-    const relY = e.absoluteY - layout.y;
 
-    // if dropping over build menu in build mode, return to inventory
-    if (buildMode && overMenuSV.value && draggingItem) {
+    // Compute relative drop coords within tower
+    const { x: tx, y: ty, width } = towerLayout.value;
+    const totalH = floorsCount * FLOOR_HEIGHT;
+    const relX = e.absoluteX - tx;
+    const relY = e.absoluteY - ty;
+
+    // 1) If over return box and item was placed, return it to inventory
+    if (overBoxSV.value && !isFromInventory.value && draggingItem) {
       runOnJS(onReturnToInventory)(draggingItem);
-      // reset translation & state
+      // Snap preview back to its origin
       translationX.value = initialOrigin.value.x + offset.value.x;
       translationY.value = initialOrigin.value.y + offset.value.y;
       runOnJS(setDraggingItem)(null);
@@ -107,24 +175,44 @@ export function useDragAndDrop(
       return;
     }
 
-    // check if drop is inside tower bounds
-    const inside =
-      relX >= 0 && relX <= layout.width && relY >= 0 && relY < totalH;
-    if (inside && draggingItem) {
-      // determine target floor index
+    // 2) If over build menu and item was new, cancel placement
+    if (
+      buildMode &&
+      overMenuSV.value &&
+      isFromInventory.value &&
+      draggingItem
+    ) {
+      runOnJS(onReturnToInventory)(draggingItem);
+      translationX.value = initialOrigin.value.x + offset.value.x;
+      translationY.value = initialOrigin.value.y + offset.value.y;
+      runOnJS(setDraggingItem)(null);
+      runOnJS(setHoverPos)(null);
+      isDragging.value = false;
+      return;
+    }
+
+    // 3) Attempt to place into grid
+    let dropped = false;
+    if (
+      relX >= 0 &&
+      relX <= width &&
+      relY >= 0 &&
+      relY < totalH &&
+      draggingItem
+    ) {
       const floorIdx = Math.floor(relY / FLOOR_HEIGHT);
       if (floorIdx >= 0 && floorIdx < floorsCount) {
-        // compute cell size
-        const cellW = layout.width / 10;
+        const cellW = width / 10;
         const cellH = FLOOR_HEIGHT / 10;
-        const innerY = relY - floorIdx * FLOOR_HEIGHT;
-        const cellX = Math.floor(relX / cellW);
-        const cellY = Math.floor(innerY / cellH);
+        const rawX = relX - offset.value.x;
+        const rawY = relY - floorIdx * FLOOR_HEIGHT - offset.value.y;
+        const cellX = Math.round(rawX / cellW);
+        const cellY = Math.round(rawY / cellH);
         const w = draggingItem.furniture_templates.width;
         const h = draggingItem.furniture_templates.height;
-        // check bounds on grid
+
+        // Check bounds and collisions
         if (cellX >= 0 && cellX + w <= 10 && cellY >= 0 && cellY + h <= 10) {
-          // check occupancy
           const occ = occupied.value[floorIdx];
           let free = true;
           for (let dy = 0; dy < h && free; dy++) {
@@ -135,18 +223,13 @@ export function useDragAndDrop(
               }
             }
           }
-          // if free, commit the drop
           if (free) {
             dropped = true;
-            // snap translation to grid cell
-            translationX.value = layout.x + cellX * cellW + offset.value.x;
+            // Snap to grid cell
+            translationX.value = tx + cellX * cellW + offset.value.x;
             translationY.value =
-              layout.y +
-              floorIdx * FLOOR_HEIGHT +
-              cellY * cellH +
-              offset.value.y;
+              ty + floorIdx * FLOOR_HEIGHT + cellY * cellH + offset.value.y;
             runOnJS(onPlace)(draggingItem, floorIdx, cellX, cellY);
-            // clear preview
             runOnJS(setDraggingItem)(null);
             runOnJS(setHoverPos)(null);
           }
@@ -154,63 +237,75 @@ export function useDragAndDrop(
       }
     }
 
-    // if drop was invalid, reset to origin
+    // 4) If drop was invalid, reset preview back to origin
     if (!dropped) {
       translationX.value = initialOrigin.value.x + offset.value.x;
       translationY.value = initialOrigin.value.y + offset.value.y;
       runOnJS(setDraggingItem)(null);
       runOnJS(setHoverPos)(null);
     }
+
     isDragging.value = false;
   };
 
-  /**
-   * Create gesture for a new inventory item being placed.
-   * Combines a long-press to pick up and a pan to drag.
-   */
+  // ===== Gesture for new inventory items =====
   // @ts-ignore
-
   const createGestureForItem = (item: InventoryItemType): Gesture => {
     const w = item.furniture_templates.width;
     const h = item.furniture_templates.height;
 
-    // Long press to start dragging
+    // LongPress starts the drag
     const longPress = Gesture.LongPress()
-      .minDuration(200)
+      .minDuration(100)
       .onStart(e => {
         'worklet';
         isDragging.value = true;
-        const layout = towerLayout.value;
-        const cellW = layout.width / 10;
+        isFromInventory.value = true;
+        scale.value = withSequence(withSpring(1.2), withSpring(1));
+
+        // Calculate preview dimensions and centering offset
+        const { width } = towerLayout.value;
+        const cellW = width / 10;
         const cellH = FLOOR_HEIGHT / 10;
-        // compute preview size and offsets
         dragSize.value = { width: w * cellW, height: h * cellH };
-        offset.value = { x: e.x, y: e.y };
-        initialOrigin.value = { x: e.absoluteX - e.x, y: e.absoluteY - e.y };
+        offset.value = {
+          x: dragSize.value.width / 2,
+          y: dragSize.value.height / 2,
+        };
+
+        // Anchor preview at initial touch point
         translationX.value = e.absoluteX;
         translationY.value = e.absoluteY;
+        startX.value = translationX.value;
+        startY.value = translationY.value;
+
         runOnJS(setDraggingItem)(item);
       });
 
-    // Pan to move the item around
+    // Pan updates the preview relative to start
     const pan = Gesture.Pan()
       .onUpdate(e => {
         'worklet';
         if (!isDragging.value) return;
-        const layout = towerLayout.value;
-        const relX = e.absoluteX - layout.x;
-        const relY = e.absoluteY - layout.y;
-        const totalH = floorsCount * FLOOR_HEIGHT;
-        let hover: HoverState = null;
+        translationX.value = startX.value + e.translationX;
+        translationY.value = startY.value + e.translationY;
 
-        // compute hover preview if inside bounds
-        if (relX >= 0 && relX <= layout.width && relY >= 0 && relY <= totalH) {
+        // Compute hoverPos exactly as in placement logic
+        const { x: tx, y: ty, width } = towerLayout.value;
+        const relX = translationX.value - tx;
+        const relY = translationY.value - ty;
+        const totalH = floorsCount * FLOOR_HEIGHT;
+
+        let hover: HoverState = null;
+        if (relX >= 0 && relX <= width && relY >= 0 && relY <= totalH) {
           const floorIdx = Math.floor(relY / FLOOR_HEIGHT);
-          const cellW = layout.width / 10;
+          const cellW = width / 10;
           const cellH = FLOOR_HEIGHT / 10;
-          const innerY = relY - floorIdx * FLOOR_HEIGHT;
-          const cellX = Math.floor(relX / cellW);
-          const cellY = Math.floor(innerY / cellH);
+          const rawX = relX - offset.value.x;
+          const rawY = relY - floorIdx * FLOOR_HEIGHT - offset.value.y;
+          const cellX = Math.round(rawX / cellW);
+          const cellY = Math.round(rawY / cellH);
+
           if (cellX >= 0 && cellX + w <= 10 && cellY >= 0 && cellY + h <= 10) {
             const occ = occupied.value[floorIdx];
             let free = true;
@@ -225,59 +320,72 @@ export function useDragAndDrop(
             hover = { floorIdx, cellX, cellY, valid: free };
           }
         }
+
         runOnJS(setHoverPos)(hover);
-        translationX.value = e.absoluteX;
-        translationY.value = e.absoluteY;
       })
       .onEnd(commonOnEnd);
 
-    // run both longPress and pan in parallel
     return Gesture.Simultaneous(longPress, pan);
   };
 
-  /**
-   * Create gesture for moving an already placed item.
-   * Same logic as for inventory items, but starts from its placed state.
-   */
+  // ===== Gesture for items already placed in the grid =====
   // @ts-ignore
-
   const createGestureForPlaced = (pi: PlacedItem): Gesture => {
     const w = pi.furniture_templates.width;
     const h = pi.furniture_templates.height;
 
+    // LongPress starts the drag
     const longPress = Gesture.LongPress()
-      .minDuration(200)
+      .minDuration(100)
       .onStart(e => {
         'worklet';
         isDragging.value = true;
-        const layout = towerLayout.value;
-        const cellW = layout.width / 10;
+        isFromInventory.value = false;
+        scale.value = withSequence(withSpring(1.2), withSpring(1));
+
+        // Calculate preview dimensions and centering offset
+        const { width } = towerLayout.value;
+        const cellW = width / 10;
         const cellH = FLOOR_HEIGHT / 10;
         dragSize.value = { width: w * cellW, height: h * cellH };
-        offset.value = { x: e.x, y: e.y };
-        initialOrigin.value = { x: e.absoluteX - e.x, y: e.absoluteY - e.y };
+        offset.value = {
+          x: dragSize.value.width / 2,
+          y: dragSize.value.height / 2,
+        };
+
+        // Anchor preview at initial touch point
         translationX.value = e.absoluteX;
         translationY.value = e.absoluteY;
+        startX.value = translationX.value;
+        startY.value = translationY.value;
+
         runOnJS(setDraggingItem)(pi);
       });
 
+    // Pan updates the preview relative to start
     const pan = Gesture.Pan()
       .onUpdate(e => {
         'worklet';
         if (!isDragging.value) return;
-        const layout = towerLayout.value;
-        const relX = e.absoluteX - layout.x;
-        const relY = e.absoluteY - layout.y;
-        const totalH = floorsCount * FLOOR_HEIGHT;
-        let hover: HoverState = null;
+        translationX.value = startX.value + e.translationX;
+        translationY.value = startY.value + e.translationY;
 
-        if (relX >= 0 && relX <= layout.width && relY >= 0 && relY <= totalH) {
+        // Compute hoverPos just like for inventory items
+        const { x: tx, y: ty, width } = towerLayout.value;
+        const relX = translationX.value - tx;
+        const relY = translationY.value - ty;
+        const totalH = floorsCount * FLOOR_HEIGHT;
+
+        let hover: HoverState = null;
+        if (relX >= 0 && relX <= width && relY >= 0 && relY <= totalH) {
           const floorIdx = Math.floor(relY / FLOOR_HEIGHT);
-          const cellW = layout.width / 10;
+          const cellW = width / 10;
           const cellH = FLOOR_HEIGHT / 10;
-          const innerY = relY - floorIdx * FLOOR_HEIGHT;
-          const cellX = Math.floor(relX / cellW);
-          const cellY = Math.floor(innerY / cellH);
+          const rawX = relX - offset.value.x;
+          const rawY = relY - floorIdx * FLOOR_HEIGHT - offset.value.y;
+          const cellX = Math.round(rawX / cellW);
+          const cellY = Math.round(rawY / cellH);
+
           if (cellX >= 0 && cellX + w <= 10 && cellY >= 0 && cellY + h <= 10) {
             const occ = occupied.value[floorIdx];
             let free = true;
@@ -292,34 +400,24 @@ export function useDragAndDrop(
             hover = { floorIdx, cellX, cellY, valid: free };
           }
         }
+
         runOnJS(setHoverPos)(hover);
-        translationX.value = e.absoluteX;
-        translationY.value = e.absoluteY;
       })
       .onEnd(commonOnEnd);
 
     return Gesture.Simultaneous(longPress, pan);
   };
 
-  // Animated style for the dragging preview
-  const dragStyle = useAnimatedStyle(() => ({
-    position: 'absolute',
-    left: translationX.value - offset.value.x,
-    top: translationY.value - offset.value.y,
-    width: dragSize.value.width,
-    height: dragSize.value.height,
-    zIndex: 1000, // bring to front
-  }));
-
-  // Expose state and gesture creators to the component
   return {
     draggingItem,
     hoverPos,
     overBuildMenu,
+    overReturnZone,
     dragStyle,
     createGestureForItem,
     createGestureForPlaced,
     towerLayout,
     buildMenuLayout,
+    boxLayout,
   };
 }

@@ -122,6 +122,11 @@ export default function CalendarPage() {
       images: [require('../../../src/assets/help/calender_edit_button.jpg')],
     },
     {
+      title: 'Manuelle Änderungen',
+      text: 'Wenn du mal selbst etwas ändern oder löschen möchtest, halte einfach die Aufgabe gedrückt und wähle aus was du machen möchtest.',
+      images: [require('../../../src/assets/help/calendar_manual_edit.jpg')],
+    },
+    {
       title: 'Löschen',
       text: 'Durch das drücken des Löschen Button, wird der Wochenplan komplett geleert.',
       images: [require('../../../src/assets/help/calendar_delete_button.jpg')],
@@ -534,19 +539,44 @@ export default function CalendarPage() {
           >
             {editMode ? (
               <View style={!weeklyPlan && styles.editCenter}>
+                {editResult && (
+                  <Text style={{ textAlign: 'center' }}>
+                    Vorläufiger Wochenplan, bitte unten bestätigen
+                  </Text>
+                )}
                 {editResult && <WeeklyPlanDisplay plan={editResult} />}
                 <Text style={styles.editLabel}>Was möchtest du ändern?</Text>
-                <Text
-                  onPress={() => setShowPromptModal(true)}
+                <View
                   style={{
-                    marginLeft: 20,
-                    marginBottom: 10,
-                    textDecorationLine: 'underline',
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    width: '80%',
                   }}
                 >
-                  *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
-                  hier für mehr Infos.
-                </Text>
+                  <IconButton
+                    size={20}
+                    style={{
+                      borderWidth: 3,
+                      borderColor: '#111c2d',
+                      backgroundColor: '#617782',
+                      borderRadius: 40,
+                    }}
+                    icon="information"
+                    onPress={() => setShowPromptModal(true)}
+                    iconColor="white"
+                  />
+                  <Text
+                    onPress={() => setShowPromptModal(true)}
+                    style={{
+                      textDecorationLine: 'underline',
+                      marginLeft: 10,
+                    }}
+                  >
+                    *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
+                    hier für mehr Infos.
+                  </Text>
+                </View>
                 <CustomInputfield
                   placeholder="Änderungs-Prompt"
                   value={editPrompt}
