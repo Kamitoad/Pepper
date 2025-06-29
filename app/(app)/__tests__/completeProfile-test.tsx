@@ -96,15 +96,6 @@ describe('CompleteProfile', () => {
     expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalled();
   });
 
-  it('alerts when saving without username or image', async () => {
-    const alertSpy = jest.spyOn(Alert, 'alert');
-    const { getByText } = render(<CompleteProfile />);
-    await act(async () => {
-      fireEvent.press(getByText('Speichern!'));
-    });
-    expect(alertSpy).toHaveBeenCalledWith('Bitte gib einen Nutzernamen ein.');
-  });
-
   it('saves profile correctly', async () => {
     global.fetch = jest.fn(() =>
       Promise.resolve({

@@ -3,7 +3,24 @@ import Index from '../index';
 import { useAuth } from '../../../src/services/Auth';
 import { useRouter } from 'expo-router';
 
-// ✅ Auth- und Router-Mocks
+jest.mock('../../../src/utils/supabase', () => ({
+  supabase: {
+    from: jest.fn(() => ({
+      select: jest.fn(() => ({
+        eq: jest.fn(() => ({
+          single: jest.fn().mockResolvedValue({
+            data: { visited_dashboard: true }, // oder false je nach Test
+            error: null,
+          }),
+        })),
+      })),
+      update: jest.fn(() => ({
+        eq: jest.fn().mockResolvedValue({ error: null }),
+      })),
+    })),
+  },
+}));
+
 jest.mock('../../../src/services/Auth', () => ({
   useAuth: jest.fn(),
 }));
