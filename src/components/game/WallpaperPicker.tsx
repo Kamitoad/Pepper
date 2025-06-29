@@ -67,7 +67,6 @@ export default function WallpaperPicker({
           {/* Display the user’s current currency balance */}
           <CurrencyDisplay currencyId={currencyId} />
 
-
           {/* Display an error message if fetch failed */}
           {error && <Text style={styles.error}>{error}</Text>}
 

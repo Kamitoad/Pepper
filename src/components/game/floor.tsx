@@ -128,7 +128,6 @@ const FloorComponent = ({
         {/** Hover-Layer **/}
         {highlights}
 
-
         {/** Möbel **/}
         {placedItems.map(pi => {
           const key = pi.id;

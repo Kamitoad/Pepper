@@ -11,7 +11,7 @@
     "eslint-config-expo": "~9.2.0",
     "eslint-config-prettier": "^10.1.5",
     "eslint-plugin-prettier": "^5.4.0",
-    "expo": "53.0.13",
+    "expo": "^53.0.13",
     "expo-build-properties": "~0.14.6",
     "expo-constants": "~17.1.5",
     "expo-dev-client": "~5.2.2",

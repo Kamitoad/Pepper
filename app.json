@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "pepper2",
+    "name": "Pepper",
     "icon": "./src/assets/new_logo.png",
     "slug": "pepper2",
     "scheme": "pepper2",
@@ -20,7 +20,7 @@
         "expo-build-properties",
         {
           "android": {
-            "kotlinVersion": "1.9.25"
+            "kotlinVersion": "1.9.0"
           }
         }
       ],
