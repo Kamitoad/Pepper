@@ -2,14 +2,11 @@ import { StyleSheet, Dimensions } from 'react-native';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-export const TOWER_WIDTH    = SCREEN_WIDTH * 0.9;
-export const FLOOR_HEIGHT   = 300;
-export const GROUND_HEIGHT  = 40;
+export const TOWER_WIDTH = SCREEN_WIDTH * 0.9;
+export const FLOOR_HEIGHT = 300;
+export const GROUND_HEIGHT = 40;
 
 export const gameStyles = StyleSheet.create({
-
-
-
   contentContainer: {
     flexGrow: 1,
     alignItems: 'center',
@@ -40,9 +37,6 @@ export const gameStyles = StyleSheet.create({
     fontWeight: '600',
     color: '#004',
   },
-
-
-
 
   fab: {
     position: 'absolute',

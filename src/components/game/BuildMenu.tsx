@@ -103,6 +103,7 @@ const BuildMenu = forwardRef<View, AnimatedBuildMenuProps>(
                   return (
                     <GestureDetector
                       key={sample.furniture_id}
+                      // @ts-ignore
                       gesture={gesture}
                     >
                       <View style={styles.tile}>

@@ -12,8 +12,6 @@ import 'react-native-get-random-values';
 enableScreens();
 
 export default function RootLayout() {
-
-
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <AuthProvider>

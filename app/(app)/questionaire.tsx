@@ -5,6 +5,7 @@ import {
   ScrollView,
   ImageBackground,
   Dimensions,
+  Alert,
 } from 'react-native';
 import { IconButton, Text } from 'react-native-paper';
 import { useRouter } from 'expo-router';
@@ -18,6 +19,8 @@ import SelectButton from '../../src/components/SelectButton';
 import CustomInputfield from '../../src/components/FormElements/CustomInputfield';
 import LoadingScreen from '../../src/components/LoadingScreen';
 import InfoModal, { InfoModalPage } from '../../src/components/InfoModal';
+import HomeButton from '../../src/components/Navigation/HomeButton';
+import ConfirmModal from '../../src/components/FormElements/ConfirmModal';
 
 export default function Questionnaire() {
   const { session } = useAuth();
@@ -31,6 +34,32 @@ export default function Questionnaire() {
   >('questions');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showPromptModal, setShowPromptModal] = useState(false);
+  const [hasResponses, setHasResponses] = useState<boolean>(false);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+
+  // check if the user already has question_responses in their profile
+  const checkQuestionResponses = useCallback(async (): Promise<boolean> => {
+    // query the profiles table for question_responses
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('question_responses')
+      .eq('profile_id', session?.user?.id)
+      .single();
+
+    if (error) {
+      console.error('Error fetching question_responses:', error);
+      return false;
+    }
+    // return true if the field is non-null / non-empty
+    return !!data?.question_responses;
+  }, [session]);
+
+  useEffect(() => {
+    // determine whether to show HomeButton
+    if (session?.user?.id) {
+      checkQuestionResponses().then(setHasResponses);
+    }
+  }, [session, checkQuestionResponses]);
 
   const helpPromptPages: InfoModalPage[] = [
     {
@@ -121,10 +150,26 @@ export default function Questionnaire() {
     }
   };
 
+  const handleHomeAccept = async () => {
+    const { error: updateError } = await supabase
+      .from('profiles')
+      .update({ questionnaire_completed: true })
+      .eq('profile_id', session.user.id);
+    if (updateError) {
+      console.error('Failed to save questionnaire completion:', updateError);
+      return;
+    }
+    router.replace('/');
+  };
+
   const handleBack = () => {
     if (currentIndex > 0) {
       setCurrentIndex(i => i - 1);
     }
+  };
+
+  const handleHome = () => {
+    setShowConfirmModal(true);
   };
 
   const submitAll = async () => {
@@ -214,13 +259,29 @@ export default function Questionnaire() {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <Text variant="headlineLarge" style={textStyles.subtitle}>
+          {hasResponses && (
+            <HomeButton style={{ marginTop: 0 }} onPress={handleHome} />
+          )}
+          <Text
+            variant="headlineLarge"
+            style={[textStyles.subtitle, { marginTop: 60 }]}
+          >
             Kennenlernbogen
           </Text>
           <InfoModal
             visible={showPromptModal}
             onClose={() => setShowPromptModal(false)}
             pages={helpPromptPages}
+          />
+          <ConfirmModal
+            visible={showConfirmModal}
+            title="Zur Startseite?"
+            message="Deine nicht gespeicherten Änderungen werden verworfen."
+            onCancel={() => setShowConfirmModal(false)}
+            onConfirm={() => {
+              setShowConfirmModal(false);
+              handleHomeAccept();
+            }}
           />
         </View>
         <View style={styles.container}>
@@ -308,7 +369,7 @@ export default function Questionnaire() {
 
 const styles = StyleSheet.create({
   header: {
-    marginTop: 40,
+    marginTop: 20,
     marginBottom: Dimensions.get('window').height / 10,
   },
   scrollContainer: {

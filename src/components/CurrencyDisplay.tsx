@@ -147,13 +147,13 @@ export default function CurrencyDisplay({
       <Animated.View style={[styles.field, { transform: [{ scale }] }]}>
         {showBitcoin && (
           <Image
-            source={require('../assets/cash/regular.png')}
+            source={require('../assets/icons/regular.png')}
             style={{ width: 35, height: 35, padding: 6 }}
           />
         )}
         {!showBitcoin && (
           <Image
-            source={require('../assets/cash/nutrition.png')}
+            source={require('../assets/icons/nutrition.png')}
             style={{ width: 30, height: 40, padding: 6 }}
           />
         )}

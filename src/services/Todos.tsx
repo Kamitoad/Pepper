@@ -46,6 +46,40 @@ export async function readTask() {
   return data || [];
 }
 
+export async function readNotDoneTask() {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+  if (userError || !user) throw new Error('Nicht authentifiziert');
+
+  const { data, error } = await supabase
+    .from('todos')
+    .select('*')
+    .eq('type', 'task')
+    .eq('isDone', false)
+    .eq('profile_id', user.id);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function readNotDoneHabit() {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+  if (userError || !user) throw new Error('Nicht authentifiziert');
+
+  const { data, error } = await supabase
+    .from('todos')
+    .select('*')
+    .eq('type', 'habit')
+    .eq('isDone', false)
+    .eq('profile_id', user.id);
+  if (error) throw error;
+  return data || [];
+}
+
 /**
  * Liest alle Todos vom Typ 'habit' für den aktuellen Nutzer.
  */

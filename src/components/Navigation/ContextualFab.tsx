@@ -1,4 +1,3 @@
-// src/components/Navigation/ContextualFab.tsx
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { FAB } from 'react-native-paper';
@@ -22,18 +21,21 @@ export default function ContextualFab() {
   // Default
   let icon = 'map';
   let onPress = () => router.back();
-  let fabStyle = styles.fab;
+  let fabStyle: {
+    backgroundColor: string;
+    bottom: number;
+    position: string;
+    right: number;
+  } = styles.fab;
   let iconColor = '#fff';
 
-  // Wenn wir auf der Map sind, benutzen wir das "Mock-up-Design"
   if (segments.includes('map')) {
     icon = 'home';
     onPress = () => router.push('/');
+    //@ts-ignore
     fabStyle = [styles.fab, styles.mapFab];
     iconColor = '#000';
-  }
-  // von Module aus
-  else if (from === 'module' && moduleRoute && towerType) {
+  } else if (from === 'module' && moduleRoute && towerType) {
     icon = emojiMap[towerType] || 'star';
     onPress = () => router.push(moduleRoute);
   }
@@ -44,12 +46,13 @@ export default function ContextualFab() {
   }
 
   return (
-      <FAB
-          icon={icon}
-          style={fabStyle}
-          color={iconColor}
-          onPress={onPress}
-      />
+    <FAB
+      icon={icon}
+      // @ts-ignore
+      style={fabStyle}
+      color={iconColor}
+      onPress={onPress}
+    />
   );
 }
 
@@ -58,13 +61,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 16,
     right: 16,
-    backgroundColor: '#48f',     // Standard-Blau
+    backgroundColor: '#48f',
   },
   mapFab: {
-    backgroundColor: '#d3c3b9',  // das sand-/beige aus Mockup
+    backgroundColor: '#d3c3b9',
     borderWidth: 3,
-    borderColor: '#000',         // schwarzer Rand
-    width: 80,                   // quadratisch + rund
+    borderColor: '#000',
+    width: 80,
     height: 80,
     borderRadius: 42,
     justifyContent: 'center',

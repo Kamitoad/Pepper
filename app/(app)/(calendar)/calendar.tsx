@@ -531,6 +531,11 @@ export default function CalendarPage() {
           >
             {editMode ? (
               <View style={!weeklyPlan && styles.editCenter}>
+                {editResult && (
+                  <Text style={{ textAlign: 'center' }}>
+                    Vorläufiger Wochenplan, bitte unten bestätigen
+                  </Text>
+                )}
                 {editResult && <WeeklyPlanDisplay plan={editResult} />}
                 <Text style={styles.editLabel}>Was möchtest du ändern?</Text>
                 <View

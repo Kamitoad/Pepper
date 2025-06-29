@@ -49,6 +49,8 @@ import { FurnitureTemplate } from '../../../src/models/Tower';
 import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
 import GameHudButton from '../../../src/components/game/GameHudButton';
 import ErrorModal from '../../../src/components/ErrorModal';
+import LoadingScreen from '../../../src/components/LoadingScreen';
+import { build } from 'metro/src/shared/output/bundle';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 // Create an animated version of ScrollView
@@ -288,12 +290,7 @@ export default function TowerScreen() {
 
   // Show loading spinner until both tower and inventory are ready
   if (towerLoading || (!inventoryLoaded && invLoading)) {
-    return (
-      <View style={gameStyles.center}>
-        <ActivityIndicator size="large" />
-        <Text>Loading data…</Text>
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
   // Choose background based on tower type
@@ -412,6 +409,7 @@ export default function TowerScreen() {
                   placedItems={placedItems.filter(pi => pi.floorId === fl.id)}
                   hoverPos={hover}
                   hoverSize={hoverSize}
+                  // @ts-ignore
                   loadingItemIds={loadingItems}
                   onCreateGesture={createGestureForItem}
                   onPlaceGesture={createGestureForPlaced}
@@ -432,14 +430,16 @@ export default function TowerScreen() {
         />
 
         {/* Open Buy Menu */}
-        <GameHudButton
-          onPress={() => setBuyModalVisible(true)}
-          color="#617782"
-          iconColor="white"
-          icon="cart-arrow-down"
-          bottom={60}
-          right={20}
-        />
+        {!buildMode && (
+          <GameHudButton
+            onPress={() => setBuyModalVisible(true)}
+            color="#617782"
+            iconColor="white"
+            icon="cart-arrow-down"
+            bottom={60}
+            right={20}
+          />
+        )}
 
         {/* Build menu with inventory when in build mode */}
         {buildMode && (

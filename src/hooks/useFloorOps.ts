@@ -52,7 +52,13 @@ export function useFloorOps(
 
       try {
         // Perform the purchase + DB insertion
-        const newFloor = await buyFloor(userId, towerId, towerType, nextLevel, wallKey);
+        const newFloor = await buyFloor(
+          userId,
+          towerId,
+          towerType,
+          nextLevel,
+          wallKey,
+        );
         // Reload tower & floor data to reflect the new floor
         await refetch?.();
         return newFloor;
