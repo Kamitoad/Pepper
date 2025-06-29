@@ -7,7 +7,19 @@ import {
   View,
 } from 'react-native';
 
-export default function DashboardIcon({ imageUrl, onPress, disabled = false }) {
+type DashboardIconProps = {
+  imageUrl: 'todo' | 'calender' | 'apple' | 'controller';
+  onPress: () => void;
+  disabled?: boolean;
+  testID?: string;
+};
+
+export default function DashboardIcon({
+  imageUrl,
+  onPress,
+  disabled = false,
+  testID,
+}: DashboardIconProps) {
   const scale = useRef(new Animated.Value(1)).current;
   const images = {
     todo: require('../assets/todo.png'),
@@ -45,7 +57,7 @@ export default function DashboardIcon({ imageUrl, onPress, disabled = false }) {
         style={[styles.dashboardIcon]}
       >
         <View style={styles.content}>
-          <Image style={styles.icon} source={image} />
+          <Image style={styles.icon} source={image} testID={testID} />
         </View>
       </TouchableOpacity>
     </Animated.View>
