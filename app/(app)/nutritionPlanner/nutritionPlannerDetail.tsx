@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     fontFamily: 'serif',
     fontWeight: 'bold',
-    fontSize: 34,
+    fontSize: 27,
     lineHeight: 40,
     marginTop: 28,
   },
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
   accordionTitle: {
     color: '#111c2d',
     fontFamily: 'serif',
-    fontSize: 20,
+    fontSize: 17,
     marginLeft: 0,
     fontWeight: 'bold',
   },

@@ -42,6 +42,9 @@ import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
+import towerFab from '../../../src/components/Navigation/toweFab';
+import TowerFab from '../../../src/components/Navigation/toweFab';
+import { supabase } from '../../../src/utils/supabase';
 
 const theme = {
   ...DefaultTheme,
@@ -84,6 +87,33 @@ export default function NutritionPlannerCreate() {
   const [showModal, setShowModal] = useState(false);
   const [showPromptModal, setShowPromptModal] = useState(false);
 
+  // Tower-ID für direct jump
+  const [todoTowerId, setTodoTowerId] = useState<string | null>(null);
+  useEffect(() => {
+    (async () => {
+      const { data, error } = await supabase
+        .from('towers')
+        .select('id')
+        .eq('type', 'nutritionTower')
+        .single();
+      if (!error && data) setTodoTowerId(data.id);
+    })();
+  }, []);
+
+  // Navigate to the user's nutrition tower via FAB
+  const goToTower = (): void => {
+    if (!todoTowerId) return;
+    router.push({
+      pathname: '/game/[towerId]',
+      params: {
+        towerId: todoTowerId,
+        from: 'module',
+        towerType: 'nutritionTower',
+        moduleRoute: '/nutritionPlanner/nutritionPlannerCreate',
+      },
+    });
+  };
+
   const helpPages: InfoModalPage[] = [
     {
       title: 'Der Ernährungsplan',
@@ -106,14 +136,9 @@ export default function NutritionPlannerCreate() {
       images: [require('../../../src/assets/help/add_todo.jpg')],
     },
     {
-      title: 'Die Einkaufsliste',
-      text: 'Durch des Einkauflisten Buttons landest du auf deiner Einkaufsliste. Durch Wischen findest du für jedes Gericht - und auch insgesamt für alle - eine passende Einkaufliste mit direkten Angaben, darüber wie viel du von einer Zutat brauchst.',
-      images: [require('../../../src/assets/help/einkaufliste.jpg')],
-    },
-    {
-      title: 'Zur Einkaufsliste hinzufügen',
-      text: 'Durch das drücken des Buttons, werden alle ausgewählten Rezepte zu deiner persönlichen Einkaufsliste hinzugefügt.',
-      images: [require('../../../src/assets/help/recipe_einkaufliste.jpg')],
+      title: 'Rezepte Auswählen',
+      text: 'Wenn du Änderungen an Rezepten durchführen, oder sie auf die Einkaufsliste setzen möchtest, kannst du jegliche Rezepte einfach gedrückt halten um sie auszuwählen!',
+      images: [require('../../../src/assets/help/select_recipes.jpg')],
     },
     {
       title: 'Rezepte Ersetzen',
@@ -124,6 +149,16 @@ export default function NutritionPlannerCreate() {
       title: 'Rezepte bearbeiten',
       text: 'Durch das drücken des bearbeiten Buttons werden alle ausgewählten Rezepte durch andere Rezepte - nach deinen Wünschen - ersetzt.',
       images: [require('../../../src/assets/help/recipe_edit.jpg')],
+    },
+    {
+      title: 'Die Einkaufsliste',
+      text: 'Durch des Einkauflisten Buttons landest du auf deiner Einkaufsliste. Durch Wischen findest du für jedes Gericht - und auch insgesamt für alle - eine passende Einkaufliste mit direkten Angaben, darüber wie viel du von einer Zutat brauchst.',
+      images: [require('../../../src/assets/help/einkaufliste.jpg')],
+    },
+    {
+      title: 'Zur Einkaufsliste hinzufügen',
+      text: 'Durch das drücken des Buttons, werden alle ausgewählten Rezepte zu deiner persönlichen Einkaufsliste hinzugefügt.',
+      images: [require('../../../src/assets/help/recipe_einkaufliste.jpg')],
     },
   ];
 
@@ -225,7 +260,6 @@ export default function NutritionPlannerCreate() {
     try {
       const updated = await editMealPlan(threadId, mealPlan, keys, editPrompt);
       setMealPlan(updated);
-      setSnackbarVisible(true);
     } catch (error) {
       console.error('Error editing meal plan:', error);
     } finally {
@@ -254,7 +288,6 @@ export default function NutritionPlannerCreate() {
         'neues Rezept',
       );
       setMealPlan(updated);
-      setSnackbarVisible(true);
     } catch (error) {
       console.error('Error editing meal plan:', error);
     } finally {
@@ -470,6 +503,7 @@ export default function NutritionPlannerCreate() {
               />
               <Appbar.Content
                 color="white"
+                titleStyle={{ fontSize: 14 }}
                 title={`${selectedItems.size} ausgewählt`}
               />
               <ContextBarButton
@@ -491,7 +525,7 @@ export default function NutritionPlannerCreate() {
           ) : (
             <>
               <BackButton />
-              <Text style={styles.title}> Dein Ernährungsplan </Text>
+              <Text style={styles.title}> Ernährungsplan </Text>
               <IconButton
                 iconColor="#111c2d"
                 size={40}
@@ -507,6 +541,11 @@ export default function NutritionPlannerCreate() {
             </>
           )}
         </Appbar.Header>
+
+        <TowerFab
+          onPress={goToTower}
+          style={{ bottom: 140, right: 20 }}
+        ></TowerFab>
 
         <View style={styles.container}>
           <InfoModal
@@ -552,13 +591,37 @@ export default function NutritionPlannerCreate() {
                 Wie möchtest du deinen nächsten Ernährungsplan haben?
               </Dialog.Title>
               <Dialog.Content style={styles.dialogContent}>
-                <Text
-                  onPress={() => setShowPromptModal(true)}
-                  style={{ marginLeft: 10, marginBottom: 10 }}
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    width: '80%',
+                  }}
                 >
-                  *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
-                  hier für mehr Infos.
-                </Text>
+                  <IconButton
+                    size={20}
+                    style={{
+                      borderWidth: 3,
+                      borderColor: '#111c2d',
+                      backgroundColor: '#617782',
+                      borderRadius: 40,
+                    }}
+                    icon="information"
+                    onPress={() => setShowPromptModal(true)}
+                    iconColor="white"
+                  />
+                  <Text
+                    onPress={() => setShowPromptModal(true)}
+                    style={{
+                      textDecorationLine: 'underline',
+                      marginLeft: 10,
+                    }}
+                  >
+                    *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
+                    hier für mehr Infos.
+                  </Text>
+                </View>
                 <CustomInputfield
                   placeholder="Was ist dir wichtig?"
                   value={prompt}
@@ -604,13 +667,37 @@ export default function NutritionPlannerCreate() {
                 Rezepte bearbeiten
               </Dialog.Title>
               <Dialog.Content style={styles.dialogContent}>
-                <Text
-                  onPress={() => setShowPromptModal(true)}
-                  style={{ marginLeft: 10, marginBottom: 10 }}
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    width: '80%',
+                  }}
                 >
-                  *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
-                  hier für mehr Infos.
-                </Text>
+                  <IconButton
+                    size={20}
+                    style={{
+                      borderWidth: 3,
+                      borderColor: '#111c2d',
+                      backgroundColor: '#617782',
+                      borderRadius: 40,
+                    }}
+                    icon="information"
+                    onPress={() => setShowPromptModal(true)}
+                    iconColor="white"
+                  />
+                  <Text
+                    onPress={() => setShowPromptModal(true)}
+                    style={{
+                      textDecorationLine: 'underline',
+                      marginLeft: 10,
+                    }}
+                  >
+                    *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
+                    hier für mehr Infos.
+                  </Text>
+                </View>
                 <CustomInputfield
                   placeholder="Bearbeitungswunsch"
                   value={editPrompt}

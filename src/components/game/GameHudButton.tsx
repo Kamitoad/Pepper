@@ -1,0 +1,107 @@
+import React, { useRef } from 'react';
+import {
+  TouchableWithoutFeedback,
+  Animated,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { Icon } from 'react-native-paper';
+
+interface Props {
+  onPress: () => void;
+  color: string;
+  iconColor: string;
+  icon: string;
+  bottom: number;
+  right: number;
+}
+
+export default function GameHudButton({
+  onPress,
+  color,
+  iconColor,
+  icon,
+  bottom,
+  right,
+}: Readonly<Props>) {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const onPressIn = () => {
+    Animated.spring(scale, {
+      toValue: 0.9,
+      useNativeDriver: true,
+    }).start();
+  };
+
+  const onPressOut = () => {
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+      friction: 3,
+      tension: 60,
+    }).start();
+    onPress();
+  };
+
+  return (
+    <Animated.View
+      style={[
+        {
+          width: SIZE + 6,
+          height: SIZE + 6,
+          position: 'absolute',
+          bottom: bottom,
+          right: right,
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 100,
+        },
+        { transform: [{ scale }, { rotate: '45deg' }] },
+      ]}
+    >
+      <View
+        style={[
+          styles.shadow,
+          { backgroundColor: '#111c2d', top: 8, left: 7.5, borderRadius: 13 },
+        ]}
+      />
+
+      <TouchableWithoutFeedback onPressIn={onPressIn} onPressOut={onPressOut}>
+        <View
+          style={{
+            width: SIZE,
+            height: SIZE,
+            backgroundColor: color,
+            justifyContent: 'center',
+            alignItems: 'center',
+            borderRadius: 10,
+            borderWidth: 3,
+            borderColor: '#111c2d',
+            zIndex: 1,
+          }}
+        >
+          <View style={styles.iconWrapper}>
+            <Icon source={icon} size={48} color={iconColor} />
+          </View>
+        </View>
+      </TouchableWithoutFeedback>
+    </Animated.View>
+  );
+}
+
+const SIZE = 70;
+
+const styles = StyleSheet.create({
+  shadow: {
+    position: 'absolute',
+    width: SIZE,
+    height: SIZE,
+    borderRadius: 20,
+    zIndex: 0,
+  },
+  iconWrapper: {
+    transform: [{ rotate: '-45deg' }],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

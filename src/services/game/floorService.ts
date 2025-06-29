@@ -1,75 +1,71 @@
+// src/services/game/floorService.ts
 import { supabase } from '../../utils/supabase';
 
-const FLOOR_COST = 500; // Cost in currency units to buy one floor
+const FLOOR_COST = 500;
 
 /**
  * buyFloor
- *
- * Checks the user's current balance, deducts the floor cost,
- * and then creates a new floor record in the database.
- *
- * @param userId     – the profile_id of the user making the purchase
- * @param towerId    – the ID of the tower to which the new floor will be added
- * @param towerType  – the type of tower (used to select the correct currency_id)
- * @param nextLevel  – the level number for the new floor (e.g., highest existing level + 1)
- * @returns the newly inserted floor record
- * @throws Error if the user has insufficient funds or if any database operation fails
+ * @param userId    – profile_id
+ * @param towerId   – ID der Tower-Zeile
+ * @param towerType – z.B. 'todoTower' | 'nutritionTower'
+ * @param nextLevel – Level-Nummer der neuen Etage
+ * @param wallKey   – asset_key der gewählten Tapete
  */
 export async function buyFloor(
   userId: string,
   towerId: string,
   towerType: string,
   nextLevel: number,
+  wallKey: string,
 ) {
-  // Determine the currency_id based on the towerType
-  // 1 = todoTower, 2 = mentalHealthTower, 3 = nutritionTower
+  // currencyId-Mapping
   const currencyId =
-    towerType === 'todoTower' ? 1 : towerType === 'mentalHealthTower' ? 2 : 3;
+    towerType === 'todoTower' ? 1 : towerType === 'nutritionTower' ? 2 : 3;
 
-  // 1) Fetch the user's current currency amount
-  const { data: cur, error: curErr } = await supabase
+  // Kontostand holen (maybeSingle erlaubt keine Zeile)
+  const { data: existing, error: fetchErr } = await supabase
     .from('user_currency')
     .select('amount')
     .eq('profile_id', userId)
     .eq('currency_id', currencyId)
-    .single();
-  if (curErr) {
-    // Throw if there was an error reading the balance
-    throw curErr;
-  }
+    .maybeSingle();
+  if (fetchErr) throw fetchErr;
 
-  // Check if the user has enough currency to buy the floor
-  if (cur.amount < FLOOR_COST) {
+  const currentAmount = existing?.amount ?? 0;
+  if (currentAmount < FLOOR_COST) {
     throw new Error('Insufficient funds to purchase new floor');
   }
+  const newAmount = currentAmount - FLOOR_COST;
 
-  // 2) Deduct the cost from the user's balance
-  const newAmount = cur.amount - FLOOR_COST;
-  const { error: updErr } = await supabase
-    .from('user_currency')
-    .update({ amount: newAmount })
-    .eq('profile_id', userId)
-    .eq('currency_id', currencyId);
-  if (updErr) {
-    // Throw if there was an error updating the balance
-    throw updErr;
+  // UPDATE oder INSERT je nach Existenz
+  if (existing) {
+    const { error: updErr } = await supabase
+      .from('user_currency')
+      .update({ amount: newAmount })
+      .eq('profile_id', userId)
+      .eq('currency_id', currencyId);
+    if (updErr) throw updErr;
+  } else {
+    const { error: insErr } = await supabase.from('user_currency').insert({
+      profile_id: userId,
+      currency_id: currencyId,
+      amount: newAmount,
+    });
+    if (insErr) throw insErr;
   }
 
-  // 3) Insert the new floor into the floors table
+  // Neue Etage mit wall_key speichern
   const { data: floorRow, error: floorErr } = await supabase
     .from('floors')
     .insert({
-      profile_id: userId, // link floor to the user
-      tower_id: towerId, // link floor to the tower
+      profile_id: userId,
+      tower_id: towerId,
       level: nextLevel,
+      wall_key: wallKey, // neu
     })
     .select('*')
     .single();
-  if (floorErr) {
-    // Throw if there was an error inserting the floor
-    throw floorErr;
-  }
+  if (floorErr) throw floorErr;
 
-  // Return the newly created floor record to the caller
   return floorRow;
 }

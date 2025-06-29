@@ -88,11 +88,13 @@ export default function InfoModal({
             </Text>
 
             <View style={styles.buttonRow}>
-              <SecondaryButton
-                onPress={goToPrev}
-                disabled={pageIndex === 0}
-                title="Zurück"
-              />
+              {total > 1 && (
+                <SecondaryButton
+                  onPress={goToPrev}
+                  disabled={pageIndex === 0}
+                  title="Zurück"
+                />
+              )}
               <SecondaryButton
                 onPress={pageIndex === total - 1 ? onClose : goToNext}
                 title={pageIndex === total - 1 ? 'Fertig' : 'Weiter'}

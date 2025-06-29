@@ -12,7 +12,7 @@ import { supabase } from '../../utils/supabase';
  */
 export async function deleteInventoryItems(
   userId: string,
-  inventoryIds: string[],
+  inventoryIds: (string | number)[],
 ): Promise<void> {
   const { error } = await supabase
     .from('inventory')

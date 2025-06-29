@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { textStyles } from '../../src/styles/fontStyles';
 import SecondaryButton from '../../src/components/SecondaryButton';
 import DashboardIcon from '../../src/components/DashboardIcon';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import InfoModal, { InfoModalPage } from '../../src/components/InfoModal';
 import CustomImageBackground from '../../src/components/CustomImageBackground';
 
@@ -14,15 +14,32 @@ export default function Index() {
   const { session } = useAuth();
   const router = useRouter();
   const [showModal, setShowModal] = useState(false);
+  const [showInitalModal, setShowInitalModal] = useState(false);
+
+  useEffect(() => {
+    const checkVisited = async () => {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('visited_dashboard')
+        .eq('profile_id', session.user.id)
+        .single();
+
+      if (error) console.error(error);
+      else {
+        setShowInitalModal(!data.visited_dashboard);
+      }
+    };
+    checkVisited();
+  }, []);
 
   const helpPages: InfoModalPage[] = [
     {
       title: 'Dashboard',
-      text: 'Willkommen auf dem Dashboard! Hier siehst du alle aktuellen Möglichkeiten auf einen Blick. Von hier kannst du alle 4 Funktionen, sowie dein Profil erreichen.',
+      text: 'Willkommen auf dem Dashboard! Hier siehst du alle aktuellen Möglichkeiten auf einen Blick. Von hier kannst du alle vier Funktionen, sowie dein Profil erreichen.',
     },
     {
       title: 'ToDos',
-      text: 'Hier kannst du persönliche Aufgaben und Ziele für dich Erstellen und sie managen.',
+      text: 'Hier kannst du persönliche Aufgaben und Ziele für dich erstellen und sie managen.',
       images: [require('../../src/assets/help/todo_overview_dashboardjpg.jpg')],
     },
     {
@@ -42,6 +59,23 @@ export default function Index() {
       text: 'Hier kannst du deinen Fortschritt messen! Das Erledigen von Aufgaben und Essen der Mahlzeiten gibt dir Währung, die du hier verwenden kannst. Kaufe dir mit deiner Währung neue Möbel und errichte deine Türme nach deinen belieben!',
     },
   ];
+
+  const helpInitalPages: InfoModalPage[] = [
+    {
+      title: 'Nett dich kennenzulernen!',
+      text: 'Willkommen auf dem Dashboard! Hier siehst du alle aktuellen Möglichkeiten auf einen Blick. Von hier kannst du alle 4 Funktionen, sowie dein Profil erreichen. Wenn du irgendwann nicht weißt, wie du weiterkommst, drücke einfach auf das ? Symbol in der Ecke!',
+      images: [require('../../src/assets/help/help_button.jpg')],
+    },
+  ];
+
+  const handleInitalModal = async () => {
+    setShowInitalModal(false);
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ visited_dashboard: true })
+      .eq('profile_id', session.user.id);
+  };
 
   const sendToProfile = () => {
     router.push('/profile');
@@ -79,6 +113,11 @@ export default function Index() {
           onClose={() => setShowModal(false)}
           pages={helpPages}
           testID={'info-modal'}
+        />
+        <InfoModal
+          visible={showInitalModal}
+          onClose={handleInitalModal}
+          pages={helpInitalPages}
         />
         <View style={styles.signetContainer}>
           <Text variant="headlineLarge" style={textStyles.signetFront}>

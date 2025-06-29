@@ -113,6 +113,21 @@ export default function TodoRead() {
       images: [require('../../../src/assets/help/ki_planung.jpg')],
     },
     {
+      title: 'Aufgabe Erledigen',
+      text: 'Wenn du deine Aufgabe erldigt hast, drücke einfach auf den braunen Knopf. Somit hast du die Aufgabe erledigt und bekommst eine Belohnung dafür!',
+      images: [require('../../../src/assets/help/task_erledigen.jpg')],
+    },
+    {
+      title: 'Aufgabe erweitern',
+      text: 'Wenn eine Aufgabe mal eine sehr ausführliche Beschreibung benötigt, kann es vorkommen, dass der Beschreibungstext nicht mehr sichtbar ist.',
+      images: [require('../../../src/assets/help/task_expanding_1.jpg')],
+    },
+    {
+      title: 'Aufgabe erweitern',
+      text: 'Um dann trotzdem noch deine Beschreibung lesen zu können - einfach die Aufgabe andrücken!',
+      images: [require('../../../src/assets/help/task_expanding_2.jpg')],
+    },
+    {
       title: 'Sortierung',
       text: 'Sortieren geht entweder anhand der Priorität der Aufgabe oder nach der Fälligkeitkeit. Je nachdem was du präferierst.',
       images: [require('../../../src/assets/help/sorting_search.jpg')],
@@ -316,6 +331,7 @@ export default function TodoRead() {
 
   const openTodos = displayedTodos.filter(todo => !todo.isDone);
   const doneTodos = displayedTodos.filter(todo => todo.isDone);
+  const todosGiven: boolean = openTodos.length + doneTodos.length > 0;
 
   const labels = {
     aufgabe: { singular: 'Aufgabe', plural: 'Aufgaben' },
@@ -371,46 +387,48 @@ export default function TodoRead() {
                 currencyId={1}
                 refreshTrigger={currencyTrigger}
               />
+              {todosGiven && (
+                <>
+                  <Text style={textStyles.label}>Sortieren:</Text>
 
-              <Text style={textStyles.label}>Sortieren:</Text>
-
-              <View>
-                <CustomInputfield
-                  placeholder="Suche Titel oder Beschreibung"
-                  value={searchQuery}
-                  onChangeText={setSearchQuery}
-                />
-              </View>
-
-              <View style={styles.sortRow}>
-                {activeTab === 'aufgabe' && (
-                  <View style={styles.sortButtonWrapper}>
-                    <SecondaryButton
-                      onPress={sortTodoPrio}
-                      title={
-                        prioSort
-                          ? `Priorität ${prioASC ? '▲' : '▼'}`
-                          : 'Priorität'
-                      }
-                      paddingX={0}
-                      color={prioSort ? '#b58763' : '#ecdfd8'}
-                    />
-                  </View>
-                )}
-
-                <View style={styles.sortButtonWrapper}>
-                  <SecondaryButton
-                    onPress={sortTodoDueDate}
-                    title={
-                      dueDateSort
-                        ? `Fälligkeit ${dueDateASC ? '▲' : '▼'}`
-                        : 'Fälligkeit'
-                    }
-                    paddingX={0}
-                    color={dueDateSort ? '#b58763' : '#ecdfd8'}
+                  <CustomInputfield
+                    showSearchIcon={true}
+                    placeholder="Suche Titel oder Beschreibung"
+                    value={searchQuery}
+                    onChangeText={setSearchQuery}
                   />
-                </View>
-              </View>
+
+                  <View style={styles.sortRow}>
+                    {activeTab === 'aufgabe' && (
+                      <View style={styles.sortButtonWrapper}>
+                        <SecondaryButton
+                          onPress={sortTodoPrio}
+                          title={
+                            prioSort
+                              ? `Priorität ${prioASC ? '▲' : '▼'}`
+                              : 'Priorität'
+                          }
+                          paddingX={0}
+                          color={prioSort ? '#b58763' : '#ecdfd8'}
+                        />
+                      </View>
+                    )}
+
+                    <View style={styles.sortButtonWrapper}>
+                      <SecondaryButton
+                        onPress={sortTodoDueDate}
+                        title={
+                          dueDateSort
+                            ? `Fälligkeit ${dueDateASC ? '▲' : '▼'}`
+                            : 'Fälligkeit'
+                        }
+                        paddingX={0}
+                        color={dueDateSort ? '#b58763' : '#ecdfd8'}
+                      />
+                    </View>
+                  </View>
+                </>
+              )}
 
               <View style={{ flex: 1, minHeight: 100 }}>
                 {loading ? null : error ? (

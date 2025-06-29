@@ -8,6 +8,7 @@ interface Props {
   disabled?: boolean;
   size?: number;
   iconColor?: string;
+  testID?: string;
 }
 
 export default function ContextBarButton({
@@ -16,7 +17,8 @@ export default function ContextBarButton({
   disabled = false,
   size = 48,
   iconColor = 'white',
-}: Props) {
+  testID,
+}: Readonly<Props>) {
   const pulseScale = useRef(new Animated.Value(1)).current;
   const pressScale = useRef(new Animated.Value(1)).current;
 
@@ -66,6 +68,7 @@ export default function ContextBarButton({
         onPressIn={onPressIn}
         onPressOut={onPressOut}
         disabled={disabled}
+        testID={testID}
         style={[
           styles.button,
           { width: size, height: size, borderRadius: 9999 },

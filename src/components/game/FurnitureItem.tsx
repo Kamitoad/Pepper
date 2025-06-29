@@ -1,7 +1,7 @@
-// src/components/game/FurnitureItem.tsx
 import React from 'react';
-import { View, Text, StyleSheet, PixelRatio } from 'react-native';
+import { View, Text, PixelRatio, StyleSheet, Image } from 'react-native';
 import { FurnitureTemplate, UserFurniture } from '../../models/Tower';
+import { PlacedAssetMap } from '../../models/PlacedAssetMap';
 
 export function FurnitureItem({
   item,
@@ -9,41 +9,55 @@ export function FurnitureItem({
   gridCols,
   gridRows,
 }: {
-  item: UserFurniture & { furniture_templates: FurnitureTemplate };
+  item: UserFurniture & {
+    furniture_templates: FurnitureTemplate & { assetKey: string };
+  };
   layout: { width: number; height: number };
   gridCols: number;
   gridRows: number;
 }) {
-  // rohe Zellgrößen
   const rawCellW = layout.width / gridCols;
   const rawCellH = layout.height / gridRows;
-
-  // ganzzahlig runden
   const cellW = PixelRatio.roundToNearestPixel(rawCellW);
   const cellH = PixelRatio.roundToNearestPixel(rawCellH);
 
-  // Pixel-Koordinaten
   const left = cellW * item.pos_x;
   const top = cellH * item.pos_y;
   const w = cellW * item.furniture_templates.width;
   const h = cellH * item.furniture_templates.height;
 
+  // pull the image out of your map
+  const source = PlacedAssetMap[item.furniture_templates.asset_key];
+
   return (
     <View style={[styles.container, { left, top, width: w, height: h }]}>
-      <Text style={styles.text}>{item.furniture_templates.name}</Text>
+      {source ? (
+        <Image
+          source={source}
+          style={{ width: w, height: h }}
+          resizeMode="contain"
+        />
+      ) : (
+        <View style={styles.fallback}>
+          <Text style={styles.text}>?</Text>
+        </View>
+      )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+export const styles = StyleSheet.create({
   container: {
     position: 'absolute',
+    zIndex: 10,
+  },
+  fallback: {
+    flex: 1,
     backgroundColor: '#ff0',
     borderColor: '#333',
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 10,
   },
   text: {
     fontSize: 12,

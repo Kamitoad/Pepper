@@ -74,7 +74,7 @@ export function useTowerData(towerId?: string, userId?: string) {
               name,
               width,
               height,
-              asseturl
+              asset_key
             )
           )
         `,

@@ -3,7 +3,7 @@ import { Dimensions, Image, StyleSheet, View } from 'react-native';
 
 export default function LoadingScreen() {
   return (
-    <View style={styles.imageContainer}>
+    <View testID="loading-indicator" style={styles.imageContainer}>
       <Image source={require('../assets/loading.gif')} style={styles.image} />
     </View>
   );

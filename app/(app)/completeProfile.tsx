@@ -4,7 +4,6 @@ import {
   ImageBackground,
   Image,
   StyleSheet,
-  Alert,
   Dimensions,
   ScrollView,
   Keyboard,
@@ -18,12 +17,15 @@ import AnimatedPrimaryButton from '../../src/components/PrimaryButton';
 import { textStyles } from '../../src/styles/fontStyles';
 import * as FileSystem from 'expo-file-system';
 import { Buffer } from 'buffer';
+import ErrorModal from '../../src/components/ErrorModal';
 
 export default function CompleteProfile() {
   const [ProfileName, setProfileName] = useState('');
   const [avatarUrl, setAvatarUrl] = useState(null);
   const [loading, setLoading] = useState(false);
   const [keyboardStatus, setKeyboardStatus] = useState('Keyboard Hidden');
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('Etwas ist schiefgelaufen.');
   const router = useRouter();
 
   useEffect(() => {
@@ -81,7 +83,8 @@ export default function CompleteProfile() {
 
   const saveProfile = async () => {
     if (!ProfileName || !avatarUrl) {
-      Alert.alert('Bitte gib einen Nutzernamen ein.');
+      setErrorMsg('Bitte gib einen Nutzernamen ein.');
+      setErrorVisible(true);
       return;
     }
 
@@ -105,20 +108,6 @@ export default function CompleteProfile() {
 
       const response = await fetch(uploadUri);
       const blob = await response.blob();
-
-      /*const { data, error: uploadError } = await supabase.storage
-        .from('avatars')
-        .upload(filePath, blob, {
-          cacheControl: '3600',
-          upsert: true,
-        });
-
-      if (uploadError) {
-        console.error(uploadError);
-        Alert.alert('Error', 'Beim Hochladen des Bilds ging etwas schief.');
-        setLoading(false);
-        return;
-      }*/
       await uploadAvatar(uploadUri, filePath);
 
       const { data: publicUrlData } = supabase.storage
@@ -143,20 +132,20 @@ export default function CompleteProfile() {
       if (error) {
         // handle duplicate username (unique constraint violation)
         if (error.code === '23505') {
-          Alert.alert(
-            'Error',
-            'Benutzername ist schon vergeben. Bitte wähle einen anderen',
+          setErrorMsg(
+            'Der Benutzername ist bereits vergeben, bitte nehme einen Anderen.',
           );
+          setErrorVisible(true);
         } else {
-          console.error('[saveProfile]', error);
-          Alert.alert('Error', 'Etwas ist hella schief gelaufen');
+          setErrorMsg('Etwas ging sehr schief, bitte versuche es erneut.');
+          setErrorVisible(true);
         }
       } else {
         router.replace('/questionaire');
       }
     } catch (err) {
-      console.error(err);
-      Alert.alert('Error', 'Bitte versuche es erneut');
+      setErrorMsg('Bitte versuche es erneut');
+      setErrorVisible(true);
     } finally {
       setLoading(false);
     }
@@ -209,6 +198,11 @@ export default function CompleteProfile() {
             <SecondaryButton title="Profilbild ändern" onPress={pickImage} />
           </View>
         </View>
+        <ErrorModal
+          visible={errorVisible}
+          onClose={() => setErrorVisible(false)}
+          message={errorMsg}
+        />
         <TextInput
           value={ProfileName}
           placeholder="Nutzername"

@@ -7,7 +7,6 @@ import {
   StyleSheet,
   BackHandler,
   Platform,
-  Alert,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -50,6 +49,8 @@ import {
   moveEntryInPlan,
 } from '../../../src/services/weekplannerUtils';
 import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
+import ErrorModal from '../../../src/components/ErrorModal';
+import DuplicateConfirmDialog from '../../../src/components/NutritionPlanner/DuplicateConfirmDialog';
 
 export default function CalendarPage() {
   const router = useRouter();
@@ -74,6 +75,10 @@ export default function CalendarPage() {
   // loading & error state
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [dupDialogVisible, setdupDialogVisible] = useState(false);
+  const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('Etwas ist schiefgelaufen.');
 
   // calendar data
   const [calendarData, setCalendarData] = useState<any[]>([]);
@@ -115,6 +120,11 @@ export default function CalendarPage() {
       title: 'Bearbeiten',
       text: 'Das Bearbeiten ermöglicht es dir, kleine Änderungen für die Woche schnell vorzunehmen.',
       images: [require('../../../src/assets/help/calender_edit_button.jpg')],
+    },
+    {
+      title: 'Manuelle Änderungen',
+      text: 'Wenn du mal selbst etwas ändern oder löschen möchtest, halte einfach die Aufgabe gedrückt und wähle aus was du machen möchtest.',
+      images: [require('../../../src/assets/help/calendar_manual_edit.jpg')],
     },
     {
       title: 'Löschen',
@@ -269,40 +279,18 @@ export default function CalendarPage() {
     setEditMode(false);
   }, []);
 
-  // confirm before pushing to Google Calendar
-  function confirmPush() {
-    Alert.alert(
-      'Hochladen bestätigen',
-      'Willst du alle Tasks/Habits der nächsten Woche in deinen Google Kalendar hochladen?',
-      [
-        { text: 'Abbrechen', style: 'cancel' },
-        { text: 'OK', onPress: handlePushToGoogleCalendar },
-      ],
-    );
-  }
-
-  // confirm before deleting from Google Calendar
-  function confirmDelete() {
-    Alert.alert(
-      'Löschen bestätigen',
-      'Willst du alle Tasks/Habits aus deinem Google Kalendar löschen?',
-      [
-        { text: 'Abbrechen', style: 'cancel' },
-        { text: 'OK', onPress: handleDeleteFromGoogleCalendar },
-      ],
-    );
-  }
-
   // push plan to Google Calendar
   async function handlePushToGoogleCalendar(): Promise<void> {
     try {
       setLoading(true);
       await pushPlanToGoogleCalendar();
       setLoading(false);
-      Alert.alert('Erfolg', 'Deine Todos wurden in deinen Google Kalendar hochgeladen.');
+      setErrorMsg('Deine');
+      setErrorVisible(true);
     } catch (err) {
       console.error('Google Calendar Push Error:', err);
-      Alert.alert('Error', 'Ups, etwas ist schiefgelaufen. Versuche es später erneut.');
+      setErrorMsg('Da ist etwas schief gelaufen.');
+      setErrorVisible(true);
     }
   }
 
@@ -312,10 +300,12 @@ export default function CalendarPage() {
       setLoading(true);
       await deletePlanFromGoogleCalendar();
       setLoading(false);
-      Alert.alert('Gelöscht', 'All deine Todos wurden aus deinem Google Kalender entfernt');
+      setErrorMsg('All deine ToDos wurden erfolgreich gelöscht');
+      setErrorVisible(true);
     } catch (err) {
       console.error('Google Calendar Delete Error:', err);
-      Alert.alert('Error', 'Etwas ist schiefgelaufen. Versuche es später erneut');
+      setErrorMsg('Bitte versuche es erneut');
+      setErrorVisible(true);
     }
   }
 
@@ -489,31 +479,55 @@ export default function CalendarPage() {
                 <ContextBarButton
                   icon="trash-can"
                   iconColor="black"
-                  onPress={confirmDelete}
+                  onPress={() => setDeleteDialogVisible(true)}
                 />
                 <ContextBarButton
                   icon="google"
                   iconColor="black"
-                  onPress={confirmPush}
+                  onPress={() => setdupDialogVisible(true)}
                 />
               </View>
-            <IconButton
-              iconColor="#111c2d"
-              size={40}
-              icon="help-circle"
-              onPress={() => setShowModal(true)}
-              style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
-            />
-            <InfoModal
-              visible={showPromptModal}
-              onClose={() => setShowPromptModal(false)}
-              pages={helpPromptPages}
-            />
-            <InfoModal
-              visible={showModal}
-              onClose={() => setShowModal(false)}
-              pages={helpPages}
-            />
+              <IconButton
+                iconColor="#111c2d"
+                size={40}
+                icon="help-circle"
+                onPress={() => setShowModal(true)}
+                style={{
+                  position: 'absolute',
+                  top: 10,
+                  right: 10,
+                  zIndex: 999,
+                }}
+              />
+              <ErrorModal
+                visible={errorVisible}
+                onClose={() => setErrorVisible(false)}
+                message={errorMsg}
+              />
+              <DuplicateConfirmDialog
+                visible={dupDialogVisible}
+                onConfirm={handlePushToGoogleCalendar}
+                onCancel={() => setdupDialogVisible(false)}
+                title="Hochladen bestätigen"
+                message="Willst du alle Tasks/Habits der nächsten Woche in deinen Google Kalendar hochladen?"
+              />
+              <DuplicateConfirmDialog
+                visible={deleteDialogVisible}
+                onConfirm={handleDeleteFromGoogleCalendar}
+                onCancel={() => setDeleteDialogVisible(false)}
+                title="Löschen bestätigen"
+                message="Willst du alle Tasks/Habits aus deinem Google Kalendar löschen?"
+              />
+              <InfoModal
+                visible={showPromptModal}
+                onClose={() => setShowPromptModal(false)}
+                pages={helpPromptPages}
+              />
+              <InfoModal
+                visible={showModal}
+                onClose={() => setShowModal(false)}
+                pages={helpPages}
+              />
             </View>
           )}
           <ScrollView
@@ -522,15 +536,44 @@ export default function CalendarPage() {
           >
             {editMode ? (
               <View style={!weeklyPlan && styles.editCenter}>
+                {editResult && (
+                  <Text style={{ textAlign: 'center' }}>
+                    Vorläufiger Wochenplan, bitte unten bestätigen
+                  </Text>
+                )}
                 {editResult && <WeeklyPlanDisplay plan={editResult} />}
                 <Text style={styles.editLabel}>Was möchtest du ändern?</Text>
-                <Text
-                  onPress={() => setShowPromptModal(true)}
-                  style={{ marginLeft: 20, marginBottom: 10 }}
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    width: '80%',
+                  }}
                 >
-                  *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
-                  hier für mehr Infos.
-                </Text>
+                  <IconButton
+                    size={20}
+                    style={{
+                      borderWidth: 3,
+                      borderColor: '#111c2d',
+                      backgroundColor: '#617782',
+                      borderRadius: 40,
+                    }}
+                    icon="information"
+                    onPress={() => setShowPromptModal(true)}
+                    iconColor="white"
+                  />
+                  <Text
+                    onPress={() => setShowPromptModal(true)}
+                    style={{
+                      textDecorationLine: 'underline',
+                      marginLeft: 10,
+                    }}
+                  >
+                    *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
+                    hier für mehr Infos.
+                  </Text>
+                </View>
                 <CustomInputfield
                   placeholder="Änderungs-Prompt"
                   value={editPrompt}
@@ -558,7 +601,9 @@ export default function CalendarPage() {
                     onToggleSelect={handleToggleSelect}
                   />
                 ) : (
-                  <Text style={styles.infoText}>Kein Wochenplan vorhanden.</Text>
+                  <Text style={styles.infoText}>
+                    Kein Wochenplan vorhanden.
+                  </Text>
                 )}
               </>
             )}
