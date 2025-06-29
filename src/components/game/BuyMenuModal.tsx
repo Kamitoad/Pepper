@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#d4b8a8',
   },
   buyButtonArea: {
-    width: 160,
+    width: 120,
     backgroundColor: '#617782',
     borderRadius: 20,
     borderTopRightRadius: 0,
