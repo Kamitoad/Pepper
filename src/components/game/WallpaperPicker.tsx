@@ -67,8 +67,6 @@ export default function WallpaperPicker({
           {/* Display the user’s current currency balance */}
           <CurrencyDisplay currencyId={currencyId} />
 
-          {/* Show a spinner while templates are loading */}
-          {loading && <ActivityIndicator style={{ marginTop: 16 }} />}
 
           {/* Display an error message if fetch failed */}
           {error && <Text style={styles.error}>{error}</Text>}

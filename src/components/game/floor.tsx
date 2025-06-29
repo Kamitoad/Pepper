@@ -128,8 +128,6 @@ const FloorComponent = ({
         {/** Hover-Layer **/}
         {highlights}
 
-        {/** Etagen-Titel **/}
-        <Text style={gameStyles.floorTitle}>Etage {floor.level}</Text>
 
         {/** Möbel **/}
         {placedItems.map(pi => {
