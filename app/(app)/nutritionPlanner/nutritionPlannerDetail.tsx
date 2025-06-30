@@ -1,5 +1,3 @@
-// app/(your-folder)/NutritionPlannerDetail.tsx
-
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import {

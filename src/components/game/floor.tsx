@@ -43,22 +43,15 @@ const FloorComponent = ({
   const cols = 10;
   const rows = 10;
 
-  // Border-Dicke muss mit gameStyles.floor übereinstimmen
-  const BORDER = StyleSheet.flatten(gameStyles.floor).borderWidth as number;
-
-  // Gesamt-Inhalt ohne Border
   const contentW = width;
   const contentH = height;
 
-  // Zellenmaße (auf ganze Pixel runden)
   const cellW = PixelRatio.roundToNearestPixel(contentW / cols);
   const cellH = PixelRatio.roundToNearestPixel(contentH / rows);
 
-  // Offset für Grid und Hover (hier 0, da wir im Inneren arbeiten)
   const extraX = 0;
   const extraY = 0;
 
-  // Hover-Highlights memoisieren
   const highlights = useMemo(() => {
     if (!buildMode || !hoverPos || !hoverSize) return null;
     const views: JSX.Element[] = [];
@@ -86,14 +79,11 @@ const FloorComponent = ({
     return views;
   }, [buildMode, hoverPos, hoverSize, cellW, cellH, extraX, extraY]);
 
-  // Wallpaper-Quelle
   const wallKey = (floor.wall_key as string) || 'office_standard';
   const wallpaper: ImageSourcePropType = WallAssetMap[wallKey];
 
   return (
-    // Äußerer Container mit Border
     <View style={[gameStyles.floor, { overflow: 'visible', marginTop: -3 }]}>
-      {/* Innerer Content-Container mit overflow:hidden */}
       <View
         style={{
           width: contentW,
@@ -102,10 +92,8 @@ const FloorComponent = ({
           overflow: 'hidden',
         }}
       >
-        {/** EIN Image statt viele Tiles **/}
         <Image source={wallpaper} style={styles.wallpaper} />
 
-        {/** Gitternetz **/}
         {buildMode && (
           <View
             style={{
@@ -125,10 +113,8 @@ const FloorComponent = ({
           </View>
         )}
 
-        {/** Hover-Layer **/}
         {highlights}
 
-        {/** Möbel **/}
         {placedItems.map(pi => {
           const key = pi.id;
           const furnitureProps = {
@@ -155,7 +141,7 @@ export const Floor = memo(FloorComponent);
 const styles = StyleSheet.create({
   wallpaper: {
     ...StyleSheet.absoluteFillObject,
-    width: undefined, // nötig für repeat
-    height: undefined, // nötig für repeat
+    width: undefined, // repeat
+    height: undefined, // repeat
   } as ImageStyle,
 });

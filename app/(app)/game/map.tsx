@@ -1,5 +1,3 @@
-// src/app/(your-path)/MapScreen.tsx
-
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -15,10 +13,7 @@ import { useRouter } from 'expo-router';
 import { supabase } from '../../../src/utils/supabase';
 import { Tower } from '../../../src/models/Tower';
 import ContextualFab from '../../../src/components/Navigation/ContextualFab';
-
-// Service to fetch all currency amounts
 import { getAllCurrency } from '../../../src/services/currency';
-import { IconButton } from 'react-native-paper';
 
 // Background image for the map screen
 const MAP_BG = require('../../../src/assets/backgrounds/mapBackground.jpg');
