@@ -17,7 +17,7 @@ import CustomInputfield from '../../../src/components/FormElements/CustomInputfi
 import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import WeeklyPlanDisplay from '../../../src/components/WeeklyPlanDisplay';
-import { IconButton } from 'react-native-paper';
+import { IconButton, Snackbar } from 'react-native-paper';
 import EditEntryModal from '../../../src/components/EditEntryModal';
 
 import {
@@ -77,6 +77,8 @@ export default function CalendarPage() {
   const [dupDialogVisible, setdupDialogVisible] = useState(false);
   const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
   const [errorMsg, setErrorMsg] = useState('Etwas ist schiefgelaufen.');
+  const [snackbarMsg, setSnackbarMsg] = useState('Etwas hat funktioniert');
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
 
   // calendar data
   const [calendarData, setCalendarData] = useState<any[]>([]);
@@ -283,8 +285,11 @@ export default function CalendarPage() {
       setLoading(true);
       await pushPlanToGoogleCalendar();
       setLoading(false);
-      setErrorMsg('Deine');
-      setErrorVisible(true);
+      setSnackbarMsg(
+        'Deine Tasks/Habits wurden erfolgreich deinem Google Kalendar hinzugefügt',
+      );
+      setSnackbarVisible(true);
+      setdupDialogVisible(false);
     } catch (err) {
       console.error('Google Calendar Push Error:', err);
       setErrorMsg('Da ist etwas schief gelaufen.');
@@ -298,8 +303,11 @@ export default function CalendarPage() {
       setLoading(true);
       await deletePlanFromGoogleCalendar();
       setLoading(false);
-      setErrorMsg('All deine ToDos wurden erfolgreich gelöscht');
-      setErrorVisible(true);
+      setSnackbarMsg(
+        'Deine Tasks/Habits wurden erfolgreich deinem Google Kalendar gelöscht',
+      );
+      setSnackbarVisible(true);
+      setDeleteDialogVisible(false);
     } catch (err) {
       console.error('Google Calendar Delete Error:', err);
       setErrorMsg('Bitte versuche es erneut');
@@ -618,6 +626,24 @@ export default function CalendarPage() {
               <SecondaryButton title="Erstellen" onPress={onCreateNew} />
             </View>
           )}
+          <Snackbar
+            visible={snackbarVisible}
+            onDismiss={() => setSnackbarVisible(false)}
+            duration={3000}
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'center',
+              backgroundColor: '#617782',
+              borderRadius: 15,
+              borderWidth: 3,
+              borderColor: '#111c2d',
+              borderStyle: 'solid',
+              width: '90%',
+            }}
+          >
+            {snackbarMsg}
+          </Snackbar>
         </CustomImageBackground>
       )}
     </>
