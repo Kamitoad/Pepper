@@ -205,7 +205,6 @@ export default function TodoForm() {
 
         setSnackbarVisible(true);
         router.back();
-
       } else {
         await createHabit({
           title,
