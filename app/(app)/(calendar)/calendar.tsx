@@ -52,10 +52,10 @@ import DuplicateConfirmDialog from '../../../src/components/NutritionPlanner/Dup
 
 export default function CalendarPage() {
   const router = useRouter();
-  const { refresh, prompt } = useLocalSearchParams<{
-    refresh?: string;
-    prompt?: string;
-  }>();
+
+  const params = useLocalSearchParams<{ refresh?: string; prompt?: string }>() || {};
+  const { refresh, prompt } = params;
+
 
   // authentication & plan state
   const [accessToken, setAccessToken] = useState<string | null>(null);
