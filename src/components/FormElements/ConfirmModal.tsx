@@ -1,4 +1,3 @@
-// src/components/FormElements/ConfirmModal.tsx
 import React from 'react';
 import { Modal, View, Text, StyleSheet, Dimensions } from 'react-native';
 import { IconButton } from 'react-native-paper';

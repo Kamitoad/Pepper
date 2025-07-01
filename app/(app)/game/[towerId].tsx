@@ -1,5 +1,3 @@
-// src/app/(your-path)/TowerScreen.tsx
-
 import React, {
   useMemo,
   useRef,
@@ -10,7 +8,6 @@ import React, {
 import {
   View,
   Text,
-  ActivityIndicator,
   StyleSheet,
   ScrollView,
   ImageBackground,
@@ -46,12 +43,9 @@ import {
 } from '../../../src/styles/gameStyles';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { FurnitureTemplate } from '../../../src/models/Tower';
-import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
 import GameHudButton from '../../../src/components/game/GameHudButton';
 import ErrorModal from '../../../src/components/ErrorModal';
 import LoadingScreen from '../../../src/components/LoadingScreen';
-import { build } from 'metro/src/shared/output/bundle';
-
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 // Create an animated version of ScrollView
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);

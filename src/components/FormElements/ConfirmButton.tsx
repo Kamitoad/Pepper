@@ -32,7 +32,6 @@ export default function ConfirmButton({ onPress, testID }: Readonly<Props>) {
     <Animated.View
       style={[styles.wrapper, { transform: [{ scale }, { rotate: '45deg' }] }]}
     >
-      {/* beide Schatten-Layer */}
       <View
         style={[
           styles.shadow,
@@ -46,7 +45,6 @@ export default function ConfirmButton({ onPress, testID }: Readonly<Props>) {
         ]}
       />
 
-      {/* eigentlicher Button */}
       <TouchableWithoutFeedback
         onPressIn={onPressIn}
         onPressOut={onPressOut}

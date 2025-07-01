@@ -1,5 +1,3 @@
-// app/(your-folder)/ShoppingListsPage.tsx
-
 import React, { useState } from 'react';
 import { View, StyleSheet, FlatList, Dimensions } from 'react-native';
 import {

@@ -35,14 +35,7 @@ export default function TowerFab({ onPress, style }: Readonly<Props>) {
   };
 
   return (
-    <Animated.View
-      style={[
-        styles.wrapper,
-        style, // überschreibt default bottom/right
-        { transform: [{ scale }] },
-      ]}
-    >
-      {/* Schattenebenen */}
+    <Animated.View style={[styles.wrapper, style, { transform: [{ scale }] }]}>
       <View
         style={[
           styles.shadow,
@@ -82,7 +75,7 @@ const styles = StyleSheet.create({
     width: SIZE + 6,
     height: SIZE + 6,
     position: 'absolute',
-    bottom: 30, // Default, kann per style-Prop angepasst werden
+    bottom: 30,
     right: 30,
     alignItems: 'center',
     justifyContent: 'center',

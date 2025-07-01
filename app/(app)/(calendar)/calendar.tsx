@@ -17,11 +17,10 @@ import CustomInputfield from '../../../src/components/FormElements/CustomInputfi
 import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import WeeklyPlanDisplay from '../../../src/components/WeeklyPlanDisplay';
-import { IconButton, Button, Icon } from 'react-native-paper';
+import { IconButton } from 'react-native-paper';
 import EditEntryModal from '../../../src/components/EditEntryModal';
 
 import {
-  getFurthestDueDate,
   readKINotDoneHabit,
   readKINotDoneTask,
 } from '../../../src/services/Todos';
@@ -30,7 +29,6 @@ import {
   getWeeklyPlan,
   saveWeeklyPlan,
   editWeeklyPlan,
-  saveThreadId,
   DayPlan,
 } from '../../../src/services/weekplanner';
 import type { unifiedEvent } from '../../../src/models/unifiedEvent';
