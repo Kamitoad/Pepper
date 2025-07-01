@@ -2,11 +2,9 @@ import {
   View,
   StyleSheet,
   ActivityIndicator,
-  ImageBackground,
-  Dimensions,
+  Keyboard,
   TouchableOpacity,
   Image,
-  Alert,
 } from 'react-native';
 import { Text, TextInput } from 'react-native-paper';
 import SecondaryButton from '../../src/components/SecondaryButton';
@@ -21,13 +19,17 @@ import CustomImageBackground from '../../src/components/CustomImageBackground';
 import BackButton from '../../src/components/Navigation/BackButton';
 import CurrencyDisplay from '../../src/components/CurrencyDisplay';
 import LoadingScreen from '../../src/components/LoadingScreen';
+import ContextBarButton from '../../src/components/ContextBarButton';
+import ErrorModal from '../../src/components/ErrorModal';
 
 export default function Profile() {
   const [avatarUrl, setAvatarUrl] = useState(null);
   const [profileName, setProfileName] = useState<string | null>(null);
-  const [isEditingName, setIsEditingName] = useState<boolean>(false);
   const [editedName, setEditedName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [editMode, setEditMode] = useState<boolean>(false);
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('Etwas ist schiefgelaufen.');
   const router = useRouter();
   const { session } = useAuth();
 
@@ -47,13 +49,15 @@ export default function Profile() {
         .single();
 
       if (error) console.error(error);
-      else setProfileName(data.profile_name);
+      else {
+        setProfileName(data.profile_name);
+      }
     };
 
     const fetchUserData = async () => {
       const { data, error } = await supabase
         .from('profiles')
-        .select('avatarUrl')
+        .select('avatar_url')
         .eq('profile_id', session.user.id)
         .single();
 
@@ -62,7 +66,7 @@ export default function Profile() {
         return;
       }
 
-      setAvatarUrl(data.avatarUrl);
+      setAvatarUrl(data.avatar_url);
     };
 
     fetchProfileName();
@@ -70,7 +74,7 @@ export default function Profile() {
   }, []);
 
   useEffect(() => {
-    if (avatarUrl && avatarUrl.startsWith('file://')) {
+    if (avatarUrl?.startsWith('file://')) {
       saveProfile();
     }
   }, [avatarUrl]);
@@ -108,8 +112,8 @@ export default function Profile() {
 
       if (uploadError) {
         console.error(uploadError);
-        Alert.alert('Error', 'Beim Hochladen des Bilds ging etwas schief.');
-        setLoading(false);
+        setErrorMsg('Beim hochladen des Bilds lief etwas schief.');
+        setErrorVisible(true);
         return;
       }
 
@@ -123,22 +127,22 @@ export default function Profile() {
       // Update profile
       const { error } = await supabase.from('profiles').upsert({
         profile_id: session?.user?.id,
-        avatarUrl: imageUrl,
+        avatar_url: imageUrl,
         username: session?.user?.email,
         profile_name: profileName,
-        fullName: session?.user?.identities[0].identity_data.full_name,
+        full_name: session?.user?.identities[0].identity_data.full_name,
       });
 
       if (error) {
-        console.error(error);
-        Alert.alert('Error', 'Etwas ist hella schief gelaufen');
+        setErrorMsg('Beim Server ist etwas sehr schief gelaufen');
+        setErrorVisible(true);
       } else {
         setAvatarUrl(imageUrl); // show the uploaded image
         setLoading(false);
       }
     } catch (err) {
-      console.error(err);
-      Alert.alert('Error', 'Bitte versuche es erneut');
+      setErrorMsg('Bitte versuche es erneut.');
+      setErrorVisible(true);
     }
   };
 
@@ -157,6 +161,7 @@ export default function Profile() {
 
     if (!result.canceled && result.assets && result.assets.length > 0) {
       setAvatarUrl(result.assets[0].uri);
+      enableEditMode();
     }
   };
 
@@ -172,13 +177,12 @@ export default function Profile() {
     else {
       setEditedName(editedName);
       setProfileName(editedName);
-      setIsEditingName(false);
+      setEditMode(false);
     }
   };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    // AuthGate will send you to /login
   };
 
   const handleReset = async () => {
@@ -190,9 +194,15 @@ export default function Profile() {
     if (error) {
       console.error('Failed to reset questionnaire flag:', error.message);
     } else {
-      // send them back into the questionnaire
       router.replace('/questionaire');
     }
+  };
+
+  const enableEditMode = () => {
+    setEditMode(!editMode);
+    console.log(editedName);
+    setEditedName(profileName);
+    if (editMode === false) setEditedName('');
   };
 
   return (
@@ -203,17 +213,50 @@ export default function Profile() {
         </CustomImageBackground>
       ) : (
         <CustomImageBackground imageUrl="bgLong">
-          <BackButton />
+          <View style={styles.headerContainer}>
+            <View style={styles.headerRow}>
+              <View style={styles.sideButton}>
+                <BackButton
+                  onPress={editMode ? () => setEditMode(false) : undefined}
+                />
+              </View>
+
+              <Text style={textStyles.title}>Profil</Text>
+
+              <View style={styles.sideButton}>
+                <ContextBarButton
+                  icon={'pen'}
+                  iconColor={'black'}
+                  onPress={enableEditMode}
+                  testID="edit-button"
+                />
+              </View>
+            </View>
+          </View>
           <View style={styles.container}>
-            <Text variant="headlineLarge" style={textStyles.title}>
-              Profil
-            </Text>
-            <Text variant="headlineLarge" style={styles.invisText}>
-              _
-            </Text>
             <View style={styles.userDetails}>
               <View style={styles.avatarSection}>
-                <TouchableOpacity onPress={pickImage} disabled={loading}>
+                {editMode ? (
+                  <TouchableOpacity
+                    onPress={pickImage}
+                    disabled={loading}
+                    testID="pick-image-button"
+                  >
+                    <View style={styles.imageContainer}>
+                      <Image
+                        source={require('../../src/assets/pbPlaceholder.png')}
+                        style={styles.avatar}
+                      />
+                      {loading && (
+                        <ActivityIndicator
+                          size="small"
+                          color="#b58763"
+                          style={{ marginTop: 10 }}
+                        />
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                ) : (
                   <View style={styles.imageContainer}>
                     <Image
                       source={
@@ -231,7 +274,7 @@ export default function Profile() {
                       />
                     )}
                   </View>
-                </TouchableOpacity>
+                )}
               </View>
               <View style={styles.userData}>
                 <Text variant="bodyMedium" style={styles.fullName}>
@@ -241,26 +284,23 @@ export default function Profile() {
                   {session?.user?.email}
                 </Text>
 
-                {!isEditingName ? (
-                  <Text
-                    onPress={() => {
-                      setIsEditingName(true);
-                      setEditedName(profileName);
-                    }}
-                    variant="bodyMedium"
-                    style={styles.username}
-                  >
+                {!editMode ? (
+                  <Text variant="bodyMedium" style={styles.username}>
                     {profileName}
                   </Text>
                 ) : (
                   <TextInput
                     style={styles.editName}
-                    value={editedName}
-                    onChangeText={setEditedName}
+                    value={profileName}
+                    onSubmitEditing={Keyboard.dismiss}
+                    onChangeText={setProfileName}
                     selectionColor="#b58763"
                     outlineColor="#111c2d"
                     activeOutlineColor="#617782"
-                    onBlur={handleNameChange}
+                    onBlur={() => {
+                      handleNameChange();
+                      Keyboard.dismiss();
+                    }}
                   />
                 )}
 
@@ -268,18 +308,40 @@ export default function Profile() {
                   currencyId={1}
                   style={{ alignItems: 'flex-start' }}
                 />
+                <CurrencyDisplay
+                  currencyId={2}
+                  style={{ alignItems: 'flex-start' }}
+                />
               </View>
             </View>
-            <SecondaryButton
-              title="Kennenlernbogen ändern"
-              onPress={handleReset}
-            />
-            <SecondaryButton
-              title="Logout"
-              color="#b58763"
-              onPress={handleLogout}
-              style={{ marginTop: 100 }}
-            />
+            <View style={styles.profileButtons}>
+              <SecondaryButton
+                title="Kennenlernbogen ändern"
+                onPress={handleReset}
+              />
+              <SecondaryButton
+                title="Logout"
+                color="#b58763"
+                onPress={handleLogout}
+              />
+              <ErrorModal
+                visible={errorVisible}
+                onClose={() => setErrorVisible(false)}
+                message={errorMsg}
+              />
+            </View>
+            <View style={styles.footerLinks}>
+              <TouchableOpacity
+                onPress={() => router.push('/impressumDatenschutz/datenschutz')}
+              >
+                <Text style={styles.footerLinkText}>Datenschutz</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => router.push('/impressumDatenschutz/impressum')}
+              >
+                <Text style={styles.footerLinkText}>Impressum</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </CustomImageBackground>
       )}
@@ -288,19 +350,31 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
-  header: {
+  headerContainer: {
+    paddingHorizontal: 16,
+    paddingTop: 20,
+  },
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    width: '90%',
+    position: 'relative',
+    height: 60,
   },
-  background: {
-    flex: 2,
-    width: Dimensions.get('window').width,
-    height: Dimensions.get('window').height,
-    justifyContent: 'flex-start',
+  sideButton: {
+    width: 50,
+    height: '100%',
     alignItems: 'center',
-    resizeMode: 'cover',
+    justifyContent: 'center',
+  },
+  title: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    textAlign: 'center',
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: '#111c2d',
   },
   userDetails: {
     flexDirection: 'row',
@@ -330,8 +404,8 @@ const styles = StyleSheet.create({
     height: 140,
     borderRadius: 80,
     borderStyle: 'solid',
-    borderWidth: 4,
-    borderColor: '#617782',
+    borderWidth: 5,
+    borderColor: '#111c2d',
     marginBottom: 10,
   },
   avatarText: {
@@ -357,9 +431,9 @@ const styles = StyleSheet.create({
   username: {
     fontFamily: 'serif',
     fontWeight: 'bold',
-    color: '#617782',
+    color: '#111c2d',
     fontSize: 18,
-    textDecorationLine: 'underline',
+    lineHeight: 24,
   },
   editName: {
     borderStyle: 'solid',
@@ -369,7 +443,7 @@ const styles = StyleSheet.create({
   },
   email: {
     fontFamily: 'Roboto',
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: 'bold',
   },
   deleteLater: {
@@ -381,5 +455,32 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 32,
+  },
+  profileButtons: {
+    marginTop: 20,
+    flexDirection: 'column',
+    gap: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footerLinks: {
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    marginTop: 40,
+    paddingVertical: 20,
+    backgroundColor: '#ecdfd8cc',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 30,
+  },
+  footerLinkText: {
+    textDecorationLine: 'underline',
+    color: '#000000',
   },
 });

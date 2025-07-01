@@ -4,8 +4,9 @@ import {
   ImageBackground,
   Image,
   StyleSheet,
-  Alert,
   Dimensions,
+  ScrollView,
+  Keyboard,
 } from 'react-native';
 import { TextInput, Text } from 'react-native-paper';
 import * as ImagePicker from 'expo-image-picker';
@@ -15,12 +16,31 @@ import SecondaryButton from '../../src/components/SecondaryButton';
 import AnimatedPrimaryButton from '../../src/components/PrimaryButton';
 import { textStyles } from '../../src/styles/fontStyles';
 import * as FileSystem from 'expo-file-system';
+import { Buffer } from 'buffer';
+import ErrorModal from '../../src/components/ErrorModal';
 
 export default function CompleteProfile() {
   const [ProfileName, setProfileName] = useState('');
   const [avatarUrl, setAvatarUrl] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [keyboardStatus, setKeyboardStatus] = useState('Keyboard Hidden');
+  const [errorVisible, setErrorVisible] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('Etwas ist schiefgelaufen.');
   const router = useRouter();
+
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener('keyboardDidShow', () => {
+      setKeyboardStatus('Keyboard Shown');
+    });
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardStatus('Keyboard Hidden');
+    });
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -63,7 +83,8 @@ export default function CompleteProfile() {
 
   const saveProfile = async () => {
     if (!ProfileName || !avatarUrl) {
-      Alert.alert('Bitte gib einen Nutzernamen ein.');
+      setErrorMsg('Bitte gib einen Nutzernamen ein.');
+      setErrorVisible(true);
       return;
     }
 
@@ -85,25 +106,10 @@ export default function CompleteProfile() {
       const fileName = `${Date.now()}.${fileExt}`;
       const filePath = fileName;
 
-      // Convert local file to Blob for upload
       const response = await fetch(uploadUri);
       const blob = await response.blob();
+      await uploadAvatar(uploadUri, filePath);
 
-      const { data, error: uploadError } = await supabase.storage
-        .from('avatars')
-        .upload(filePath, blob, {
-          cacheControl: '3600',
-          upsert: true,
-        });
-
-      if (uploadError) {
-        console.error(uploadError);
-        Alert.alert('Error', 'Beim Hochladen des Bilds ging etwas schief.');
-        setLoading(false);
-        return;
-      }
-
-      // Get public URL
       const { data: publicUrlData } = supabase.storage
         .from('avatars')
         .getPublicUrl(filePath);
@@ -114,36 +120,63 @@ export default function CompleteProfile() {
         error: userError,
       } = await supabase.auth.getUser();
 
-      // Update profile
       const { error } = await supabase.from('profiles').upsert({
         profile_id: user.id,
         username: user.email,
-        fullName: user.identities[0].identity_data.full_name,
+        full_name: user.identities[0].identity_data.full_name,
         profile_name: ProfileName,
-        avatarUrl: imageUrl,
+        avatar_url: imageUrl,
         profile_completed: true,
       });
 
       if (error) {
-        console.error(error);
-        Alert.alert('Error', 'Etwas ist hella schief gelaufen');
+        // handle duplicate username (unique constraint violation)
+        if (error.code === '23505') {
+          setErrorMsg(
+            'Der Benutzername ist bereits vergeben, bitte nehme einen Anderen.',
+          );
+          setErrorVisible(true);
+        } else {
+          setErrorMsg('Etwas ging sehr schief, bitte versuche es erneut.');
+          setErrorVisible(true);
+        }
       } else {
         router.replace('/questionaire');
       }
     } catch (err) {
-      console.error(err);
-      Alert.alert('Error', 'Bitte versuche es erneut');
+      setErrorMsg('Bitte versuche es erneut');
+      setErrorVisible(true);
     } finally {
       setLoading(false);
     }
   };
+
+  async function uploadAvatar(uploadUri, filePath) {
+    const base64 = await FileSystem.readAsStringAsync(uploadUri, {
+      encoding: FileSystem.EncodingType.Base64,
+    });
+
+    const binary = Buffer.from(base64, 'base64');
+
+    const { data, error: uploadError } = await supabase.storage
+      .from('avatars')
+      .upload(filePath, binary, {
+        //contentType: 'image/jpeg',
+        cacheControl: '3600',
+        upsert: true,
+      });
+
+    if (uploadError) throw uploadError;
+
+    return data;
+  }
 
   return (
     <ImageBackground
       source={require('../../src/assets/bgLong.png')}
       style={styles.background}
     >
-      <View style={styles.container}>
+      <ScrollView style={styles.container}>
         <Text variant="headlineMedium" style={textStyles.title}>
           Registrieren
         </Text>
@@ -165,8 +198,16 @@ export default function CompleteProfile() {
             <SecondaryButton title="Profilbild ändern" onPress={pickImage} />
           </View>
         </View>
+        <ErrorModal
+          visible={errorVisible}
+          onClose={() => setErrorVisible(false)}
+          message={errorMsg}
+        />
         <TextInput
           value={ProfileName}
+          placeholder="Nutzername"
+          onSubmitEditing={Keyboard.dismiss}
+          onBlur={Keyboard.dismiss}
           onChangeText={setProfileName}
           style={styles.input}
           mode="outlined"
@@ -195,7 +236,7 @@ export default function CompleteProfile() {
           onPress={saveProfile}
           disabled={loading}
         />
-      </View>
+      </ScrollView>
     </ImageBackground>
   );
 }
@@ -210,7 +251,7 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   container: {
-    width: '90%',
+    width: '100%',
     maxWidth: 400,
     padding: 20,
     marginTop: 30,
@@ -231,6 +272,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   avatarSection: {
+    padding: 10,
     marginTop: 40,
     flexDirection: 'row',
     alignItems: 'center',

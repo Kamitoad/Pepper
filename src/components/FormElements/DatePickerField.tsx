@@ -4,35 +4,55 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  View,
+  Alert,
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { IconButton, Icon } from 'react-native-paper';
+import { Icon } from 'react-native-paper';
 
 interface Props {
   label?: string;
   initialDate?: Date | null;
   onChange: (selected: Date | null) => void;
+  weekplanner?: boolean;
 }
 
 export default function DatePickerField({
-  label = 'Fälligkeitsdatum',
+  label = 'Fällig',
   initialDate = null,
   onChange,
+  weekplanner = false,
 }: Readonly<Props>) {
-  const [pickerVisible, setPickerVisible] = useState(false);
+  // whether to show date or time picker
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showTimePicker, setShowTimePicker] = useState(false);
+
+  // hold intermediate date before applying time
+  const [tempDate, setTempDate] = useState<Date>(initialDate ?? new Date());
+
+  // the chosen final date
   const [date, setDate] = useState<Date | null>(initialDate);
 
+  const maxDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+  // update state when initialDate prop changes
   useEffect(() => {
     setDate(initialDate);
+    setTempDate(initialDate ?? new Date());
   }, [initialDate]);
 
-  const handleChange = (_event: any, selectedDate?: Date) => {
-    if (Platform.OS === 'android') setPickerVisible(false);
-    if (selectedDate) {
-      setDate(selectedDate);
-      onChange(selectedDate);
-    }
+  const displayLabel = `${label}${
+    date
+      ? `: ${date.toLocaleDateString()} ${date.toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        })}`
+      : ': Kein Datum ausgewählt'
+  }`;
+
+  // open the date-picker first
+  const openPicker = () => {
+    setShowDatePicker(true);
+    setShowTimePicker(false);
   };
 
   const clearDate = () => {
@@ -40,32 +60,81 @@ export default function DatePickerField({
     onChange(null);
   };
 
+  // handle selection from date dialog
+  const onDateSelected = (event: any, selected?: Date) => {
+    setShowDatePicker(false);
+
+    if (event.type === 'dismissed' || !selected) return;
+
+    setTempDate(selected);
+    setShowTimePicker(true);
+  };
+
+  const onTimeSelected = (event: any, selected?: Date) => {
+    setShowTimePicker(false);
+
+    if (event.type === 'dismissed' || !selected) return;
+
+    const final = new Date(tempDate);
+    final.setHours(selected.getHours());
+    final.setMinutes(selected.getMinutes());
+
+    // Validate same-day times
+    if (
+      Platform.OS === 'android' &&
+      tempDate.toDateString() === new Date().toDateString()
+    ) {
+      const now = new Date();
+      if (
+        final.getHours() < now.getHours() ||
+        (final.getHours() === now.getHours() &&
+          final.getMinutes() < now.getMinutes())
+      ) {
+        Alert.alert(
+          'Ungültige Zeit',
+          'Bitte wähle eine Uhrzeit in der Zukunft.',
+        );
+        return;
+      }
+    }
+
+    setDate(final);
+    onChange(final);
+  };
+
   return (
     <>
       <TouchableOpacity
         style={styles.wrapper}
-        onPress={() => setPickerVisible(true)}
+        onPress={openPicker}
         activeOpacity={0.6}
       >
         <Icon source="calendar-month" size={24} />
-        <Text style={styles.label}>
-          {label}
-          {date ? `: ${date.toLocaleDateString()}` : ': Keins'}
-        </Text>
-
-        {date && (
+        <Text style={styles.label}>{displayLabel}</Text>
+        {date && !weekplanner && (
           <TouchableOpacity onPress={clearDate} style={styles.clearIcon}>
             <Icon source="close" size={20} />
           </TouchableOpacity>
         )}
       </TouchableOpacity>
 
-      {pickerVisible && (
+      {showDatePicker && (
         <DateTimePicker
-          value={date ?? new Date()}
+          value={tempDate}
           mode="date"
           display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-          onChange={handleChange}
+          minimumDate={new Date()}
+          maximumDate={weekplanner ? maxDate : undefined}
+          onChange={onDateSelected}
+        />
+      )}
+
+      {showTimePicker && (
+        <DateTimePicker
+          value={tempDate}
+          mode="time"
+          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          onChange={onTimeSelected}
         />
       )}
     </>
@@ -83,11 +152,6 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 16,
     position: 'relative',
-  },
-  fieldArea: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
   },
   label: {
     marginLeft: 8,

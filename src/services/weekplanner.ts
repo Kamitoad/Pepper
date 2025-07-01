@@ -76,6 +76,8 @@ export async function generateWeeklyPlan(
 
   console.log(thread.id);
 
+  const today = new Date().toISOString();
+
   await openai.beta.threads.messages.create(thread.id, {
     role: 'user',
     content: [
@@ -85,7 +87,9 @@ export async function generateWeeklyPlan(
           'Hier alle Einträge:\n' +
           JSON.stringify(formatEvents(allEvents), null, 0) +
           '\n\nNutzerwunsch:\n' +
-          userPrompt,
+          userPrompt +
+          '\n\nheutiges Datum:\n' +
+          today,
       },
     ],
   });
@@ -174,7 +178,10 @@ function scheduleArrayToPlan(schedule: any[]): WeeklyPlan {
   return plan;
 }
 
-export async function editWeeklyPlan(editPrompt: string): Promise<WeeklyPlan> {
+export async function editWeeklyPlan(
+  editPrompt: string,
+  currentPlan,
+): Promise<WeeklyPlan> {
   threadId = await getThreadId();
   console.log('✏️ editWeeklyPlan:', threadId, editPrompt);
 
@@ -186,7 +193,9 @@ export async function editWeeklyPlan(editPrompt: string): Promise<WeeklyPlan> {
         type: 'text',
         text:
           'Bitte passe den Wochenplan an gemäß folgendem Nutzerwunsch. Beachte dabei weiterhin alle vorherigen Prompts vom Nutzer eingegangen sind und vorallem auch auf deine System Inscructions!:\n' +
-          editPrompt,
+          editPrompt +
+          'Dafür bekommst du hier den momentanen, aktuellen Wochenplan des Nutzers, von dem du die Änderungen aus umsetzt.' +
+          currentPlan,
       },
     ],
   });
@@ -241,7 +250,7 @@ export async function saveThreadId(threadId: string): Promise<void> {
 
   const { error: updateError } = await supabase
     .from('profiles')
-    .update({ threadId })
+    .update({ thread_id: threadId })
     .eq('profile_id', user.id);
 
   if (updateError) {
@@ -265,7 +274,7 @@ export async function getThreadId(): Promise<any> {
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('threadId')
+    .select('thread_id')
     .eq('profile_id', user.id)
     .single();
 
@@ -274,7 +283,7 @@ export async function getThreadId(): Promise<any> {
     throw error;
   }
 
-  return data.threadId;
+  return data.thread_id;
 }
 
 export async function saveWeeklyPlan(weeklyPlan: WeeklyPlan): Promise<void> {
@@ -290,7 +299,7 @@ export async function saveWeeklyPlan(weeklyPlan: WeeklyPlan): Promise<void> {
 
   const { error: updateError } = await supabase
     .from('profiles')
-    .update({ weeklyPlan })
+    .update({ weekly_plan: weeklyPlan })
     .eq('profile_id', user.id);
 
   if (updateError) {
@@ -314,7 +323,7 @@ export async function getWeeklyPlan(): Promise<any> {
 
   const { data, error } = await supabase
     .from('profiles')
-    .select('weeklyPlan')
+    .select('weekly_plan')
     .eq('profile_id', user.id)
     .single();
 
@@ -323,5 +332,5 @@ export async function getWeeklyPlan(): Promise<any> {
     throw error;
   }
 
-  return data.weeklyPlan;
+  return data.weekly_plan;
 }

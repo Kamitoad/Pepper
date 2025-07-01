@@ -167,53 +167,78 @@ export default function TodoTasks({
       >
         <View style={styles.cardButton}>
           <Button
-            style={styles.button}
+            onPress={() => pressedTask(item)}
+            compact
+            style={item.isDone ? styles.buttonChecked : styles.button}
             labelStyle={[
               item.isDone ? styles.xVisible : styles.xHidden,
               { fontSize: 23 },
             ]}
-            onPress={() => pressedTask(item)}
           >
-            {item.isDone ? '✓' : ''}
+            {item.isDone ? (
+              <Icon size={40} source="check" />
+            ) : (
+              <Icon size={40} source="check" color="#b58763" />
+            )}
           </Button>
         </View>
 
         <View style={styles.cardBody}>
           <Text
-            style={styles.title}
+            style={[
+              styles.title,
+              selectedTodos?.has(item.todoId) && styles.textSelected,
+            ]}
             numberOfLines={expandedItems.has(item.todoId) ? undefined : 2}
             ellipsizeMode="tail"
           >
             {item.title}
           </Text>
 
-          {item.description && (
-            <Text
-              style={styles.description}
-              numberOfLines={expandedItems.has(item.todoId) ? undefined : 4}
-              ellipsizeMode="tail"
-            >
-              {item.description}
-            </Text>
-          )}
-
           {item.type === 'task' && (
-            <Text style={styles.meta}>
-              <Icon source={getPriorityIcon(item.priority)} size={18} />
+            <Text
+              style={[
+                styles.meta,
+                selectedTodos?.has(item.todoId) && styles.textSelected,
+              ]}
+            >
+              <Icon
+                color={selectedTodos?.has(item.todoId) ? 'white' : '#111c2d'}
+                source={getPriorityIcon(item.priority)}
+                size={18}
+              />
               Priorität: {mapPriority(item.priority)}
             </Text>
           )}
 
           {item.duration > 0 && (
-            <Text style={styles.meta}>
-              <Icon source="timer-outline" size={18} />
+            <Text
+              style={[
+                styles.meta,
+                selectedTodos?.has(item.todoId) && styles.textSelected,
+              ]}
+            >
+              <Icon
+                color={selectedTodos?.has(item.todoId) ? 'white' : '#111c2d'}
+                source="timer-outline"
+                size={18}
+              />
               Dauer: {convertTimeToMinutesAndHours(item.duration)}
             </Text>
           )}
 
           {item.dueDate && (
-            <Text style={styles.meta}>
-              <Icon source="calendar-month" size={18} />
+            <Text
+              style={[
+                styles.meta,
+                selectedTodos?.has(item.todoId) && styles.textSelected,
+              ]}
+            >
+              <Icon
+                color={selectedTodos?.has(item.todoId) ? 'white' : '#111c2d'}
+                source="calendar-month"
+                size={18}
+              />
               {new Date(item.dueDate).toLocaleString('de-DE', {
                 day: '2-digit',
                 month: '2-digit',
@@ -225,10 +250,33 @@ export default function TodoTasks({
           )}
 
           {item.repeatType !== 'none' && (
-            <Text style={styles.meta}>
-              <Icon source="repeat" size={18} />
+            <Text
+              style={
+                selectedTodos?.has(item.todoId)
+                  ? styles.metaSelected
+                  : styles.meta
+              }
+            >
+              <Icon
+                source="repeat"
+                size={18}
+                color={selectedTodos?.has(item.todoId) ? 'white' : '#111c2d'}
+              />
               Wiederholung: {mapRepeat(item.repeatType)}
               {item.interval ? ` (alle ${item.interval} Tage)` : ''}
+            </Text>
+          )}
+
+          {item.description && (
+            <Text
+              style={[
+                styles.description,
+                selectedTodos?.has(item.todoId) && styles.textSelected,
+              ]}
+              numberOfLines={expandedItems.has(item.todoId) ? undefined : 4}
+              ellipsizeMode="tail"
+            >
+              {item.description}
             </Text>
           )}
         </View>
@@ -264,20 +312,12 @@ const styles = StyleSheet.create({
     borderColor: '#111c2d',
     backgroundColor: '#617782',
   },
-  cardButton: {
-    marginRight: 10,
+  textSelected: {
+    color: '#ffffff',
   },
   fadingOut: {
     opacity: 0.3,
     transform: [{ scale: 0.98 }],
-  },
-  button: {
-    borderStyle: 'solid',
-    borderWidth: 4,
-    borderRadius: 100,
-    paddingVertical: 8,
-    borderColor: '#111c2d',
-    backgroundColor: '#b58763',
   },
   cardBody: {
     flex: 1,
@@ -301,13 +341,42 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#111c2d',
   },
+  metaSelected: {
+    color: 'white',
+  },
+  list: {},
+
+  cardButton: {
+    marginRight: 10,
+  },
+  button: {
+    borderRadius: 48,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    backgroundColor: '#b58763',
+    margin: 0,
+    padding: 0,
+    minWidth: 0,
+  },
+  buttonChecked: {
+    borderRadius: 48,
+    borderWidth: 3,
+    borderColor: '#111c2d',
+    backgroundColor: '#b58763',
+    margin: 0,
+    padding: 0,
+    minWidth: 0,
+  },
   xVisible: {
     color: '#000',
     fontSize: 32,
     textAlign: 'center',
   },
+  rowContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   xHidden: {
     color: 'transparent',
   },
-  list: {},
 });

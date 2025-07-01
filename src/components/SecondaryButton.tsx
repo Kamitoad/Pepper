@@ -10,6 +10,8 @@ interface SecondaryButtonProps {
   paddingX?: number;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
+  labelstyle?;
+  testID?: string;
 }
 
 export default function SecondaryButton({
@@ -19,6 +21,8 @@ export default function SecondaryButton({
   paddingX = 0,
   disabled = false,
   style,
+  labelstyle,
+  testID,
 }: SecondaryButtonProps) {
   const scale = useRef(new Animated.Value(1)).current;
 
@@ -48,6 +52,7 @@ export default function SecondaryButton({
         labelStyle={[
           textStyles.secondaryButtonFont,
           disabled && { color: '#7a7a7a' }, // Textfarbe ausgrauen
+          labelstyle,
         ]}
         style={[
           styles.button,
@@ -60,6 +65,7 @@ export default function SecondaryButton({
         ]}
         onPressIn={onPressIn}
         onPressOut={onPressOut}
+        testID={testID}
       >
         {title}
       </Button>

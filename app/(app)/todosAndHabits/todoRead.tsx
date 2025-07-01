@@ -2,15 +2,12 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   StyleSheet,
-  ActivityIndicator,
-  ImageBackground,
   Dimensions,
   ScrollView,
   BackHandler,
-  Button,
   LayoutAnimation,
 } from 'react-native';
-import { Text } from 'react-native-paper';
+import { IconButton, Text } from 'react-native-paper';
 import {
   readTask,
   readHabit,
@@ -35,6 +32,7 @@ import { addTodoCurrency } from '../../../src/services/currency';
 
 import CurrencyDisplay from '../../../src/components/CurrencyDisplay';
 import LoadingScreen from '../../../src/components/LoadingScreen';
+import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
 
 // Mapping for priority
 const priorityMap: Record<string, number> = {
@@ -89,6 +87,67 @@ export default function TodoRead() {
   const [dueDateSort, setDueDateSort] = useState<boolean>(true);
   const [dueDateASC, setDueDateASC] = useState<boolean>(true);
   const [currencyTrigger, setCurrencyTrigger] = useState<number>(0);
+  const [showModal, setShowModal] = useState(false);
+
+  const helpPages: InfoModalPage[] = [
+    {
+      title: 'ToDo Übersicht',
+      text: 'Willkommen bei deiner Übersicht! Hier siehst du aufgelistet alle deine anstehenden Aufgaben!',
+      images: [
+        require('../../../src/assets/help/todo_overview_dashboardjpg.jpg'),
+      ],
+    },
+    {
+      title: 'Aufgaben',
+      text: 'Beider jeder Aufgabe sieht man direkt alle wichtigen Eigenschaften, die bei der Erstellung eingestellt worden sind.',
+      images: [require('../../../src/assets/help/todo_details.jpg')],
+    },
+    {
+      title: 'Erstellen',
+      text: 'Das Erstellen einer Aufgabe geht übrigens über diesen Button!',
+      images: [require('../../../src/assets/help/add_todo.jpg')],
+    },
+    {
+      title: 'Erstellen',
+      text: 'Bei der Erstellung hinterlegst du ein paar Infos zu deiner Aufgabe! "Von KI Planen lassen" bedeutet, dass diese Aufgabe für deinen persönlichen Wochenplan benutzt werden soll.',
+      images: [require('../../../src/assets/help/ki_planung.jpg')],
+    },
+    {
+      title: 'Aufgabe Erledigen',
+      text: 'Wenn du deine Aufgabe erldigt hast, drücke einfach auf den braunen Knopf. Somit hast du die Aufgabe erledigt und bekommst eine Belohnung dafür!',
+      images: [require('../../../src/assets/help/task_erledigen.jpg')],
+    },
+    {
+      title: 'Aufgabe erweitern',
+      text: 'Wenn eine Aufgabe mal eine sehr ausführliche Beschreibung benötigt, kann es vorkommen, dass der Beschreibungstext nicht mehr sichtbar ist.',
+      images: [require('../../../src/assets/help/task_expanding_1.jpg')],
+    },
+    {
+      title: 'Aufgabe erweitern',
+      text: 'Um dann trotzdem noch deine Beschreibung lesen zu können - einfach die Aufgabe andrücken!',
+      images: [require('../../../src/assets/help/task_expanding_2.jpg')],
+    },
+    {
+      title: 'Sortierung',
+      text: 'Sortieren geht entweder anhand der Priorität der Aufgabe oder nach der Fälligkeitkeit. Je nachdem was du präferierst.',
+      images: [require('../../../src/assets/help/sorting_search.jpg')],
+    },
+    {
+      title: 'Suche',
+      text: 'In der Suchleiste kannst du nach bestimmten Wörtern suchen, die in dem Titel oder in der Beschreibung enthalten sind.',
+      images: [require('../../../src/assets/help/sorting_search.jpg')],
+    },
+    {
+      title: 'Bearbeiten',
+      text: 'Wenn du etwas an einer Aufgabe ändern möchtest - kein Problem! Halte die Aufgabe einfach gedrückt und drücke den bearbeiten Button!',
+      images: [require('../../../src/assets/help/todo_edit.jpg')],
+    },
+    {
+      title: 'Was sind Habits?',
+      text: 'Wenn du dir neue Gewohnheiten aneignen möchtest, hilft dir das Erstellen von Habits dabei, am Ball zu bleiben!',
+      images: [require('../../../src/assets/help/habits_overview.jpg')],
+    },
+  ];
 
   // Toggle done-status
   const handleToggleStatus = async (todoId: number, newStatus: boolean) => {
@@ -272,6 +331,7 @@ export default function TodoRead() {
 
   const openTodos = displayedTodos.filter(todo => !todo.isDone);
   const doneTodos = displayedTodos.filter(todo => todo.isDone);
+  const todosGiven: boolean = openTodos.length + doneTodos.length > 0;
 
   const labels = {
     aufgabe: { singular: 'Aufgabe', plural: 'Aufgaben' },
@@ -298,6 +358,18 @@ export default function TodoRead() {
             onPress={() => router.push('/')}
             disabled={selectionMode}
           />
+          <IconButton
+            iconColor="#111c2d"
+            size={40}
+            icon="help-circle"
+            onPress={() => setShowModal(true)}
+            style={{ position: 'absolute', top: 10, right: 10, zIndex: 999 }}
+          />
+          <InfoModal
+            visible={showModal}
+            onClose={() => setShowModal(false)}
+            pages={helpPages}
+          />
 
           <ScrollView contentContainerStyle={styles.scrollContainer}>
             <View style={styles.container}>
@@ -315,43 +387,48 @@ export default function TodoRead() {
                 currencyId={1}
                 refreshTrigger={currencyTrigger}
               />
+              {todosGiven && (
+                <>
+                  <Text style={textStyles.label}>Sortieren:</Text>
 
-              <Text style={textStyles.label}>Sortieren:</Text>
-
-              <View>
-                <CustomInputfield
-                  placeholder="Suche Titel oder Beschreibung"
-                  value={searchQuery}
-                  onChangeText={setSearchQuery}
-                />
-              </View>
-
-              <View style={styles.sortRow}>
-                <View style={styles.sortButtonWrapper}>
-                  <SecondaryButton
-                    onPress={sortTodoPrio}
-                    title={
-                      prioSort
-                        ? `Priorität ${prioASC ? '▲' : '▼'}`
-                        : 'Priorität'
-                    }
-                    paddingX={0}
-                    color={prioSort ? '#b58763' : '#ecdfd8'}
+                  <CustomInputfield
+                    showSearchIcon={true}
+                    placeholder="Suche Titel oder Beschreibung"
+                    value={searchQuery}
+                    onChangeText={setSearchQuery}
                   />
-                </View>
-                <View style={styles.sortButtonWrapper}>
-                  <SecondaryButton
-                    onPress={sortTodoDueDate}
-                    title={
-                      dueDateSort
-                        ? `Fälligkeit ${dueDateASC ? '▲' : '▼'}`
-                        : 'Fälligkeit'
-                    }
-                    paddingX={0}
-                    color={dueDateSort ? '#b58763' : '#ecdfd8'}
-                  />
-                </View>
-              </View>
+
+                  <View style={styles.sortRow}>
+                    {activeTab === 'aufgabe' && (
+                      <View style={styles.sortButtonWrapper}>
+                        <SecondaryButton
+                          onPress={sortTodoPrio}
+                          title={
+                            prioSort
+                              ? `Priorität ${prioASC ? '▲' : '▼'}`
+                              : 'Priorität'
+                          }
+                          paddingX={0}
+                          color={prioSort ? '#b58763' : '#ecdfd8'}
+                        />
+                      </View>
+                    )}
+
+                    <View style={styles.sortButtonWrapper}>
+                      <SecondaryButton
+                        onPress={sortTodoDueDate}
+                        title={
+                          dueDateSort
+                            ? `Fälligkeit ${dueDateASC ? '▲' : '▼'}`
+                            : 'Fälligkeit'
+                        }
+                        paddingX={0}
+                        color={dueDateSort ? '#b58763' : '#ecdfd8'}
+                      />
+                    </View>
+                  </View>
+                </>
+              )}
 
               <View style={{ flex: 1, minHeight: 100 }}>
                 {loading ? null : error ? (

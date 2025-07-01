@@ -7,6 +7,7 @@ import {
   StyleProp,
   ViewStyle,
   Animated,
+  Image,
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { textStyles } from '../styles/fontStyles';
@@ -16,12 +17,14 @@ interface CurrencyDisplayProps {
   currencyId: number;
   refreshTrigger?: number;
   style?: StyleProp<ViewStyle>;
+  popupOffset?: number;
 }
 
 export default function CurrencyDisplay({
   currencyId = 1,
   refreshTrigger = 0,
   style,
+  popupOffset = 0,
 }: CurrencyDisplayProps) {
   // state for the current displayed amount
   const [amount, setAmount] = useState<number | null>(null);
@@ -130,11 +133,12 @@ export default function CurrencyDisplay({
           style={[
             styles.popup,
             {
-              transform: [{ translateY: popupY }],
+              transform: [{ translateY: popupY }, { translateY: popupOffset }],
               opacity: popupOpacity,
             },
           ]}
         >
+          {/* always display full delta without wrapping or clipping */}
           <Text style={styles.popupText}>+{delta}</Text>
         </Animated.View>
       )}
@@ -142,12 +146,21 @@ export default function CurrencyDisplay({
       {/* currency badge with bounce animation */}
       <Animated.View style={[styles.field, { transform: [{ scale }] }]}>
         {showBitcoin && (
-          <Text style={[textStyles.secondaryButtonFont, styles.text]}>₿</Text>
+          <Image
+            source={require('../assets/icons/regular.png')}
+            style={{ width: 35, height: 35, padding: 6 }}
+          />
+        )}
+        {!showBitcoin && (
+          <Image
+            source={require('../assets/icons/nutrition.png')}
+            style={{ width: 30, height: 40, padding: 6 }}
+          />
         )}
         <Text
           style={[textStyles.secondaryButtonFont, styles.text, styles.number]}
         >
-          {showBitcoin ? amount : `${prefix}${amount}`}
+          {amount}
         </Text>
       </Animated.View>
     </View>
@@ -172,6 +185,8 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: '#b58763',
     fontWeight: 'bold',
+    flexWrap: 'nowrap',
+    overflow: 'visible',
   },
   // horizontal row for the currency symbol and amount
   field: {

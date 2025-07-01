@@ -3,7 +3,7 @@ import { Dimensions, Image, StyleSheet, View } from 'react-native';
 
 export default function LoadingScreen() {
   return (
-    <View style={styles.imageContainer}>
+    <View testID="loading-indicator" style={styles.imageContainer}>
       <Image source={require('../assets/loading.gif')} style={styles.image} />
     </View>
   );
@@ -16,7 +16,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   image: {
-    width: 270,
-    height: 270,
+    padding: 20,
+    width: 280,
+    height: 380,
   },
 });

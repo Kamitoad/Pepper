@@ -1,8 +1,25 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Image, StyleSheet } from 'react-native';
-import { Button } from 'react-native-paper';
+import React, { useRef } from 'react';
+import {
+  Animated,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
-export default function DashboardIcon({ imageUrl, onPress, disabled = false }) {
+type DashboardIconProps = {
+  imageUrl: 'todo' | 'calender' | 'apple' | 'controller';
+  onPress: () => void;
+  disabled?: boolean;
+  testID?: string;
+};
+
+export default function DashboardIcon({
+  imageUrl,
+  onPress,
+  disabled = false,
+  testID,
+}: DashboardIconProps) {
   const scale = useRef(new Animated.Value(1)).current;
   const images = {
     todo: require('../assets/todo.png'),
@@ -33,16 +50,16 @@ export default function DashboardIcon({ imageUrl, onPress, disabled = false }) {
 
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
-      <Button
-        mode="contained"
-        onPress={() => console.log('Logging in')}
+      <TouchableOpacity
         disabled={disabled}
-        style={[styles.dashboardIcon, disabled && styles.disabledButton]}
         onPressIn={onPressIn}
         onPressOut={onPressOut}
+        style={[styles.dashboardIcon]}
       >
-        <Image source={image}></Image>
-      </Button>
+        <View style={styles.content}>
+          <Image style={styles.icon} source={image} testID={testID} />
+        </View>
+      </TouchableOpacity>
     </Animated.View>
   );
 }
@@ -57,8 +74,22 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
     borderColor: '#111c2d',
     borderWidth: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
-  disabledButton: {
-    backgroundColor: '#a0a0a0',
+  content: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  icon: {
+    width: 124,
+    height: 124,
+    resizeMode: 'contain',
+    marginBottom: 10,
+  },
+  label: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });
