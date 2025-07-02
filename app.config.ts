@@ -1,12 +1,15 @@
 import 'dotenv/config';
-import type { ConfigPlugin } from '@expo/config-plugins';
+import type { ExpoConfig } from 'expo/config';
 
-const withEnv: ConfigPlugin = config => {
-  config.extra = {
-    ...config.extra,
+const config: ExpoConfig = {
+  name: 'pepper2',
+  slug: 'pepper2',
+  extra: {
     OPENAI_API_KEY: process.env.OPENAI_API_KEY!,
-  };
-  return config;
+    eas: {
+      projectId: 'c5d5504c-f602-4c4a-acff-4e6f8fedd4d5', // deine bestehende EAS projectId
+    },
+  },
 };
 
-export default withEnv;
+export default config;
