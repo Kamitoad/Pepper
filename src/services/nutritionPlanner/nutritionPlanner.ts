@@ -7,7 +7,6 @@ import { TextContentBlock } from 'openai/resources/beta/threads/messages';
 
 import Constants from 'expo-constants';
 
-// aus app.config.js → extra
 const OPENAI_API_KEY = Constants.expoConfig?.extra?.OPENAI_API_KEY as string;
 
 const openai = new OpenAI({

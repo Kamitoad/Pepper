@@ -4,13 +4,11 @@ import type { TextContentBlock } from 'openai/resources/beta/threads/messages';
 
 import Constants from 'expo-constants';
 
-// aus app.config.js → extra
 const OPENAI_API_KEY = Constants.expoConfig?.extra?.OPENAI_API_KEY as string;
 
 const openai = new OpenAI({
   apiKey: OPENAI_API_KEY,
 });
-
 
 export async function submitQuestionnaire(
   answers: Record<string, string>,
