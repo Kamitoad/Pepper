@@ -181,7 +181,7 @@ export default function TodoForm() {
   /* ───────── Save action ───────── */
 
   const handleCreateTodo = async () => {
-    if (!title) {
+    if (!title || title.trim() === '') {
       setErrorMsg('Die Aufgabe muss einen Titel haben');
       setErrorVisible(true);
       return;
@@ -386,6 +386,7 @@ export default function TodoForm() {
             />
           )}
           <ErrorModal
+            testID="error-modal"
             visible={errorVisible}
             onClose={() => setErrorVisible(false)}
             message={errorMsg}
