@@ -14,6 +14,7 @@ import { supabase } from '../../../src/utils/supabase';
 import { Tower } from '../../../src/models/Tower';
 import ContextualFab from '../../../src/components/Navigation/ContextualFab';
 import { getAllCurrency } from '../../../src/services/currency';
+import { useFocusEffect } from '@react-navigation/native';
 
 // Background image for the map screen
 const MAP_BG = require('../../../src/assets/backgrounds/mapBackground.jpg');
@@ -50,6 +51,18 @@ export default function MapScreen() {
 
   const router = useRouter();
 
+  const [isFocused, setIsFocused] = useState(false);
+
+  // Sobald die Screen fokussiert wird, setzen wir isFocused = true
+  useFocusEffect(
+    React.useCallback(() => {
+      setIsFocused(true);
+      return () => {
+        setIsFocused(false);
+      };
+    }, []),
+  );
+
   useEffect(() => {
     // Fetch all towers from Supabase
     (async () => {
@@ -76,6 +89,17 @@ export default function MapScreen() {
       }
     })();
   }, []);
+  useEffect(() => {
+    if (!isFocused) return;
+    (async () => {
+      try {
+        const all = await getAllCurrency();
+        setCurrencies(all);
+      } catch (e) {
+        console.error('Currency load error', e);
+      }
+    })();
+  }, [isFocused]);
 
   // Handler to capture the size of the ImageBackground container
   const onLayout = (e: LayoutChangeEvent) => {
