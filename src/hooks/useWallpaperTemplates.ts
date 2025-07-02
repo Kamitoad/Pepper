@@ -14,6 +14,7 @@ export function useWallpaperTemplates(towerType: string) {
 
   useEffect(() => {
     setLoading(true);
+
     supabase
       .from('furniture_templates')
       .select('*')
@@ -22,6 +23,7 @@ export function useWallpaperTemplates(towerType: string) {
         if (error) setError(error.message);
         else setTemplates(data ?? []);
       })
+      // @ts-ignore
       .finally(() => setLoading(false));
   }, [towerType]);
 
