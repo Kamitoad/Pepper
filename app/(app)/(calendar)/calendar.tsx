@@ -52,10 +52,10 @@ import DuplicateConfirmDialog from '../../../src/components/NutritionPlanner/Dup
 
 export default function CalendarPage() {
   const router = useRouter();
-  const { refresh, prompt } = useLocalSearchParams<{
-    refresh?: string;
-    prompt?: string;
-  }>();
+
+  const params =
+    useLocalSearchParams<{ refresh?: string; prompt?: string }>() || {};
+  const { refresh, prompt } = params;
 
   // authentication & plan state
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -71,7 +71,7 @@ export default function CalendarPage() {
   const [editResult, setEditResult] = useState<any | null>(null);
 
   // loading & error state
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [errorVisible, setErrorVisible] = useState(false);
   const [dupDialogVisible, setdupDialogVisible] = useState(false);
@@ -159,6 +159,7 @@ export default function CalendarPage() {
   useEffect(() => {
     (async () => {
       try {
+        setLoading(true);
         await refreshAccessToken();
         const token = await AsyncStorage.getItem('google_access_token');
         if (!token) throw new Error(' Bitte erst mit Google einloggen.');
@@ -167,6 +168,8 @@ export default function CalendarPage() {
         setWeeklyPlan(saved);
       } catch (e: any) {
         setError(e.message);
+      } finally {
+        setLoading(false);
       }
     })();
   }, []);
@@ -429,16 +432,6 @@ export default function CalendarPage() {
     });
   }
 
-  if (loading && !weeklyPlan) {
-    return (
-      <CustomImageBackground imageUrl="bg">
-        <View style={styles.center}>
-          <LoadingScreen />
-        </View>
-      </CustomImageBackground>
-    );
-  }
-
   return (
     <>
       <EditEntryModal
@@ -447,7 +440,14 @@ export default function CalendarPage() {
         onSave={confirmEditEntry}
         onCancel={() => setEditEntryModalVisible(false)}
       />
-      {loading ? (
+
+      {loading && !weeklyPlan ? (
+        // Initial‐Ladezustand, ohne weeklyPlan
+        <View style={styles.center}>
+          <LoadingScreen />
+        </View>
+      ) : loading ? (
+        // Warte‐Ladezustand, wenn wir neu planen
         <CustomImageBackground imageUrl="bgLong">
           <LoadingScreen />
         </CustomImageBackground>
@@ -605,7 +605,11 @@ export default function CalendarPage() {
                 )}
               </>
             )}
-            {error && <Text style={styles.error}>{error}</Text>}
+            {error && (
+              <Text testID="error-message" style={styles.error}>
+                {error}
+              </Text>
+            )}
           </ScrollView>
 
           {!editMode && !selectionMode && (
