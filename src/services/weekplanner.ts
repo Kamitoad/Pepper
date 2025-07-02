@@ -2,7 +2,7 @@ import { OpenAI } from 'openai';
 import { supabase } from '../utils/supabase';
 import { TextContentBlock } from 'openai/resources/beta/threads/messages';
 
-import dotenv from 'dotenv';
+import Constants from 'expo-constants';
 
 export type DayPlan = {
   title: string;
@@ -31,11 +31,13 @@ export type unifiedEvent = {
   };
 };
 
-dotenv.config();
+// aus app.config.js → extra
+const OPENAI_API_KEY = Constants.expoConfig?.extra?.OPENAI_API_KEY as string;
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
+  apiKey: OPENAI_API_KEY,
 });
+
 let threadId: string;
 
 function formatEvents(events: unifiedEvent[]) {

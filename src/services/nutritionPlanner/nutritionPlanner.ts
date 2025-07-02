@@ -4,13 +4,16 @@ import { OpenAI } from 'openai';
 import { NutritionPlanItem } from '../../models/NutritionPlanItem';
 import { saveNutritionPlan } from './nutritionPlannerUtils';
 import { TextContentBlock } from 'openai/resources/beta/threads/messages';
-import dotenv from 'dotenv';
 
-dotenv.config();
+import Constants from 'expo-constants';
+
+// aus app.config.js → extra
+const OPENAI_API_KEY = Constants.expoConfig?.extra?.OPENAI_API_KEY as string;
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
+  apiKey: OPENAI_API_KEY,
 });
+
 /**
  * Creates a brand-new 7-Day-Plan in a fresh Thread.
  */

@@ -2,13 +2,15 @@ import { OpenAI } from 'openai';
 import { supabase } from '../utils/supabase';
 import type { TextContentBlock } from 'openai/resources/beta/threads/messages';
 
-import dotenv from 'dotenv';
+import Constants from 'expo-constants';
 
-dotenv.config();
+// aus app.config.js → extra
+const OPENAI_API_KEY = Constants.expoConfig?.extra?.OPENAI_API_KEY as string;
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
+  apiKey: OPENAI_API_KEY,
 });
+
 
 export async function submitQuestionnaire(
   answers: Record<string, string>,
