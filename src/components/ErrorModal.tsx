@@ -8,6 +8,7 @@ interface ErrorModalProps {
   onClose: () => void;
   title?: string;
   message: string;
+  testID?: string;
 }
 
 export default function ErrorModal({
@@ -15,6 +16,7 @@ export default function ErrorModal({
   onClose,
   title = 'Fehler',
   message,
+  testID,
 }: ErrorModalProps) {
   return (
     <Modal
@@ -22,6 +24,7 @@ export default function ErrorModal({
       animationType="fade"
       transparent
       onRequestClose={onClose}
+      testID={testID}
     >
       <View style={styles.overlay}>
         <View style={styles.modal}>

@@ -28,6 +28,7 @@ import {
 } from '../../../src/services/nutritionPlanner/nutritionPlannerUtils';
 import { addNutritionCurrency } from '../../../src/services/currency';
 import { addNutritionCookingStatistic } from '../../../src/services/statistic';
+import { breakAtHyphen } from '../../../src/services/utils';
 
 const theme = {
   ...DefaultTheme,
@@ -229,9 +230,11 @@ export default function NutritionPlannerDetail() {
                   <Icon
                     source={getIconName(item.category)}
                     color="#111c2d"
-                    size={100}
+                    size={60}
                   />
-                  <Text style={styles.dishTitle}>{item.title}</Text>
+                  <Text style={styles.dishTitle}>
+                    {breakAtHyphen(item.title)}
+                  </Text>
                 </View>
 
                 <View style={styles.infoRow}>
@@ -463,7 +466,7 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginLeft: 14,
     marginRight: 14,
-    paddingRight: 16,
+    paddingRight: 1,
     flexShrink: 1,
     flexWrap: 'wrap',
     flex: 1,
