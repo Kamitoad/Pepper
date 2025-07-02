@@ -1,21 +1,41 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import CalendarPage from '../../../../app/(app)/(calendar)/calendar';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as WeekplannerService from '../../../../src/services/weekplanner';
 import { refreshAccessToken } from '../../../../src/components/GoogleAuth';
-import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  initialWindowMetrics,
+} from 'react-native-safe-area-context';
+import { PaperProvider } from 'react-native-paper';
 
 const mockRouterPush = jest.fn();
 
 jest.mock('react-native-safe-area-context', () => {
   const React = require('react');
+  const SafeAreaContext = React.createContext({
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+  });
   return {
     SafeAreaProvider: ({ children }: { children: React.ReactNode }) => (
-      <>{children}</>
+      <SafeAreaContext.Provider
+        value={{ top: 0, bottom: 0, left: 0, right: 0 }}
+      >
+        {children}
+      </SafeAreaContext.Provider>
     ),
+    SafeAreaConsumer: SafeAreaContext.Consumer,
+    SafeAreaInsetsContext: SafeAreaContext,
     useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+    initialWindowMetrics: {
+      insets: { top: 0, bottom: 0, left: 0, right: 0 },
+      frame: { x: 0, y: 0, width: 0, height: 0 },
+    },
   };
 });
 
@@ -52,7 +72,6 @@ jest.mock('../../../../src/components/CustomImageBackground', () => ({
   default: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-
 jest.mock('@react-native-async-storage/async-storage', () => ({
   getItem: jest.fn(),
 }));
@@ -69,15 +88,12 @@ jest.mock('../../../../src/components/GoogleAuth', () => ({
 }));
 
 const renderWithProviders = (ui: React.ReactElement) =>
-  render(<SafeAreaProvider initialMetrics={initialWindowMetrics}>{ui}</SafeAreaProvider>);
-
-
-
-const renderCalendar = () =>
   render(
-    <SafeAreaProvider>
-      <CalendarPage />
-    </SafeAreaProvider>
+    <PaperProvider>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        {ui}
+      </SafeAreaProvider>
+    </PaperProvider>,
   );
 
 describe('CalendarPage', () => {
@@ -86,7 +102,7 @@ describe('CalendarPage', () => {
     (useRouter as jest.Mock).mockReturnValue({ push: mockRouterPush });
   });
 
-  it('zeigt Ladescreen, wenn weeklyPlan noch nicht geladen ist', async () => {
+  it('shows loading screen when weeklyPlan not loaded', async () => {
     (AsyncStorage.getItem as jest.Mock).mockResolvedValue('mock-token');
     (WeekplannerService.getWeeklyPlan as jest.Mock).mockResolvedValue(null);
     (refreshAccessToken as jest.Mock).mockResolvedValue(undefined);
@@ -98,7 +114,7 @@ describe('CalendarPage', () => {
     });
   });
 
-  it('zeigt geladenen Plan an', async () => {
+  it('shows loaded week plan', async () => {
     (AsyncStorage.getItem as jest.Mock).mockResolvedValue('mock-token');
     (WeekplannerService.getWeeklyPlan as jest.Mock).mockResolvedValue({
       '10.06.2025': [
@@ -112,25 +128,24 @@ describe('CalendarPage', () => {
       ],
     });
     (refreshAccessToken as jest.Mock).mockResolvedValue(undefined);
-
-    const { findByText } = renderCalendar();
+    const { findByText } = renderWithProviders(<CalendarPage />);
     expect(await findByText('Test Task')).toBeTruthy();
   });
 
-  it('zeigt Fehlermeldung, wenn Token fehlt', async () => {
+  it('shows error modal when token is missing', async () => {
     (AsyncStorage.getItem as jest.Mock).mockResolvedValue(null);
     (refreshAccessToken as jest.Mock).mockResolvedValue(undefined);
 
-    const { findByText } = renderCalendar();
-    expect(await findByText(/bitte erst mit google einloggen/i)).toBeTruthy();
+    const { findByText } = renderWithProviders(<CalendarPage />);
+    expect(await findByText('Bitte erst mit Google einloggen.')).toBeTruthy();
   });
 
-  it('klick auf Erstellen navigiert zur Erstellung', async () => {
+  it('pressing "Erstellen" button, navigates to creation', async () => {
     (AsyncStorage.getItem as jest.Mock).mockResolvedValue('mock-token');
     (WeekplannerService.getWeeklyPlan as jest.Mock).mockResolvedValue(null);
     (refreshAccessToken as jest.Mock).mockResolvedValue(undefined);
 
-    const { findByText } = renderCalendar();
+    const { findByText } = renderWithProviders(<CalendarPage />);
     const erstellenButton = await findByText('Erstellen');
     fireEvent.press(erstellenButton);
 
@@ -140,7 +155,7 @@ describe('CalendarPage', () => {
     });
   });
 
-  it('klick auf Bearbeiten aktiviert Bearbeitungsmodus', async () => {
+  it('pressing "Bearbeiten" button, navigates to editing', async () => {
     (AsyncStorage.getItem as jest.Mock).mockResolvedValue('mock-token');
     (WeekplannerService.getWeeklyPlan as jest.Mock).mockResolvedValue({
       Monday: [
@@ -153,7 +168,7 @@ describe('CalendarPage', () => {
     });
     (refreshAccessToken as jest.Mock).mockResolvedValue(undefined);
 
-    const { findByText } = renderCalendar();
+    const { findByText } = renderWithProviders(<CalendarPage />);
     const bearbeitenButton = await findByText('Bearbeiten');
     fireEvent.press(bearbeitenButton);
 
