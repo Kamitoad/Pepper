@@ -7,7 +7,7 @@ const config: ExpoConfig = {
   extra: {
     OPENAI_API_KEY: process.env.OPENAI_API_KEY!,
     eas: {
-      projectId: 'c5d5504c-f602-4c4a-acff-4e6f8fedd4d5', // deine bestehende EAS projectId
+      projectId: 'c5d5504c-f602-4c4a-acff-4e6f8fedd4d5',
     },
   },
 };
