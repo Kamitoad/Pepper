@@ -2,9 +2,12 @@ import { OpenAI } from 'openai';
 import { supabase } from '../utils/supabase';
 import type { TextContentBlock } from 'openai/resources/beta/threads/messages';
 
+import Constants from 'expo-constants';
+
+const OPENAI_API_KEY = Constants.expoConfig?.extra?.OPENAI_API_KEY as string;
+
 const openai = new OpenAI({
-  apiKey:
-    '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',
+  apiKey: OPENAI_API_KEY,
 });
 
 export async function submitQuestionnaire(
