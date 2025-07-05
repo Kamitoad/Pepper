@@ -40,7 +40,6 @@ import NewTaskButton from '../../../src/components/FormElements/NewTaskButton';
 import ContextBarButton from '../../../src/components/ContextBarButton';
 import CustomInputfield from '../../../src/components/FormElements/CustomInputfield';
 import InfoModal, { InfoModalPage } from '../../../src/components/InfoModal';
-import towerFab from '../../../src/components/Navigation/toweFab';
 import TowerFab from '../../../src/components/Navigation/toweFab';
 import { supabase } from '../../../src/utils/supabase';
 
@@ -540,10 +539,12 @@ export default function NutritionPlannerCreate() {
           )}
         </Appbar.Header>
 
-        <TowerFab
-          onPress={goToTower}
-          style={{ bottom: 140, right: 20 }}
-        ></TowerFab>
+        {!selectionMode && fabVisible && (
+          <TowerFab
+            onPress={goToTower}
+            style={{ bottom: 140, right: 20 }}
+          ></TowerFab>
+        )}
 
         <View style={styles.container}>
           <InfoModal
