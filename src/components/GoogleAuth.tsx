@@ -7,6 +7,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../utils/supabase';
 import PrimaryButton from './PrimaryButton';
+import Constants from 'expo-constants';
 
 // Button-only component
 export default function GoogleAuth({ onPress }: { onPress: () => void }) {
@@ -17,6 +18,9 @@ export default function GoogleAuth({ onPress }: { onPress: () => void }) {
   );
 }
 
+const googleWebClientId = Constants.expoConfig?.extra
+  ?.GOOGLE_WEB_CLIENT_ID as string;
+
 // Configure once
 GoogleSignin.configure({
   scopes: [
@@ -25,8 +29,7 @@ GoogleSignin.configure({
     'email',
     'https://www.googleapis.com/auth/calendar',
   ],
-  webClientId:
-    '551198970548-7b5gnnmjrm5n5br6d8hkii6nc5pe9u8v.apps.googleusercontent.com',
+  webClientId: googleWebClientId,
 });
 
 // Function exported for external use
