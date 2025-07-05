@@ -23,8 +23,8 @@ const MAP_BG = require('../../../src/assets/backgrounds/mapBackground.jpg');
 const IMAGE_WIDTH = 600;
 const IMAGE_HEIGHT = 1900;
 const IMG_RATIO = IMAGE_WIDTH / IMAGE_HEIGHT;
-const NutritionIcon = require('../../../src/assets/icons/nutrition.png');
-const RegularIcon = require('../../../src/assets/icons/regular.png');
+const NutritionIcon = require('../../../src/assets/icons/nutrition_sharp.png');
+const RegularIcon = require('../../../src/assets/icons/regular_sharp.png');
 
 // Predefined hit areas (percent-based) for each tower type
 const HIT_AREAS: Record<

@@ -25,8 +25,8 @@ import CurrencyDisplay from '../CurrencyDisplay';
 import { assetMap } from '../../models/AssetMap';
 import ErrorModal from '../ErrorModal';
 
-const NutritionIcon = require('../../../src/assets/icons/nutrition.png');
-const RegularIcon = require('../../../src/assets/icons/regular.png');
+const NutritionIcon = require('../../assets/icons/nutrition_sharp.png');
+const RegularIcon = require('../../assets/icons/regular_sharp.png');
 
 interface Props {
   /** Whether the modal is visible */
