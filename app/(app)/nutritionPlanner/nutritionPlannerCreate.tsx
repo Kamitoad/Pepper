@@ -614,6 +614,7 @@ export default function NutritionPlannerCreate() {
                     style={{
                       textDecorationLine: 'underline',
                       marginLeft: 10,
+                      marginBottom: 20,
                     }}
                   >
                     *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
@@ -690,6 +691,7 @@ export default function NutritionPlannerCreate() {
                     style={{
                       textDecorationLine: 'underline',
                       marginLeft: 10,
+                      marginBottom: 20,
                     }}
                   >
                     *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
