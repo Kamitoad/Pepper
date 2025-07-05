@@ -277,30 +277,38 @@ export default function Profile() {
                 )}
               </View>
               <View style={styles.userData}>
-                <Text variant="bodyMedium" style={styles.fullName}>
+                <Text
+                  variant="bodyMedium"
+                  style={styles.fullName}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
                   {session?.user?.identities[0].identity_data.full_name}
                 </Text>
-                <Text variant="bodyMedium" style={styles.email}>
+                <Text
+                  variant="bodyMedium"
+                  style={styles.email}
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                >
                   {session?.user?.email}
                 </Text>
 
                 {!editMode ? (
-                  <Text variant="bodyMedium" style={styles.username}>
+                  <Text
+                    variant="bodyMedium"
+                    style={styles.username}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
                     {profileName}
                   </Text>
                 ) : (
                   <TextInput
                     style={styles.editName}
                     value={profileName}
-                    onSubmitEditing={Keyboard.dismiss}
-                    onChangeText={setProfileName}
-                    selectionColor="#b58763"
-                    outlineColor="#111c2d"
-                    activeOutlineColor="#617782"
-                    onBlur={() => {
-                      handleNameChange();
-                      Keyboard.dismiss();
-                    }}
+                    numberOfLines={1}
+                    // ellipsizeMode="tail"
                   />
                 )}
 
@@ -422,11 +430,14 @@ const styles = StyleSheet.create({
   userData: {
     gap: 10,
     justifyContent: 'center',
+    flex: 1,
+    flexShrink: 1,
   },
   fullName: {
     fontFamily: 'Roboto',
     fontSize: 20,
     fontWeight: 'bold',
+    flexShrink: 1,
   },
   username: {
     fontFamily: 'serif',
@@ -434,17 +445,20 @@ const styles = StyleSheet.create({
     color: '#111c2d',
     fontSize: 18,
     lineHeight: 24,
+    flexShrink: 1,
   },
   editName: {
     borderStyle: 'solid',
     borderWidth: 3,
     borderColor: '#111c2d',
     backgroundColor: '#ecdfd8',
+    flexShrink: 1,
   },
   email: {
     fontFamily: 'Roboto',
     fontSize: 16,
     fontWeight: 'bold',
+    flexShrink: 1,
   },
   deleteLater: {
     flexDirection: 'row',

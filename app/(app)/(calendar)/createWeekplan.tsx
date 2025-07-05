@@ -254,6 +254,7 @@ export default function CreateWeekplanPage() {
             style={{
               textDecorationLine: 'underline',
               marginLeft: 10,
+              marginBottom: 20,
             }}
           >
             *Deine Antwort wird direkt an eine KI weitergegeben. Klicke hier für

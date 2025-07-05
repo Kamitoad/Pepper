@@ -17,8 +17,8 @@ import { Icon } from 'react-native-paper';
 // Base price added to each wallpaper’s individual template price
 const BASE_FLOOR_PRICE = 1000;
 // Currency icons for different tower types
-const NutritionIcon = require('../../../src/assets/icons/nutrition.png');
-const RegularIcon = require('../../../src/assets/icons/regular.png');
+const NutritionIcon = require('../../assets/icons/nutrition.png');
+const RegularIcon = require('../../assets/icons/regular.png');
 
 /**
  * Props for the WallpaperPicker component:
