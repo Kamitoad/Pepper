@@ -479,7 +479,7 @@ export default function CalendarPage() {
           ) : (
             <View style={styles.headerContainer}>
               {!editMode ? (
-                <BackButton />
+                <BackButton onPress={() => router.push('/')} />
               ) : (
                 <BackButton onPress={() => setEditMode(false)} />
               )}
