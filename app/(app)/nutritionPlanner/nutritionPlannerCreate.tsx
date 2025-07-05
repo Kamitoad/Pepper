@@ -540,10 +540,12 @@ export default function NutritionPlannerCreate() {
           )}
         </Appbar.Header>
 
-        <TowerFab
-          onPress={goToTower}
-          style={{ bottom: 140, right: 20 }}
-        ></TowerFab>
+        {!loading && (
+          <TowerFab
+            onPress={goToTower}
+            style={{ bottom: 140, right: 20 }}
+          ></TowerFab>
+        )}
 
         <View style={styles.container}>
           <InfoModal
