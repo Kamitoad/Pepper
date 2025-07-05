@@ -171,7 +171,9 @@ export default function CalendarPage() {
       } catch (e: any) {
         setError(e.message);
       } finally {
-        setLoading(false);
+        if (refresh !== '1') {
+          setLoading(false);
+        }
       }
     })();
   }, []);
@@ -477,7 +479,7 @@ export default function CalendarPage() {
           ) : (
             <View style={styles.headerContainer}>
               {!editMode ? (
-                <BackButton />
+                <BackButton onPress={() => router.push('/')} />
               ) : (
                 <BackButton onPress={() => setEditMode(false)} />
               )}
@@ -574,6 +576,7 @@ export default function CalendarPage() {
                     style={{
                       textDecorationLine: 'underline',
                       marginLeft: 10,
+                      marginBottom: 20,
                     }}
                   >
                     *Deine Antwort wird direkt an eine KI weitergegeben. Klicke

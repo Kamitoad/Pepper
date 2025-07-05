@@ -25,8 +25,8 @@ import CurrencyDisplay from '../CurrencyDisplay';
 import { assetMap } from '../../models/AssetMap';
 import ErrorModal from '../ErrorModal';
 
-const NutritionIcon = require('../../../src/assets/icons/nutrition.png');
-const RegularIcon = require('../../../src/assets/icons/regular.png');
+const NutritionIcon = require('../../assets/icons/nutrition.png');
+const RegularIcon = require('../../assets/icons/regular.png');
 
 interface Props {
   /** Whether the modal is visible */
@@ -53,7 +53,6 @@ if (Platform.OS === 'android') {
  * Modal component that displays a grid of furniture items available for purchase.
  * Shows the current currency amount and live-updates the count of owned items.
  */
-let currentTower;
 export default function BuyMenuModal({
   visible,
   towerType,
@@ -93,9 +92,6 @@ export default function BuyMenuModal({
         Alert.alert('Error', e.message);
       } finally {
         setLoading(false);
-        setTimeout(() => {
-          currentTower = towerType;
-        }, 1000);
       }
     })();
   }, [visible, towerType]);
@@ -148,13 +144,20 @@ export default function BuyMenuModal({
    * Render function for each furniture tile in the grid.
    * Wraps FurnitureTile component, passing down count and buy handler.
    */
-  const renderTile = ({ item }: { item: any }) => (
-    <FurnitureTile
-      item={item}
-      count={counts[item.id] ?? 0}
-      onBuy={() => buyItem(item)}
-    />
-  );
+  const renderTile = ({ item }: { item: any }) => {
+    // Icon direkt aus dem aktuellen towerType ableiten
+    const currencyIcon =
+      towerType === 'nutritionTower' ? NutritionIcon : RegularIcon;
+
+    return (
+      <FurnitureTile
+        item={item}
+        count={counts[item.id] ?? 0}
+        onBuy={() => buyItem(item)}
+        currencyIcon={currencyIcon}
+      />
+    );
+  };
 
   return (
     <Modal visible={visible} animationType="slide" transparent>
@@ -207,21 +210,20 @@ function FurnitureTile({
   item,
   count,
   onBuy,
+  currencyIcon,
 }: {
   item: any;
   count: number;
   onBuy: () => void;
+  currencyIcon: any;
 }) {
   // Animated scale for count bounce
   const scale = useRef(new Animated.Value(1)).current;
-  // Keep previous count to detect changes
   const prevCount = useRef(count);
+
   const [showBuyButton, setShowBuyButton] = useState(false);
 
-  const currencyIcon =
-    currentTower === 'nutritionTower' ? NutritionIcon : RegularIcon;
-
-  // Trigger bounce animation if count changes
+  // Bounce-Animation bei Count-Änderung
   useEffect(() => {
     if (count !== prevCount.current) {
       Animated.sequence([
@@ -232,7 +234,6 @@ function FurnitureTile({
     }
   }, [count, scale]);
 
-  // Determine image source from asset map, or fallback placeholder
   const imgSrc = assetMap[item.asset_key];
 
   return (
@@ -255,25 +256,17 @@ function FurnitureTile({
           <Text>?</Text>
         </View>
       )}
-      {showBuyButton ? (
-        <>
-          <TouchableOpacity
-            style={styles.buyButtonArea}
-            onPress={() => console.log('buy')}
+      {showBuyButton && (
+        <TouchableOpacity style={styles.buyButtonArea} onPress={onBuy}>
+          <Button
+            mode="contained"
+            style={styles.buyButton}
+            labelStyle={{ fontSize: 18 }}
           >
-            <Button
-              mode="contained"
-              onPress={onBuy}
-              style={styles.buyButton}
-              labelStyle={{
-                fontSize: 18,
-              }}
-            >
-              Buy
-            </Button>
-          </TouchableOpacity>
-        </>
-      ) : null}
+            Kaufen
+          </Button>
+        </TouchableOpacity>
+      )}
       <Text style={styles.itemName}>{item.name}</Text>
       <View style={styles.priceRow}>
         <Image source={currencyIcon} style={styles.currencyIcon} />
