@@ -263,7 +263,7 @@ function FurnitureTile({
             style={styles.buyButton}
             labelStyle={{ fontSize: 18 }}
           >
-            Buy
+            Kaufen
           </Button>
         </TouchableOpacity>
       )}
