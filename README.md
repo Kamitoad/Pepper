@@ -101,6 +101,10 @@ npm install -g expo-cli eas-cli
     }
     ```
 
+4. Make sure to place both `.env` and `.env.local` in the project root before building or installing any **Dev-Client APK** (provided within the Google Drive link for the "secrets" you received from us).
+   - There may be an issue after downloading, that the files are renamed to something else. Please ensure they are named exactly like in Google Drive.
+    >    *Preview-Client APK can run without both .env files*
+
 ## 🚀 Running the App
 
 You can run the app in two ways:
@@ -110,7 +114,7 @@ You can run the app in two ways:
 
 ---
 
-## 🛠️ Option 1: EAS Dev-Client on AVD
+## 🛠️ Option 1: EAS Dev-Client (and Preview-Build) on AVD
 
 ### ⚙️ Prerequisites
 - Android Studio (including the SDK Manager)
@@ -156,9 +160,25 @@ You can run the app in two ways:
     ```
    http://<your-computer-ip>:8081
     ```
+   
+    > Depending on your computer, you may need to restart the app (a few times) to connect to the dev server.
 
 8. **Login using test credentials** once the app is running (provided within the Google Drive link for the "secrets" you received from us, open the corresponding file with a text editor to see credentials)
-   
+
+---
+
+>   ### Alternative: Quick Preview Build
+>   If you don’t need to rebuild and just want to enjoy the app, you can instead install the provided Preview APK in the same folder as Pepper Dev APK:
+>
+>   ```sh
+>   # macOS / Linux
+>   adb install -r ~/Downloads/Pepper-Preview.apk
+>
+>   # Windows
+>   adb install -r C:\Users\<you>\Downloads\Pepper-Preview.apk
+>    ```
+>   Preview builds already include the latest .env values and can be installed on a device or emulator in one step.
+
 ---
 
 ## 📲 Option 2: Physical Android Device
@@ -178,6 +198,18 @@ You can run the app in two ways:
     http://<your-computer-ip>:8081
     ```
 
+   > Depending on your computer, you may need to restart the app (a few times) to connect to the dev server.
+
 6. **Login using test credentials** once the app is running (provided within the Google Drive link for the "secrets" you received from us, open the corresponding file with a text editor to see credentials)
+
+>   ### Alternative: Quick Preview Build
+>   If you don’t need to rebuild and just want to enjoy the app, you can instead install the provided Preview APK in the same folder as Pepper Dev APK:
+>
+>   ```
+>   Transfer the APK to your device (if not downloaded via android device) and install it manually
+>   ```
+> 
+>   Preview builds already include the latest .env values and can be installed on a device or emulator in one step.
+
 
 ---
