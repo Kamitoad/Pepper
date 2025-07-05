@@ -171,7 +171,9 @@ export default function CalendarPage() {
       } catch (e: any) {
         setError(e.message);
       } finally {
-        setLoading(false);
+        if (refresh !== '1') {
+          setLoading(false);
+        }
       }
     })();
   }, []);
