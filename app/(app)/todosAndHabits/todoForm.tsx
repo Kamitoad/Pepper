@@ -181,9 +181,10 @@ export default function TodoForm() {
   /* ───────── Save action ───────── */
 
   const handleCreateTodo = async () => {
-    if (!title) {
+    if (!title || title.trim() === '') {
       setErrorMsg('Die Aufgabe muss einen Titel haben');
       setErrorVisible(true);
+      return;
     }
 
     try {
@@ -203,6 +204,7 @@ export default function TodoForm() {
         await scheduleTodoNotifications(title, repeatType, dueDate, 'aufgabe');
 
         setSnackbarVisible(true);
+        router.back();
       } else {
         await createHabit({
           title,
@@ -218,6 +220,7 @@ export default function TodoForm() {
         await scheduleTodoNotifications(title, repeatType, dueDate, 'habit');
 
         setSnackbarVisible(true);
+        router.back();
       }
     } catch (error) {
       console.error(error);
@@ -230,6 +233,7 @@ export default function TodoForm() {
     if (!title || !todoId) {
       setErrorMsg('Bitte gebe einen titel ein.');
       setErrorVisible(true);
+      return;
     }
     try {
       const common = {
@@ -248,6 +252,7 @@ export default function TodoForm() {
       }
       await scheduleTodoNotifications(title, repeatType, dueDate, activeTab);
       setSnackbarVisible(true);
+      router.back();
     } catch (err) {
       console.error(err);
       setErrorMsg('Die Verbindung zum Server ist fehlgeschlagen.');
@@ -381,6 +386,7 @@ export default function TodoForm() {
             />
           )}
           <ErrorModal
+            testID="error-modal"
             visible={errorVisible}
             onClose={() => setErrorVisible(false)}
             message={errorMsg}

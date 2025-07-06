@@ -4,15 +4,15 @@ import {
   Animated,
   StyleSheet,
   View,
-  ViewStyle,
-  StyleProp,
 } from 'react-native';
 import { Icon } from 'react-native-paper';
 
 interface Props {
   onPress: () => void;
-  style?: StyleProp<ViewStyle>;
+  style?: any;
 }
+
+const SIZE = 70;
 
 export default function TowerFab({ onPress, style }: Readonly<Props>) {
   const scale = useRef(new Animated.Value(1)).current;
@@ -35,7 +35,13 @@ export default function TowerFab({ onPress, style }: Readonly<Props>) {
   };
 
   return (
-    <Animated.View style={[styles.wrapper, style, { transform: [{ scale }] }]}>
+    <Animated.View
+      style={[
+        styles.wrapper,
+        style,
+        { transform: [{ scale }, { rotate: '45deg' }] },
+      ]}
+    >
       <View
         style={[
           styles.shadow,
@@ -43,7 +49,7 @@ export default function TowerFab({ onPress, style }: Readonly<Props>) {
             backgroundColor: '#111c2d',
             top: 8,
             left: 7.5,
-            borderRadius: SIZE / 2,
+            borderRadius: 13,
           },
         ]}
       />
@@ -54,24 +60,25 @@ export default function TowerFab({ onPress, style }: Readonly<Props>) {
             backgroundColor: '#b58763',
             top: 5,
             left: 4.5,
-            borderRadius: (SIZE - 5) / 2,
+            borderRadius: 11.5,
           },
         ]}
       />
 
       <TouchableWithoutFeedback onPressIn={onPressIn} onPressOut={onPressOut}>
         <View style={styles.button}>
-          <Icon source="eiffel-tower" size={48} color="#111c2d" />
+          <View style={styles.iconWrapper}>
+            <Icon source="eiffel-tower" size={48} color="#111c2d" />
+          </View>
         </View>
       </TouchableWithoutFeedback>
     </Animated.View>
   );
 }
 
-const SIZE = 70;
-
 const styles = StyleSheet.create({
   wrapper: {
+    marginBottom: 30,
     width: SIZE + 6,
     height: SIZE + 6,
     position: 'absolute',
@@ -85,6 +92,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: SIZE,
     height: SIZE,
+    borderRadius: 20,
     zIndex: 0,
   },
   button: {
@@ -97,5 +105,10 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: '#111c2d',
     zIndex: 1,
+  },
+  iconWrapper: {
+    transform: [{ rotate: '-45deg' }],
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

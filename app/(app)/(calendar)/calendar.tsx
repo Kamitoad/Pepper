@@ -17,7 +17,7 @@ import CustomInputfield from '../../../src/components/FormElements/CustomInputfi
 import ConfirmButton from '../../../src/components/FormElements/ConfirmButton';
 import SecondaryButton from '../../../src/components/SecondaryButton';
 import WeeklyPlanDisplay from '../../../src/components/WeeklyPlanDisplay';
-import { IconButton } from 'react-native-paper';
+import { IconButton, Snackbar } from 'react-native-paper';
 import EditEntryModal from '../../../src/components/EditEntryModal';
 
 import {
@@ -52,10 +52,10 @@ import DuplicateConfirmDialog from '../../../src/components/NutritionPlanner/Dup
 
 export default function CalendarPage() {
   const router = useRouter();
-  const { refresh, prompt } = useLocalSearchParams<{
-    refresh?: string;
-    prompt?: string;
-  }>();
+
+  const params =
+    useLocalSearchParams<{ refresh?: string; prompt?: string }>() || {};
+  const { refresh, prompt } = params;
 
   // authentication & plan state
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -71,12 +71,14 @@ export default function CalendarPage() {
   const [editResult, setEditResult] = useState<any | null>(null);
 
   // loading & error state
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [errorVisible, setErrorVisible] = useState(false);
   const [dupDialogVisible, setdupDialogVisible] = useState(false);
   const [deleteDialogVisible, setDeleteDialogVisible] = useState(false);
   const [errorMsg, setErrorMsg] = useState('Etwas ist schiefgelaufen.');
+  const [snackbarMsg, setSnackbarMsg] = useState('Etwas hat funktioniert');
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
 
   // calendar data
   const [calendarData, setCalendarData] = useState<any[]>([]);
@@ -159,6 +161,7 @@ export default function CalendarPage() {
   useEffect(() => {
     (async () => {
       try {
+        setLoading(true);
         await refreshAccessToken();
         const token = await AsyncStorage.getItem('google_access_token');
         if (!token) throw new Error(' Bitte erst mit Google einloggen.');
@@ -167,6 +170,10 @@ export default function CalendarPage() {
         setWeeklyPlan(saved);
       } catch (e: any) {
         setError(e.message);
+      } finally {
+        if (refresh !== '1') {
+          setLoading(false);
+        }
       }
     })();
   }, []);
@@ -283,8 +290,11 @@ export default function CalendarPage() {
       setLoading(true);
       await pushPlanToGoogleCalendar();
       setLoading(false);
-      setErrorMsg('Deine');
-      setErrorVisible(true);
+      setSnackbarMsg(
+        'Deine Tasks/Habits wurden erfolgreich deinem Google Kalendar hinzugefügt',
+      );
+      setSnackbarVisible(true);
+      setdupDialogVisible(false);
     } catch (err) {
       console.error('Google Calendar Push Error:', err);
       setErrorMsg('Da ist etwas schief gelaufen.');
@@ -298,8 +308,11 @@ export default function CalendarPage() {
       setLoading(true);
       await deletePlanFromGoogleCalendar();
       setLoading(false);
-      setErrorMsg('All deine ToDos wurden erfolgreich gelöscht');
-      setErrorVisible(true);
+      setSnackbarMsg(
+        'Deine Tasks/Habits wurden erfolgreich deinem Google Kalendar gelöscht',
+      );
+      setSnackbarVisible(true);
+      setDeleteDialogVisible(false);
     } catch (err) {
       console.error('Google Calendar Delete Error:', err);
       setErrorMsg('Bitte versuche es erneut');
@@ -429,16 +442,6 @@ export default function CalendarPage() {
     });
   }
 
-  if (loading && !weeklyPlan) {
-    return (
-      <CustomImageBackground imageUrl="bg">
-        <View style={styles.center}>
-          <LoadingScreen />
-        </View>
-      </CustomImageBackground>
-    );
-  }
-
   return (
     <>
       <EditEntryModal
@@ -447,7 +450,14 @@ export default function CalendarPage() {
         onSave={confirmEditEntry}
         onCancel={() => setEditEntryModalVisible(false)}
       />
-      {loading ? (
+
+      {loading && !weeklyPlan ? (
+        // Initial‐Ladezustand, ohne weeklyPlan
+        <View style={styles.center}>
+          <LoadingScreen />
+        </View>
+      ) : loading ? (
+        // Warte‐Ladezustand, wenn wir neu planen
         <CustomImageBackground imageUrl="bgLong">
           <LoadingScreen />
         </CustomImageBackground>
@@ -469,7 +479,7 @@ export default function CalendarPage() {
           ) : (
             <View style={styles.headerContainer}>
               {!editMode ? (
-                <BackButton onPress={() => router.navigate('/')} />
+                <BackButton onPress={() => router.push('/')} />
               ) : (
                 <BackButton onPress={() => setEditMode(false)} />
               )}
@@ -566,6 +576,7 @@ export default function CalendarPage() {
                     style={{
                       textDecorationLine: 'underline',
                       marginLeft: 10,
+                      marginBottom: 20,
                     }}
                   >
                     *Deine Antwort wird direkt an eine KI weitergegeben. Klicke
@@ -605,7 +616,11 @@ export default function CalendarPage() {
                 )}
               </>
             )}
-            {error && <Text style={styles.error}>{error}</Text>}
+            {error && (
+              <Text testID="error-message" style={styles.error}>
+                {error}
+              </Text>
+            )}
           </ScrollView>
 
           {!editMode && !selectionMode && (
@@ -618,6 +633,24 @@ export default function CalendarPage() {
               <SecondaryButton title="Erstellen" onPress={onCreateNew} />
             </View>
           )}
+          <Snackbar
+            visible={snackbarVisible}
+            onDismiss={() => setSnackbarVisible(false)}
+            duration={3000}
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'center',
+              alignItems: 'center',
+              backgroundColor: '#617782',
+              borderRadius: 15,
+              borderWidth: 3,
+              borderColor: '#111c2d',
+              borderStyle: 'solid',
+              width: '90%',
+            }}
+          >
+            {snackbarMsg}
+          </Snackbar>
         </CustomImageBackground>
       )}
     </>
