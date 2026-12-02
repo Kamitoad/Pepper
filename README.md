@@ -1,4 +1,21 @@
-# 🚀 Pepper App
+# Pepper – Lifestyle Assistant
+
+Pepper is an academic team project for an Android-oriented lifestyle assistant. It brings together everyday planning, habits and nutrition in a mobile app, with gamification and AI-supported planning features.
+
+> Portfolio project: the repository contains the source code and original development instructions. It is not a publicly hosted demo; the original backend configuration, test accounts, signing files and prebuilt APKs are not supplied here. Some features require external services and credentials.
+
+## At a glance
+
+- Manage tasks and habits and view them alongside calendar entries.
+- Explore weekly planning and nutrition features, including recipes and shopping lists.
+- Use a game-inspired interface with towers and furniture.
+- Developed as a team project using React Native, Expo and TypeScript, with Supabase and OpenAI integrations.
+
+My contributions included project planning and coordination, implementing the to-do page and its logic, setting up Supabase and the CI pipeline, writing tests, and reviewing and testing team contributions.
+
+## For developers
+
+The application uses Expo and React Native. The instructions below document the original Android development setup; they rely on project-specific services and files that are not available as part of this repository. Treat them as historical setup notes, not a guaranteed public quickstart. Do not commit credentials or reuse any historical keys. An independent setup would require configuring your own services and adapting the app accordingly.
 
 <p>
   <img alt="Supports Expo Android" src="https://img.shields.io/badge/Android-4630EB.svg?style=flat-square&logo=ANDROID&labelColor=A4C639&logoColor=fff" />
@@ -25,8 +42,8 @@
 > Clone the project close to your system root to avoid path length issues.
 
 ```sh
-git clone git@git.thm.de:ip2_sose25/ip2_fimmen_hofman_moustafa_sauer.git
-cd ip2_fimmen_hofman_moustafa_sauer
+git clone https://github.com/Kamitoad/Pepper.git
+cd Pepper
 ```
 ### 2. Install dependencies
 
